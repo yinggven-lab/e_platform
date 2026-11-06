@@ -1,0 +1,115 @@
+{
+  "checkedAt": "2026-10-31T15:00:13.064Z",
+  "skillCount": 6,
+  "automaticRouting": false,
+  "modelExecuted": false,
+  "skills": [
+    {
+      "id": "business-overview",
+      "name": "经营问题概览",
+      "enabled": true,
+      "version": "1.0.2",
+      "filePath": "configs/skills/business-overview.md",
+      "revision": "9a8d39db0f178b6ee7f83c9195d0972d134472c8d626acd416b52801ef462a18",
+      "model": "deepseek-flash",
+      "temperature": 0.2,
+      "maxTokens": 4096,
+      "requiredTools": [
+        "retrieve_metrics",
+        "query_database",
+        "analyze_operations"
+      ],
+      "promptCharacters": 1422,
+      "exactPromptLoaded": true
+    },
+    {
+      "id": "cross-domain-analysis",
+      "name": "跨主题经营分析",
+      "enabled": true,
+      "version": "1.0.0",
+      "filePath": "configs/skills/cross-domain-analysis.md",
+      "revision": "6825c443d9133c7541fba9e2fd6a7ade6bd9b77f08550149161b504adbd6057b",
+      "model": "deepseek-flash",
+      "temperature": 0.2,
+      "maxTokens": 4800,
+      "requiredTools": [
+        "retrieve_metrics",
+        "query_database",
+        "analyze_operations"
+      ],
+      "promptCharacters": 1255,
+      "exactPromptLoaded": true
+    },
+    {
+      "id": "fulfillment-diagnosis",
+      "name": "订单履约诊断",
+      "enabled": true,
+      "version": "1.0.0",
+      "filePath": "configs/skills/fulfillment-diagnosis.md",
+      "revision": "77c9f88a78ca6e9afbc5dd665c86bca6dda5673eb50707da12246e549fc0335c",
+      "model": "deepseek-flash",
+      "temperature": 0.1,
+      "maxTokens": 4096,
+      "requiredTools": [
+        "retrieve_metrics",
+        "analyze_operations"
+      ],
+      "promptCharacters": 1228,
+      "exactPromptLoaded": true
+    },
+    {
+      "id": "inventory-supply",
+      "name": "库存与供给分析",
+      "enabled": true,
+      "version": "1.0.0",
+      "filePath": "configs/skills/inventory-supply.md",
+      "revision": "927db5e7bd29f2407f67bedd35cc476e3ff03e4d721f83b465c21407bccc2b59",
+      "model": "deepseek-flash",
+      "temperature": 0.1,
+      "maxTokens": 4096,
+      "requiredTools": [
+        "retrieve_metrics",
+        "query_database",
+        "analyze_operations"
+      ],
+      "promptCharacters": 1247,
+      "exactPromptLoaded": true
+    },
+    {
+      "id": "margin-diagnosis",
+      "name": "收入与毛利诊断",
+      "enabled": true,
+      "version": "1.0.0",
+      "filePath": "configs/skills/margin-diagnosis.md",
+      "revision": "d369813452c0079a4437893ef299e06e8b9ade87de8e47b7f593d90535ec8592",
+      "model": "deepseek-flash",
+      "temperature": 0.1,
+      "maxTokens": 4800,
+      "requiredTools": [
+        "retrieve_metrics",
+        "query_database",
+        "analyze_operations"
+      ],
+      "promptCharacters": 1300,
+      "exactPromptLoaded": true
+    },
+    {
+      "id": "sales-performance",
+      "name": "销售表现分析",
+      "enabled": true,
+      "version": "1.0.0",
+      "filePath": "configs/skills/sales-performance.md",
+      "revision": "d2b51d5356e20d5887f4251101562558bbb833e41ed7b3b26a6b0aca39504188",
+      "model": "deepseek-flash",
+      "temperature": 0.2,
+      "maxTokens": 4096,
+      "requiredTools": [
+        "retrieve_metrics",
+        "query_database",
+        "analyze_operations"
+      ],
+      "promptCharacters": 1264,
+      "exactPromptLoaded": true
+    }
+  ]
+}

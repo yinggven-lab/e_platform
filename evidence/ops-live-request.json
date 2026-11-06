@@ -1,0 +1,621 @@
+{
+  "checks": {
+    "beforeFormalCount": 16,
+    "provider": "模型解析",
+    "model": "deepseek-flash",
+    "prompt": "p5",
+    "sessionRetained": true,
+    "snapshot": true,
+    "done": true,
+    "kind": "analysis",
+    "content": "本期履约率为 62.1%，较前期下降 31 个百分点。",
+    "requestId": "58278a58-cd8d-4e16-b028-5441fa171fd3"
+  },
+  "events": [
+    {
+      "event": "meta",
+      "data": {
+        "requestId": "58278a58-cd8d-4e16-b028-5441fa171fd3",
+        "isDemo": true,
+        "asOf": "2026-10-28",
+        "dataStart": "2026-07-01",
+        "dataVersion": "demo-2026-10-28-v2",
+        "semanticVersion": "semantic-v3",
+        "queryContractVersion": "ask-v2",
+        "promptVersion": "p5",
+        "provider": "模型解析",
+        "model": "deepseek-flash"
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "interpret",
+        "title": "结构化识别 · 模型",
+        "status": "running",
+        "detail": {
+          "question": "近7天华东履约率",
+          "promptVersion": "p5"
+        }
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "interpret",
+        "title": "意图与查询条件",
+        "status": "succeeded",
+        "detail": {
+          "domain": "operations",
+          "metrics": [
+            "fulfillment"
+          ],
+          "dimensions": [],
+          "filters": {
+            "region": "华东",
+            "product": null,
+            "warehouse": null,
+            "product_line": null
+          },
+          "time": {
+            "start": "2026-10-22",
+            "end": "2026-10-28"
+          },
+          "basis": null,
+          "intent": "query",
+          "issue": "",
+          "confidence": 0.97,
+          "analysis": {
+            "metric": "fulfillment",
+            "focus": "result",
+            "subject": "standard"
+          },
+          "need_clarify": false,
+          "confidenceMeaning": "模型对识别结果的自评，不是答案正确率"
+        },
+        "ms": 1861
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "retrieve",
+        "title": "口径与数据字典检索",
+        "status": "succeeded",
+        "detail": {
+          "method": "SQLite FTS5 BM25 全文相关度 + 指标文档关联；不冒充向量相似度，不使用无意义的统一阈值。",
+          "hits": [
+            {
+              "doc": "metric_operations.md",
+              "section": "履约预警",
+              "excerpt": "## 履约预警\n{\"id\":\"fulfillment\",\"label\":\"履约预警\",\"text\":\"履约率低于 95%，或较前期下降至少 5 个百分点时提示；历史迟发不会因后来补发而变成按期完成。\"}",
+              "hash": "9860b6dfd69d",
+              "index": 17,
+              "score": 4.366057487942335,
+              "match": "指标关联",
+              "scoreType": "BM25 相关度（非概率）"
+            },
+            {
+              "doc": "metric_operations.md",
+              "section": "履约率",
+              "excerpt": "## 履约率\n履约率 = 承诺时间内完成整单发货的订单数 ÷ 期间应履约订单数 × 100%\n按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。\n迟发后补齐不会改写历史履约率；无应履约订单时不计算。区域按订单归属区域。",
+              "hash": "9860b6dfd69d",
+              "index": 1,
+              "score": 3.882334253273444,
+              "match": "指标关联",
+              "scoreType": "BM25 相关度（非概率）"
+            },
+            {
+              "doc": "metric_operations.md",
+              "section": "平均履约周期",
+              "excerpt": "## 平均履约周期\n平均履约周期 = 已完成订单从下单至整单发货的天数合计 ÷ 已完成订单数\n从同一应履约订单范围中取截至期间末已完成整单发货的样本。\n未完成订单不按零天处理，单独展示在逾期待发订单中；展示完成样本数。",
+              "hash": "9860b6dfd69d",
+              "index": 2,
+              "score": 3.6533585878388215,
+              "match": "指标关联",
+              "scoreType": "BM25 相关度（非概率）"
+            },
+            {
+              "doc": "metric_operations.md",
+              "section": "需求规则",
+              "excerpt": "## 需求规则\n{\"id\":\"supply-demand\",\"label\":\"需求规则\",\"text\":\"常规商品每日测算需求 = max（当日待交确认订单需求，近 28 天日均订单需求）；逾期待交需求仅在期初计入一次。季节备货仅计确认订单。\"}",
+              "hash": "9860b6dfd69d",
+              "index": 13,
+              "score": 3.493739013607457,
+              "match": "指标关联",
+              "scoreType": "BM25 相关度（非概率）"
+            },
+            {
+              "doc": "metric_operations.md",
+              "section": "库存周转天数",
+              "excerpt": "## 库存周转天数\n库存周转天数 = 期间日均库存成本 ÷ 期间销售成本 × 期间天数\n以每天结存的成品库存成本平均值，对照同一期间实际出库销售成本。\n期间卡片按所选期间计算；趋势显示截至各日的近 28 天周转天数。无销售成本时不计算。",
+              "hash": "9860b6dfd69d",
+              "index": 9,
+              "score": 3.4558810125296473,
+              "match": "指标关联",
+              "scoreType": "BM25 相关度（非概率）"
+            }
+          ]
+        },
+        "ms": 9
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "definition",
+        "title": "get_metric_definition",
+        "status": "succeeded",
+        "detail": {
+          "input": {
+            "metrics": [
+              "fulfillment"
+            ],
+            "basis": null
+          },
+          "output": [
+            {
+              "id": "fulfillment",
+              "label": "履约率",
+              "domain": "operations",
+              "unit": "%",
+              "formula": "履约率 = 承诺时间内完成整单发货的订单数 ÷ 期间应履约订单数 × 100%",
+              "definition": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+              "values": [
+                {
+                  "label": "订单范围",
+                  "text": "有效且承诺日期落在所选期间的订单；取消订单不计入。"
+                }
+              ],
+              "notes": [
+                "迟发后补齐不会改写历史履约率；无应履约订单时不计算。区域按订单归属区域。"
+              ],
+              "ruleIds": [
+                "fulfillment"
+              ],
+              "name": "履约率",
+              "businessDefinition": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+              "constraints": [
+                "迟发后补齐不会改写历史履约率；无应履约订单时不计算。区域按订单归属区域。"
+              ],
+              "version": "semantic-v3",
+              "dimensions": [
+                "日期",
+                "区域",
+                "商品",
+                "订单",
+                "客户"
+              ],
+              "grain": "订单去重，关联订单行与出库",
+              "timeMode": "期间",
+              "refresh": "演示数据固定截至 2026-10-28，来源记录重算；非实时业务数据",
+              "source": "订单、库存批次、出库与确认来货记录"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "guard",
+        "title": "关联分析校验",
+        "status": "succeeded",
+        "detail": {
+          "checks": [
+            {
+              "label": "指标、对象和维度属于白名单",
+              "passed": true
+            },
+            {
+              "label": "时间范围和成本口径已确定",
+              "passed": true
+            },
+            {
+              "label": "不返回敏感明细，不允许数据写入",
+              "passed": true
+            },
+            {
+              "label": "明细最多展示500行，合计使用完整范围",
+              "passed": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "operations",
+        "title": "analyze_operations",
+        "status": "running",
+        "detail": {
+          "input": {
+            "scope": {
+              "kind": "dashboard",
+              "metric": "fulfillment",
+              "filters": {
+                "start": "2026-10-22",
+                "end": "2026-10-28",
+                "region": "华东"
+              }
+            },
+            "selection": {
+              "metric": "fulfillment",
+              "focus": "result",
+              "subject": "standard"
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "operations",
+        "title": "analyze_operations",
+        "status": "succeeded",
+        "detail": {
+          "input": {
+            "scope": {
+              "kind": "dashboard",
+              "metric": "fulfillment",
+              "filters": {
+                "start": "2026-10-22",
+                "end": "2026-10-28",
+                "region": "华东"
+              }
+            },
+            "selection": {
+              "metric": "fulfillment",
+              "focus": "result",
+              "subject": "standard"
+            }
+          },
+          "output": {
+            "content": "本期履约率为 62.1%，较前期下降 31 个百分点。",
+            "rowCount": 2,
+            "risks": 0
+          },
+          "source": "与看板共用的订单、出库、批次与入库计划",
+          "dataVersion": "demo-2026-10-28-v2"
+        },
+        "ms": 8
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "result",
+        "title": "结果检查",
+        "status": "succeeded",
+        "detail": {
+          "checks": [
+            {
+              "label": "指标与规则已确认",
+              "passed": true
+            },
+            {
+              "label": "查询或关联计算已执行",
+              "passed": true
+            },
+            {
+              "label": "数据来源与范围已记录",
+              "passed": true
+            },
+            {
+              "label": "结果有数据且无缺失数值",
+              "passed": true
+            }
+          ],
+          "rowCount": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "compose",
+        "title": "依据组织 · 模型",
+        "status": "running",
+        "detail": {
+          "factsOnly": true,
+          "editableNumbers": false
+        }
+      }
+    },
+    {
+      "event": "trace",
+      "data": {
+        "id": "compose",
+        "title": "事实引用校验",
+        "status": "succeeded",
+        "detail": {
+          "mode": "模型选取解释 · 数字规则计算",
+          "factIds": [
+            "f0"
+          ]
+        },
+        "ms": 498
+      }
+    },
+    {
+      "event": "answer",
+      "data": {
+        "requestId": "58278a58-cd8d-4e16-b028-5441fa171fd3",
+        "isDemo": true,
+        "asOf": "2026-10-28",
+        "dataStart": "2026-07-01",
+        "dataVersion": "demo-2026-10-28-v2",
+        "semanticVersion": "semantic-v3",
+        "queryContractVersion": "ask-v2",
+        "promptVersion": "p5",
+        "provider": "模型解析",
+        "model": "deepseek-flash",
+        "kind": "analysis",
+        "columns": [
+          {
+            "key": "name",
+            "label": "商品",
+            "unit": "",
+            "type": "text"
+          },
+          {
+            "key": "warehouse",
+            "label": "仓库",
+            "unit": "",
+            "type": "text"
+          },
+          {
+            "key": "late",
+            "label": "未达标订单",
+            "unit": "单",
+            "type": "number"
+          },
+          {
+            "key": "points",
+            "label": "下降贡献",
+            "unit": "百分点",
+            "type": "number"
+          },
+          {
+            "key": "evidence",
+            "label": "直接证据",
+            "unit": "",
+            "type": "text"
+          }
+        ],
+        "rows": [
+          {
+            "name": "餐饮乳脂基底",
+            "warehouse": "华东仓",
+            "late": 6,
+            "points": 20.689655172413794,
+            "evidence": "分配记录：合格库存不足"
+          },
+          {
+            "name": "轻盈裱花奶油",
+            "warehouse": "华东仓",
+            "late": 5,
+            "points": 10.344827586206899,
+            "evidence": "分配记录：合格库存不足"
+          }
+        ],
+        "suggestions": [
+          "哪些订单和客户受影响？",
+          "补货预计何时能覆盖订单？",
+          "平均履约周期为什么变化？"
+        ],
+        "hideChart": true,
+        "content": "本期履约率为 62.1%，较前期下降 31 个百分点。",
+        "detailTitle": "履约变化贡献与依据",
+        "truncated": false,
+        "scope": "2026-10-22 至 2026-10-28 · 华东",
+        "context": {
+          "kind": "dashboard",
+          "filters": {
+            "start": "2026-10-22",
+            "end": "2026-10-28",
+            "region": "华东"
+          },
+          "metric": "fulfillment",
+          "plan": {
+            "domain": "operations",
+            "metrics": [
+              "fulfillment"
+            ],
+            "dimensions": [],
+            "filters": {
+              "region": "华东",
+              "product": null,
+              "warehouse": null,
+              "product_line": null
+            },
+            "time": {
+              "start": "2026-10-22",
+              "end": "2026-10-28"
+            },
+            "basis": null,
+            "intent": "query",
+            "issue": "",
+            "confidence": 0.97,
+            "analysis": {
+              "metric": "fulfillment",
+              "focus": "result",
+              "subject": "standard"
+            }
+          },
+          "history": [
+            "近7天华东履约率"
+          ]
+        },
+        "operation": {
+          "links": [
+            {
+              "label": "查看关联明细",
+              "selection": {
+                "kind": "dashboard",
+                "filters": {
+                  "start": "2026-10-22",
+                  "end": "2026-10-28",
+                  "region": "华东"
+                },
+                "metric": "fulfillment"
+              }
+            }
+          ],
+          "asOf": "2026-10-28",
+          "context": {
+            "kind": "dashboard",
+            "filters": {
+              "start": "2026-10-22",
+              "end": "2026-10-28",
+              "region": "华东"
+            },
+            "metric": "fulfillment"
+          }
+        },
+        "intent": "result",
+        "definitions": [
+          {
+            "id": "fulfillment",
+            "label": "履约率",
+            "domain": "operations",
+            "unit": "%",
+            "formula": "履约率 = 承诺时间内完成整单发货的订单数 ÷ 期间应履约订单数 × 100%",
+            "definition": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "values": [
+              {
+                "label": "订单范围",
+                "text": "有效且承诺日期落在所选期间的订单；取消订单不计入。"
+              }
+            ],
+            "notes": [
+              "迟发后补齐不会改写历史履约率；无应履约订单时不计算。区域按订单归属区域。"
+            ],
+            "ruleIds": [
+              "fulfillment"
+            ],
+            "name": "履约率",
+            "businessDefinition": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "constraints": [
+              "迟发后补齐不会改写历史履约率；无应履约订单时不计算。区域按订单归属区域。"
+            ],
+            "version": "semantic-v3",
+            "dimensions": [
+              "日期",
+              "区域",
+              "商品",
+              "订单",
+              "客户"
+            ],
+            "grain": "订单去重，关联订单行与出库",
+            "timeMode": "期间",
+            "refresh": "演示数据固定截至 2026-10-28，来源记录重算；非实时业务数据",
+            "source": "订单、库存批次、出库与确认来货记录",
+            "basis": "financial"
+          }
+        ],
+        "rules": [
+          {
+            "id": "fulfillment",
+            "label": "履约预警",
+            "text": "履约率低于 95%，或较前期下降至少 5 个百分点时提示；历史迟发不会因后来补发而变成按期完成。"
+          }
+        ],
+        "hideTotals": true,
+        "explanationOpen": false,
+        "explanationVersion": "answer-v3",
+        "detailNotes": [],
+        "composition": {
+          "mode": "模型选取解释 · 数字规则计算",
+          "factIds": [
+            "f0"
+          ]
+        },
+        "sources": [
+          {
+            "doc": "metric_operations.md",
+            "section": "履约预警",
+            "excerpt": "## 履约预警\n{\"id\":\"fulfillment\",\"label\":\"履约预警\",\"text\":\"履约率低于 95%，或较前期下降至少 5 个百分点时提示；历史迟发不会因后来补发而变成按期完成。\"}",
+            "hash": "9860b6dfd69d",
+            "index": 17,
+            "score": 4.366057487942335,
+            "match": "指标关联",
+            "scoreType": "BM25 相关度（非概率）"
+          },
+          {
+            "doc": "metric_operations.md",
+            "section": "履约率",
+            "excerpt": "## 履约率\n履约率 = 承诺时间内完成整单发货的订单数 ÷ 期间应履约订单数 × 100%\n按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。\n迟发后补齐不会改写历史履约率；无应履约订单时不计算。区域按订单归属区域。",
+            "hash": "9860b6dfd69d",
+            "index": 1,
+            "score": 3.882334253273444,
+            "match": "指标关联",
+            "scoreType": "BM25 相关度（非概率）"
+          },
+          {
+            "doc": "metric_operations.md",
+            "section": "平均履约周期",
+            "excerpt": "## 平均履约周期\n平均履约周期 = 已完成订单从下单至整单发货的天数合计 ÷ 已完成订单数\n从同一应履约订单范围中取截至期间末已完成整单发货的样本。\n未完成订单不按零天处理，单独展示在逾期待发订单中；展示完成样本数。",
+            "hash": "9860b6dfd69d",
+            "index": 2,
+            "score": 3.6533585878388215,
+            "match": "指标关联",
+            "scoreType": "BM25 相关度（非概率）"
+          },
+          {
+            "doc": "metric_operations.md",
+            "section": "需求规则",
+            "excerpt": "## 需求规则\n{\"id\":\"supply-demand\",\"label\":\"需求规则\",\"text\":\"常规商品每日测算需求 = max（当日待交确认订单需求，近 28 天日均订单需求）；逾期待交需求仅在期初计入一次。季节备货仅计确认订单。\"}",
+            "hash": "9860b6dfd69d",
+            "index": 13,
+            "score": 3.493739013607457,
+            "match": "指标关联",
+            "scoreType": "BM25 相关度（非概率）"
+          },
+          {
+            "doc": "metric_operations.md",
+            "section": "库存周转天数",
+            "excerpt": "## 库存周转天数\n库存周转天数 = 期间日均库存成本 ÷ 期间销售成本 × 期间天数\n以每天结存的成品库存成本平均值，对照同一期间实际出库销售成本。\n期间卡片按所选期间计算；趋势显示截至各日的近 28 天周转天数。无销售成本时不计算。",
+            "hash": "9860b6dfd69d",
+            "index": 9,
+            "score": 3.4558810125296473,
+            "match": "指标关联",
+            "scoreType": "BM25 相关度（非概率）"
+          }
+        ],
+        "evidence": {
+          "score": 100,
+          "label": "依据完整度",
+          "checks": [
+            {
+              "label": "指标与规则已确认",
+              "passed": true
+            },
+            {
+              "label": "查询或关联计算已执行",
+              "passed": true
+            },
+            {
+              "label": "数据来源与范围已记录",
+              "passed": true
+            },
+            {
+              "label": "结果有数据且无缺失数值",
+              "passed": true
+            }
+          ],
+          "note": "已满足的依据检查项占比，不是答案正确率或预测置信概率。"
+        }
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "elapsedMs": 2380
+      }
+    }
+  ]
+}

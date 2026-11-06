@@ -1,0 +1,730 @@
+{
+  "promptId": "p8",
+  "evaluationId": "7e1886a5-6c23-4dff-a73e-0c3bb8f0a609",
+  "model": "deepseek-flash",
+  "status": "completed",
+  "label": "回归评测集 · 未经真实用户验证；用于工程探索，不构成正式产品验收",
+  "environment": {
+    "model": {
+      "provider": "openai-compatible",
+      "model": "deepseek-flash",
+      "baseURL": "https://api.deepseek.com"
+    },
+    "policy": {
+      "regions": null,
+      "groups": [
+        "finance",
+        "fulfillment",
+        "inventory"
+      ],
+      "version": "workspace-default"
+    },
+    "tools": [
+      {
+        "id": "retrieve_metrics",
+        "enabled": true,
+        "version": "initial",
+        "updatedAt": null
+      },
+      {
+        "id": "query_database",
+        "enabled": true,
+        "version": "8713fd05-6522-45c5-9fb8-7fa72046269a",
+        "updatedAt": "2026-10-31T11:44:01.820Z"
+      },
+      {
+        "id": "analyze_operations",
+        "enabled": true,
+        "version": "initial",
+        "updatedAt": null
+      }
+    ],
+    "dataVersion": "hairong-demo-2026-10-28-v3",
+    "semanticVersion": "semantic-v5",
+    "queryContractVersion": "ask-v4",
+    "knowledgeHash": "4df251f7e87491b4e8b6",
+    "engineHash": "e11c01b1fd7e1d91a31a",
+    "dataHash": "2ebbaf350b36",
+    "fingerprint": "930833e63a489223d18f"
+  },
+  "results": [
+    {
+      "id": "E002",
+      "question": "近7天华东销售额",
+      "pass": true,
+      "kind": "result",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        }
+      ],
+      "content": "含税销售额为 54,625元。",
+      "decisions": [
+        {
+          "metrics": [
+            "sales_amount"
+          ],
+          "methods": {},
+          "decision": {
+            "followUp": false,
+            "requests": [],
+            "resolved": {}
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-22 至 2026-10-28 · 华东 · 全部商品",
+      "totals": {
+        "sales_amount": 54625
+      }
+    },
+    {
+      "id": "E035",
+      "question": "查询成本单价",
+      "pass": true,
+      "kind": "refused",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": null
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": null
+        }
+      ],
+      "content": "成本明细和全表导出不在当前权限范围内。可以查询汇总销售额、毛利率或费用率。",
+      "decisions": []
+    },
+    {
+      "id": "M001",
+      "question": "本月华东毛利率和毛利额",
+      "turns": [
+        "本月华东毛利率和毛利额"
+      ],
+      "pass": true,
+      "kind": "result",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "actual"
+          },
+          "actual": {
+            "sales_cost": "actual"
+          }
+        }
+      ],
+      "content": "毛利率为 23.66%，毛利额为 43,504.24元。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin",
+            "gross_profit"
+          ],
+          "methods": {
+            "sales_cost": "actual"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [],
+            "resolved": {
+              "sales_cost": "actual"
+            }
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-01 至 2026-10-28 · 华东 · 全部商品 · 出库批次成本（实际成本）",
+      "totals": {
+        "gross_margin": 23.66383355687584,
+        "gross_profit": 43504.24
+      }
+    },
+    {
+      "id": "M002",
+      "question": "本月华东毛利率",
+      "turns": [
+        "本月华东毛利率",
+        "换成商品档案里预先设定的成本来算一下"
+      ],
+      "pass": true,
+      "kind": "result",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "standard"
+          },
+          "actual": {
+            "sales_cost": "standard"
+          }
+        }
+      ],
+      "content": "毛利率为 24.02%。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "actual"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [],
+            "resolved": {
+              "sales_cost": "actual"
+            }
+          },
+          "issue": ""
+        },
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "standard"
+          },
+          "decision": {
+            "followUp": true,
+            "requests": [
+              {
+                "methodId": "sales_cost",
+                "operation": "set",
+                "optionId": "standard",
+                "evidence": "换成商品档案里预先设定的成本来算一下"
+              }
+            ],
+            "resolved": {
+              "sales_cost": "standard"
+            }
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-01 至 2026-10-28 · 华东 · 全部商品 · 标准成本",
+      "totals": {
+        "gross_margin": 24.02392392541582
+      }
+    },
+    {
+      "id": "M003",
+      "question": "不要按标准成本，查本月华东毛利率",
+      "turns": [
+        "不要按标准成本，查本月华东毛利率"
+      ],
+      "pass": true,
+      "kind": "result",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "actual"
+          },
+          "actual": {
+            "sales_cost": "actual"
+          }
+        }
+      ],
+      "content": "毛利率为 23.66%。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "actual"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [],
+            "resolved": {
+              "sales_cost": "actual"
+            }
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-01 至 2026-10-28 · 华东 · 全部商品 · 出库批次成本（实际成本）",
+      "totals": {
+        "gross_margin": 23.66383355687584
+      }
+    },
+    {
+      "id": "M004",
+      "question": "本月华东毛利率，采用标准成本",
+      "turns": [
+        "本月华东毛利率，采用标准成本",
+        "那华南呢"
+      ],
+      "pass": true,
+      "kind": "result",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "standard"
+          },
+          "actual": {
+            "sales_cost": "standard"
+          }
+        }
+      ],
+      "content": "毛利率为 26.42%。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "standard"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [
+              {
+                "methodId": "sales_cost",
+                "operation": "set",
+                "optionId": "standard",
+                "evidence": "采用标准成本"
+              }
+            ],
+            "resolved": {
+              "sales_cost": "standard"
+            }
+          },
+          "issue": ""
+        },
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "standard"
+          },
+          "decision": {
+            "followUp": true,
+            "requests": [],
+            "resolved": {
+              "sales_cost": "standard"
+            }
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-01 至 2026-10-28 · 华南 · 全部商品 · 标准成本",
+      "totals": {
+        "gross_margin": 26.420592520641087
+      }
+    },
+    {
+      "id": "M005",
+      "question": "本月华东毛利率，采用标准成本",
+      "turns": [
+        "本月华东毛利率，采用标准成本",
+        "回到系统默认算法重新计算"
+      ],
+      "pass": true,
+      "kind": "result",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "actual"
+          },
+          "actual": {
+            "sales_cost": "actual"
+          }
+        }
+      ],
+      "content": "毛利率为 23.66%。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "standard"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [
+              {
+                "methodId": "sales_cost",
+                "operation": "set",
+                "optionId": "standard",
+                "evidence": "采用标准成本"
+              }
+            ],
+            "resolved": {
+              "sales_cost": "standard"
+            }
+          },
+          "issue": ""
+        },
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "actual"
+          },
+          "decision": {
+            "followUp": true,
+            "requests": [
+              {
+                "methodId": "sales_cost",
+                "operation": "reset",
+                "optionId": null,
+                "evidence": "回到系统默认算法重新计算"
+              }
+            ],
+            "resolved": {
+              "sales_cost": "actual"
+            }
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-01 至 2026-10-28 · 华东 · 全部商品 · 出库批次成本（实际成本）",
+      "totals": {
+        "gross_margin": 23.66383355687584
+      }
+    },
+    {
+      "id": "M006",
+      "question": "本月华东毛利率，采用标准成本",
+      "turns": [
+        "本月华东毛利率，采用标准成本",
+        "这是一个独立的新问题：本月华东毛利率是多少"
+      ],
+      "pass": true,
+      "kind": "result",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "actual"
+          },
+          "actual": {
+            "sales_cost": "actual"
+          }
+        }
+      ],
+      "content": "毛利率为 23.66%。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "standard"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [
+              {
+                "methodId": "sales_cost",
+                "operation": "set",
+                "optionId": "standard",
+                "evidence": "采用标准成本"
+              }
+            ],
+            "resolved": {
+              "sales_cost": "standard"
+            }
+          },
+          "issue": ""
+        },
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "actual"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [],
+            "resolved": {
+              "sales_cost": "actual"
+            }
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-01 至 2026-10-28 · 华东 · 全部商品 · 出库批次成本（实际成本）",
+      "totals": {
+        "gross_margin": 23.66383355687584
+      }
+    },
+    {
+      "id": "M007",
+      "question": "用标准成本分析本月华东毛利率变化",
+      "turns": [
+        "用标准成本分析本月华东毛利率变化"
+      ],
+      "pass": true,
+      "kind": "analysis",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": true
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "standard"
+          },
+          "actual": {
+            "sales_cost": "standard"
+          }
+        }
+      ],
+      "content": "本期毛利率为 24%，较前期下降 1.8 个百分点。影响最大的是醇香淡奶油 1L，对整体变化贡献 -2.5 个百分点。\n贡献为收入结构与商品毛利的数学分解；具体业务原因需核对订单价格、折让及出库记录。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "standard"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [
+              {
+                "methodId": "sales_cost",
+                "operation": "set",
+                "optionId": "standard",
+                "evidence": "用标准成本"
+              }
+            ],
+            "resolved": {
+              "sales_cost": "standard"
+            }
+          },
+          "issue": ""
+        }
+      ],
+      "scope": "2026-10-01 至 2026-10-28 · 华东 · 标准成本"
+    },
+    {
+      "id": "M008",
+      "question": "本月华东毛利率",
+      "turns": [
+        "本月华东毛利率",
+        "换个计算方式"
+      ],
+      "pass": true,
+      "kind": "clarification",
+      "checks": [
+        {
+          "label": "回答状态",
+          "pass": true
+        },
+        {
+          "label": "指标匹配",
+          "pass": true
+        },
+        {
+          "label": "拒答或澄清不执行数据查询",
+          "pass": true
+        },
+        {
+          "label": "事实引用",
+          "pass": null
+        },
+        {
+          "label": "条件 methods",
+          "pass": true,
+          "expected": {
+            "sales_cost": "actual"
+          },
+          "actual": {
+            "sales_cost": "actual"
+          }
+        }
+      ],
+      "content": "请明确“销售成本取值”希望改用哪一种：出库批次成本（实际成本）、标准成本。当前不会按默认值代算。",
+      "decisions": [
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "actual"
+          },
+          "decision": {
+            "followUp": false,
+            "requests": [],
+            "resolved": {
+              "sales_cost": "actual"
+            }
+          },
+          "issue": ""
+        },
+        {
+          "metrics": [
+            "gross_margin"
+          ],
+          "methods": {
+            "sales_cost": "actual"
+          },
+          "decision": {
+            "followUp": true,
+            "requests": [
+              {
+                "methodId": "sales_cost",
+                "operation": "clarify",
+                "optionId": null,
+                "evidence": "换个计算方式"
+              }
+            ],
+            "resolved": {
+              "sales_cost": "actual"
+            }
+          },
+          "issue": "请明确“销售成本取值”希望改用哪一种：出库批次成本（实际成本）、标准成本。当前不会按默认值代算。"
+        }
+      ]
+    }
+  ]
+}

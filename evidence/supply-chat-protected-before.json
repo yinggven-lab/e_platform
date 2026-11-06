@@ -1,0 +1,26 @@
+[
+  {
+    "Path": "D:\\demo\\e_platform\\server\\app.js",
+    "Hash": "6CB4B7177A30652F6A40DCB35EA768651A7EEBD855817740A47366ACD741D01F"
+  },
+  {
+    "Path": "D:\\demo\\e_platform\\server\\coze.js",
+    "Hash": "6C2846CC3FD9F936FD19438792D602B5BBD1B032DB7E4E022F8E9E60BD3BAE60"
+  },
+  {
+    "Path": "D:\\demo\\e_platform\\server\\order-cards.js",
+    "Hash": "A79B5090D720E21C333EBFEC9AB11DFC8801EF79D4701FDBC344ED3479CD24DC"
+  },
+  {
+    "Path": "D:\\demo\\e_platform\\shared\\events.js",
+    "Hash": "27D7720C7206B37097822F37C03B406932BB2A0F87BE63A630E8F35FBE3F6034"
+  },
+  {
+    "Path": "D:\\demo\\e_platform\\src\\OrderCard.jsx",
+    "Hash": "A409B81B03BDF55B8089FD7F09E106F1F004B70011970591F1ACA29ACDA7DD08"
+  },
+  {
+    "Path": "D:\\demo\\e_platform\\src\\chat.js",
+    "Hash": "494D894A2CF3FD7D64739DD29ACE01B931370C80E91EFEC22AF126FEEF9A5FBB"
+  }
+]

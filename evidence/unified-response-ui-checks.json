@@ -1,0 +1,28 @@
+{
+  "id": "9f6826e2-0d0b-479c-9c17-524503b0b7a8",
+  "status": "SUCCESS",
+  "prompt": "p17",
+  "queryCount": 2,
+  "composeCount": 1,
+  "reply": "全部商品（华东）2026-09-01 至 2026-09-30，含税销售额为 2,493,742.66元。\n\n全部商品（华南）2026-10-01 至 2026-10-28，实际成本，毛利率为 27.36%。",
+  "details": [
+    {
+      "label": "含税销售额",
+      "scope": "2026-09-01 至 2026-09-30 · 华东 · 全部商品",
+      "hasSql": true,
+      "sourceCount": 3,
+      "dataAsOf": "2026-10-28"
+    },
+    {
+      "label": "毛利率",
+      "scope": "2026-10-01 至 2026-10-28 · 华南 · 全部商品 · 实际成本",
+      "hasSql": true,
+      "sourceCount": 3,
+      "dataAsOf": "2026-10-28"
+    }
+  ],
+  "loading": "只有正在查询，无Planner状态",
+  "citations": "已展开原文和hash，点击链接打开对应完整文档",
+  "consoleErrors": [],
+  "screenshot": "unified-response-evidence-ui.png"
+}

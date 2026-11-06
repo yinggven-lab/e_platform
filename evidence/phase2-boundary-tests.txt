@@ -1,0 +1,33 @@
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (557.37ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (1625.0557ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (64.7575ms)
+✔ unresolved conditions and independent tasks cannot produce a partial answer (37.6958ms)
+✔ continuation uses server-owned task and cannot cross conversations or trust client plans (54.8284ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (25.7286ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (6.9971ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1272ms)
+✔ gross margin defaults to actual shipment batch cost without a selection round (529.6238ms)
+✔ follow-up retains scope and defaults; unrelated metrics drop calculation selections (2554.5497ms)
+✔ ambiguous question supports iterative clarification without losing explicit time (533.5395ms)
+✔ inventory uses separate preaggregations, even with multiple lots AND inbound plans (428.6452ms)
+✔ expense ratio uses sums and reconciles finance revenue to sales, never mean of row ratios (363.7881ms)
+✔ missing data, missing dates, and unsupported entities are not interpreted as zero or whole-company results (640.9936ms)
+✔ zero revenue produces null ratios, not misleading zero percent (614.6572ms)
+✔ sensitive requests, raw SQL and forged query fields never execute (72.5031ms)
+✔ retrieved excerpts come from documents and carry content fingerprints (12.7218ms)
+✔ real model path uses server credential, repairs structure once, and does not silently mock on failure (30.9733ms)
+✔ ask events preserve conversation identity and survive saved conversation reload (587.872ms)
+✔ operational monitor questions share dashboard calculation and explicit scope (4178.6071ms)
+✔ every dashboard metric can ask for its grouped detail; sensitive unit costs remain blocked (22074.0679ms)
+✔ HTTP endpoint streams actual steps, checks origin, and never discloses credentials (966.3454ms)
+✔ client refuses incomplete streams and surfaces safe provider errors (1.9776ms)
+✔ unresolved and multi-entity filters are not silently discarded on the next turn (943.7548ms)
+✔ omitted calculation methods resolve from shared defaults after the only planning call (12.1012ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36723.5732

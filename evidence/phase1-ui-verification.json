@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-11-01T16:08:12.115Z",
+  "verificationType": "工程页面探索，不构成正式产品验收",
+  "order": {
+    "id": "HRXC0000031579",
+    "displayedPending": 36.5,
+    "sourceOrdered": 36.5,
+    "displayedShipped": 0
+  },
+  "supply": {
+    "sku": "0104111002",
+    "displayedOnHand": 610,
+    "sourceOnHand": 610,
+    "displayedInTransit": 101,
+    "sourceInTransit": 101,
+    "warehouseRows": 8
+  },
+  "multiOrder": {
+    "found": 1,
+    "notFound": 1,
+    "missingId": "HRXC999999999999"
+  },
+  "run": {
+    "id": "0bc60709-8ade-4906-90e9-397f17e6364f",
+    "tools": [
+      "risk-check",
+      "query_orders"
+    ],
+    "status": "SUCCESS"
+  },
+  "catalog": {
+    "allocations": 101629,
+    "deliveries": 101267,
+    "allocationDetailOpened": true
+  },
+  "consoleErrors": [],
+  "settingsAndPromptsUnchangedDuringBrowserCheck": true
+}

@@ -1,0 +1,354 @@
+
+> marketing-assistant-demo@1.0.0 test
+> node --test
+
+✔ frontend security lint rejects executable HTML sinks and permits literal React text (445.8256ms)
+file:///D:/demo/e_platform/server/agent/agent.test.js:12
+import { planningRules } from './planner.js';
+         ^^^^^^^^^^^^^
+SyntaxError: The requested module './planner.js' does not provide an export named 'planningRules'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ server\agent\agent.test.js (554.5755ms)
+✔ Skill save archives both versions, exposes body/diff/changeNote and survives registry restart (275.8383ms)
+✔ snapshot write failure and invalid fields preserve the exact active Skill bytes (68.1493ms)
+✔ Tool test returns server input/output/timing, rejects fabricated success and scopes output examples (58.3944ms)
+✔ Planner settings persist and constrain the actual Agent; stale saves and risk omission are rejected (163.6267ms)
+✖ Planner preview uses the same real model payload and validator, without running Tools or Skills (98.5655ms)
+✖ Planner preview exposes illegal capability/risk errors and safe JSON fallback (102.3261ms)
+file:///D:/demo/e_platform/server/ask/ask.test.js:16
+import { interpret } from './provider.js';
+         ^^^^^^^^^
+SyntaxError: The requested module './provider.js' does not provide an export named 'interpret'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ server\ask\ask.test.js (514.3444ms)
+file:///D:/demo/e_platform/server/ask/default-settings.test.js:10
+import { emptyIntent, clarifyPlan } from './plan.js';
+         ^^^^^^^^^^^
+SyntaxError: The requested module './plan.js' does not provide an export named 'emptyIntent'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ server\ask\default-settings.test.js (470.3875ms)
+file:///D:/demo/e_platform/server/ask/framework.test.js:14
+import { interpret } from './provider.js';
+         ^^^^^^^^^
+SyntaxError: The requested module './provider.js' does not provide an export named 'interpret'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ server\ask\framework.test.js (517.3724ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\demo\e_platform\server\ask\methods.js' imported from D:\demo\e_platform\server\ask\methods.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/demo/e_platform/server/ask/methods.js'
+}
+
+Node.js v24.16.0
+✖ server\ask\methods.test.js (169.8601ms)
+✔ draft cases never replace active expectations; confirmation creates versioned exploration set (23.4056ms)
+✖ comparison pins both prompts and all turns; old evidence invalidates when a case or model changes (2531.3016ms)
+✔ review cannot claim solved without matching current regression and a released fix (1582.6867ms)
+✔ evaluation failures link to actual immutable events; manual issue grouping retains every source (1511.1033ms)
+✔ comparison distinguishes regression, improvement, error and unchanged without weighted score (1.2909ms)
+✔ cancelled evaluation cannot become publication evidence (857.6375ms)
+✔ overview separates normal clarification/refusal, errors, cancelled calls and previews; previews do not publish (998.0419ms)
+✔ model drafts are independent of Prompt activation and untested real connections cannot activate (41.9621ms)
+✔ a blank credential cannot forward a saved key to a different model destination (0.29ms)
+file:///D:/demo/e_platform/server/ask/pipeline.test.js:12
+import { runAsk } from './orchestrator.js';
+         ^^^^^^
+SyntaxError: The requested module './orchestrator.js' does not provide an export named 'runAsk'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ server\ask\pipeline.test.js (455.7747ms)
+✖ HTTP protects the unified business source and rejects removed external workflow inputs (167.1124ms)
+file:///D:/demo/e_platform/server/data/business-queries.test.js:16
+import { queryOrderMessage, querySupplyMessage } from './business-messages.js';
+         ^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './business-messages.js' does not provide an export named 'queryOrderMessage'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ server\data\business-queries.test.js (521.9148ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\demo\e_platform\src\analytics\questions.js' imported from D:\demo\e_platform\server\data\demo.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/demo/e_platform/src/analytics/questions.js'
+}
+
+Node.js v24.16.0
+✖ server\data\demo.test.js (479.1092ms)
+✔ persisted business documents are linked, demo-labelled and sufficient for the active product (7134.5686ms)
+✔ initialization never overwrites an existing dataset and SQL rejects invalid inventory writes (1985.0761ms)
+✔ snapshot SQL and monitor agree for every product and warehouse, including frozen inventory (1841.8497ms)
+✔ data APIs support monitor filters and linked detail without leaking raw records or unit costs (41679.6157ms)
+✔ server\data\test-helpers.js (164.4332ms)
+✔ placeholder expansion preserves unknown/null/zero and resolves nested object, array and template references (3.8255ms)
+✔ user values do not become nested templates and prototype paths never resolve (1.7968ms)
+✔ cyclic references are visible and expansion has a work budget (2.6805ms)
+✔ save activates a durable version; runtime Skill receives latest rules and expanded User prompt (231.5713ms)
+✔ product skills have complete file-backed definitions and load only declared real tools (45.8752ms)
+✔ editing a skill changes the single source file and survives a fresh registry, with stale edits rejected (29.0917ms)
+✔ external prompt edits are visible immediately and invalidate the previous content revision (12.981ms)
+✔ disabled skills and unavailable dependencies cannot be loaded (117.6765ms)
+✔ invalid fields, fabricated tools and path changes never overwrite a valid file (41.4362ms)
+✔ invalid registration files fail explicitly instead of becoming empty or default prompts (27.0093ms)
+✔ admin API exposes files, persists audited settings, rejects concurrent stale saves and loads without model execution (164.5349ms)
+file:///D:/demo/e_platform/server/tools/tools.test.js:14
+import { runAsk } from '../ask/orchestrator.js';
+         ^^^^^^
+SyntaxError: The requested module '../ask/orchestrator.js' does not provide an export named 'runAsk'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ server\tools\tools.test.js (396.4068ms)
+✔ sales recognition consumes the same actual outbound quantities and matching batch cost; credit is applied once (2334.5203ms)
+✔ SQL, dashboard and ChatBI reconcile revenue and gross margin for the same date and region (4346.2699ms)
+✔ margin uses net income, rejects non-positive income and missing costs, and does not average row ratios (0.2456ms)
+✔ product contributions and price/cost/quantity decomposition reconcile, including credits (13.0009ms)
+✔ ABC uses complete previous three months and stable monthly boundary assignments; no-history remains unclassified (370.1061ms)
+✔ half-life warning is strictly greater than half and independent of incoming date and sell-through (1.1952ms)
+✔ inventory follows the selected end date and all four regional totals reconcile (3941.5301ms)
+✔ fulfillment denominator, completed cycle and overdue backlog keep separate meanings; later dispatch does not repair history (254.1785ms)
+✔ A class gaps are flagged; severity outranks ABC and no-history cannot bypass demand checks (2011.4967ms)
+✔ trend points use aligned previous periods; historical stock drill and follow-up use the actual point date (3582.6866ms)
+✔ metric records have uniform plain-language fields and input scopes reject invalid dates or forged context (0.4618ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\demo\e_platform\src\analytics\questions.js' imported from D:\demo\e_platform\shared\answer-presentation.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/demo/e_platform/src/analytics/questions.js'
+}
+
+Node.js v24.16.0
+✖ shared\answer-presentation.test.js (134.6186ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\demo\e_platform\src\analytics\questions.js' imported from D:\demo\e_platform\src\analytics\operations.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/demo/e_platform/src/analytics/questions.js'
+}
+
+Node.js v24.16.0
+✖ src\analytics\operations.test.js (125.4297ms)
+✔ rename keeps messages, drafts and continuation state and survives storage restore (6.3108ms)
+✔ deleting an inactive conversation preserves current state (1.7399ms)
+✔ deleting the active conversation selects the most recent remaining conversation (10.3733ms)
+✖ deleting the last conversation creates an isolated blank conversation (1.1952ms)
+✔ late stream events cannot restore a deleted conversation (0.2239ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 44
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70552.9529
+
+✖ failing tests:
+
+test at server\agent\agent.test.js:1:1
+✖ server\agent\agent.test.js (554.5755ms)
+  'test failed'
+
+test at server\agent\management.test.js:80:1
+✖ Planner preview uses the same real model payload and validator, without running Tools or Skills (98.5655ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/management.test.js:85:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\management.test.js:93:1
+✖ Planner preview exposes illegal capability/risk errors and safe JSON fallback (102.3261ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(invalid.validation.errors.some(e=>e.code==='UNKNOWN'))
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/management.test.js:102:139)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at server\ask\ask.test.js:1:1
+✖ server\ask\ask.test.js (514.3444ms)
+  'test failed'
+
+test at server\ask\default-settings.test.js:1:1
+✖ server\ask\default-settings.test.js (470.3875ms)
+  'test failed'
+
+test at server\ask\framework.test.js:1:1
+✖ server\ask\framework.test.js (517.3724ms)
+  'test failed'
+
+test at server\ask\methods.test.js:1:1
+✖ server\ask\methods.test.js (169.8601ms)
+  'test failed'
+
+test at server\ask\ops.test.js:24:1
+✖ comparison pins both prompts and all turns; old evidence invalidates when a case or model changes (2531.3016ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 3
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/ops.test.js:29:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\ask\pipeline.test.js:1:1
+✖ server\ask\pipeline.test.js (455.7747ms)
+  'test failed'
+
+test at server\chat.test.js:8:1
+✖ HTTP protects the unified business source and rejects removed external workflow inputs (167.1124ms)
+  Error: Invalid event stream
+      at readEvents (file:///D:/demo/e_platform/shared/events.js:6:11)
+      at readEvents.next (<anonymous>)
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/chat.test.js:19:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at server\data\business-queries.test.js:1:1
+✖ server\data\business-queries.test.js (521.9148ms)
+  'test failed'
+
+test at server\data\demo.test.js:1:1
+✖ server\data\demo.test.js (479.1092ms)
+  'test failed'
+
+test at server\tools\tools.test.js:1:1
+✖ server\tools\tools.test.js (396.4068ms)
+  'test failed'
+
+test at shared\answer-presentation.test.js:1:1
+✖ shared\answer-presentation.test.js (134.6186ms)
+  'test failed'
+
+test at src\analytics\operations.test.js:1:1
+✖ src\analytics\operations.test.js (125.4297ms)
+  'test failed'
+
+test at src\conversations.test.js:42:1
+✖ deleting the last conversation creates an isolated blank conversation (1.1952ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/src/conversations.test.js:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

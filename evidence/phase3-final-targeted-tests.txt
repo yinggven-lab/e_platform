@@ -1,0 +1,44 @@
+✔ plan validator rejects fake IDs, disabled capability, omitted declaration/call, wrong workflow and risk bypass (120.827ms)
+✔ turning off a required skill in the admin file blocks the conversation and persists validation issues (142.7044ms)
+ℹ {"case":"disabled-required-skill","status":"DEGRADED","errors":["DISABLED:business-overview","PLANNER_NOT_ALLOWED:business-overview"]}
+✔ fixed dimensional query really executes SQL and persists a complete trace; retry, annotation, explanation and human flag survive a new SQLite connection (4488.1536ms)
+✔ real registered query tool fails on a warehouse version error; never publishes an answer or a successful tool step (130.554ms)
+ℹ {"case":"warehouse-version-mismatch","status":"ERROR","tool":"query_database","step":"s05","error":"工具数据读取或计算失败，请核对数据源后重试。"}
+✔ unparseable Planner JSON after repair gives a safe, recorded handoff (58.0452ms)
+✔ unsafe model output is withheld; timed out Skill reports its name and ERROR; disabled final risk tool blocks all publication (201.4832ms)
+✔ single order uses the shared entry; scam input with an order ID cannot read business data (926.5913ms)
+✔ a Skill disabled while the model plans cannot initiate any data retrieval (68.1937ms)
+✔ the retired public paths cannot bypass validation; cancellation itself is checked and leaves no pending state (51.0092ms)
+✔ an unsupported numeric claim or invented evidence reference cannot be published (0.5729ms)
+✔ one Planner executes independent dates, regions and metrics without global scope leakage (2155.8148ms)
+✔ dependencies bind actual ordered product arrays and warehouse after upstream success, in topological order (343.8554ms)
+✔ cycle, unknown tasks, unsupported paths, invented dependency quotes and overwritten literal fields never execute (78.6015ms)
+✔ upstream tool failure blocks only its descendants and reports an independent successful task as partial (633.1406ms)
+✔ empty upstream records never become all-products or all-warehouses queries (567.7486ms)
+✔ multiple scalar candidates and wrong typed result bindings stop instead of picking the first (46.2472ms)
+✔ a result-derived scope is revalidated against explicit local constraints (24.8684ms)
+✔ task-specific continuation only inherits the selected server task, and foreign references clear context (1712.7723ms)
+✔ Skill save archives both versions, exposes body/diff/changeNote and survives registry restart (214.435ms)
+✔ snapshot write failure and invalid fields preserve the exact active Skill bytes (70.4742ms)
+✔ Tool test returns server input/output/timing, rejects fabricated success and scopes output examples (58.552ms)
+✔ Planner settings persist and constrain the actual Agent; stale saves and risk omission are rejected (146.665ms)
+✔ Planner preview uses the same real model payload and validator, without running Tools or Skills (93.4767ms)
+✔ Planner preview exposes illegal capability/risk errors and safe JSON fallback (96.0005ms)
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (642.7629ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (2000.2065ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (74.5922ms)
+✔ independent tasks execute in full and unresolved conditions cannot be silently dropped (668.9097ms)
+✔ continuation uses server-owned task and cannot cross conversations or trust client plans (55.701ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (28.4152ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (9.1952ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1379ms)
+✔ default values are verified and versioned by code even when the model omits metadata (21.6628ms)
+✔ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (88.6662ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6862.7871

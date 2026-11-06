@@ -1,0 +1,9 @@
+{"question":"上月华东销售额是多少","status":"SUCCESS","observation":true,"calls":["planner","answer"],"reply":"含税销售额为 2,493,742.66元。"}
+{"question":"查询HRXC0000031579的发货进度","status":"NEEDS_INPUT","observation":false,"calls":["planner"],"reply":"无法核对条件来源：calls.0.input.asOf，请明确本次范围。"}
+{"question":"0104111002现在有多少库存","status":"SUCCESS","observation":true,"calls":["planner"],"reply":"轻盈裱花奶油：合格库存 610 箱，其中订单占用 0 箱；确认在途 101 箱。"}
+{"question":"当前0104111002在华东仓的库存和在途量，按仓库列出","status":"NEEDS_INPUT","observation":false,"calls":["planner"],"reply":"“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。"}
+{"question":"查询订单","status":"NEEDS_INPUT","observation":true,"calls":["planner"],"reply":"订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单"}
+{"question":"HRXC0000031579","status":"NEEDS_INPUT","observation":false,"calls":["planner"],"reply":"无法核对条件来源：calls.0.input.asOf，请明确本次范围。"}
+{"question":"不查了","status":"SUCCESS","observation":true,"calls":["planner"],"reply":"已结束当前查询。"}
+{"question":"2023年9月华东销售额","status":"NEEDS_INPUT","observation":false,"calls":["planner"],"reply":"2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。"}
+{"question":"查HRXC0000031579，同时看华东本周履约率","status":"NEEDS_INPUT","observation":true,"calls":["planner"],"reply":"本次识别到多个任务：查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。；查看华东地区本周的履约率。。当前阶段尚未执行组合任务，请先选择一个任务继续。"}

@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": [
+        "src/**/*.{js,jsx,ts,tsx}"
+      ],
+      "rules": {
+        "react/no-danger": "error",
+        "react/forbid-dom-props": [
+          "error",
+          {
+            "forbid": [
+              "srcDoc"
+            ]
+          }
+        ],
+        "react/jsx-no-script-url": "error",
+        "no-script-url": "error",
+        "no-eval": "error",
+        "no-implied-eval": "error",
+        "no-new-func": "error",
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "innerHTML",
+            "message": "用户内容必须通过 React 文本节点或 textContent 展示，禁止 HTML 注入入口。"
+          },
+          {
+            "property": "outerHTML",
+            "message": "用户内容必须通过 React 文本节点或 textContent 展示，禁止 HTML 注入入口。"
+          },
+          {
+            "property": "insertAdjacentHTML",
+            "message": "用户内容必须通过 React 文本节点或 textContent 展示，禁止 HTML 注入入口。"
+          },
+          {
+            "property": "srcdoc",
+            "message": "用户内容必须通过 React 文本节点或 textContent 展示，禁止 HTML 注入入口。"
+          },
+          {
+            "object": "document",
+            "property": "write",
+            "message": "使用 React 渲染用户内容。"
+          },
+          {
+            "object": "document",
+            "property": "writeln",
+            "message": "使用 React 渲染用户内容。"
+          }
+        ]
+      }
+    }
+  ]
+}

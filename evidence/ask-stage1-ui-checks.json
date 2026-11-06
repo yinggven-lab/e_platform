@@ -1,0 +1,114 @@
+{
+  "at": "2026-10-29T16:37:37.370Z",
+  "mode": "isolated browser exploration, not formal product acceptance",
+  "checks": [
+    "首页进入问数且规则模拟来源可见",
+    "销售入口→口径澄清→SQLite 实际答案",
+    "输入框发送后清空",
+    "执行过程展示实际 SQL 和只读执行结果",
+    "追问变更地区且金额重算",
+    "刷新恢复答案、明细和追问上下文",
+    "库存按仓库展示关联结果",
+    "费用率图表和明细表对应",
+    "长答案完成时核心数字位于可视区域",
+    "模糊问题完成指标→时间的多轮澄清",
+    "敏感请求拒答且无数据表",
+    "原 Coze 快捷查询仍先索取订单号",
+    "快捷询问没有提前调用 Coze",
+    "原商品快捷查询仍先索取编码",
+    "旧监控分析仍返回原计算与明细链接",
+    "旧监控明细入口可打开",
+    "问数没有清除 Coze 追问",
+    "回到 Coze 时提交原 eventId 续接（传输桩）",
+    "失败不伪装成已完成答案且可继续输入",
+    "窄屏无页面横向溢出",
+    "浏览器无运行时错误"
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "path": "/api/ask/config",
+      "method": "GET"
+    },
+    {
+      "path": "/api/ask/config",
+      "method": "GET"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask/config",
+      "method": "GET"
+    },
+    {
+      "path": "/api/ask/config",
+      "method": "GET"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/chat",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/chat",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask",
+      "method": "POST"
+    },
+    {
+      "path": "/api/ask/config",
+      "method": "GET"
+    },
+    {
+      "path": "/api/ask/config",
+      "method": "GET"
+    }
+  ]
+}

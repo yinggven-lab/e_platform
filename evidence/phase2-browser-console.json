@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-02T02:15:05.841Z",
+  "errors": [
+    {
+      "level": "error",
+      "message": "[vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:5173/ <--[HTTP]--> localhost:5173/ (server)\n  (browser) 127.0.0.1:5173/ <--[WebSocket (failing)]--> localhost:5173/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#server-hmr .",
+      "timestamp": "2026-11-02T01:57:10.027Z",
+      "url": "http://127.0.0.1:5173/@vite/client"
+    },
+    {
+      "level": "error",
+      "message": "Failed to send error to Vite server: TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:5173/@vite/client:251:7)\n    at Object.send (http://127.0.0.1:5173/@vite/client:983:16)\n    at Object.send (http://127.0.0.1:5173/@vite/client:110:21)\n    at Object.send (http://127.0.0.1:5173/@vite/client:190:30)\n    at sendError (http://127.0.0.1:5173/@vite/client:318:19)\n    at sendLog (http://127.0.0.1:5173/@vite/client:346:11)",
+      "timestamp": "2026-11-02T01:57:10.027Z",
+      "url": "http://127.0.0.1:5173/@vite/client"
+    }
+  ]
+}

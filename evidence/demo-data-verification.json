@@ -1,0 +1,746 @@
+{
+  "dataVersion": "zhiying-demo-2026-10-28-v5",
+  "from": "2024-11-01",
+  "asOf": "2026-10-28",
+  "isDemo": true,
+  "counts": {
+    "dim_product": 60,
+    "dim_warehouse": 8,
+    "customers": 200,
+    "suppliers": 16,
+    "orders": 31586,
+    "order_lines": 94766,
+    "receipts": 10914,
+    "shipments": 101617,
+    "allocations": 101629,
+    "delivery_receipts": 101267,
+    "fact_sales": 102415,
+    "sales_adjustments": 798,
+    "pricing_agreements": 360,
+    "stock_events": 114068,
+    "inventory_lots": 516894,
+    "inbound_plans": 98512,
+    "expense_entries": 2016
+  },
+  "checks": [
+    {
+      "name": "数据库结构与外键完整",
+      "passed": true
+    },
+    {
+      "name": "销售订单号符合 HRXC/OUBWJ 加数字",
+      "passed": true
+    },
+    {
+      "name": "所有SKU为指定前缀的十位数字",
+      "passed": true
+    },
+    {
+      "name": "时间与规模达到设计目标",
+      "passed": true,
+      "detail": {
+        "dim_product": 60,
+        "dim_warehouse": 8,
+        "customers": 200,
+        "suppliers": 16,
+        "orders": 31586,
+        "order_lines": 94766,
+        "receipts": 10914,
+        "shipments": 101617,
+        "allocations": 101629,
+        "delivery_receipts": 101267,
+        "fact_sales": 102415,
+        "sales_adjustments": 798,
+        "pricing_agreements": 360,
+        "stock_events": 114068,
+        "inventory_lots": 516894,
+        "inbound_plans": 98512,
+        "expense_entries": 2016
+      }
+    },
+    {
+      "name": "销售和库存覆盖连续历史",
+      "passed": true,
+      "detail": {
+        "days": 727,
+        "salesDays": 725,
+        "snapshotDays": 727,
+        "note": "开账前两日仅有订单，尚未达到承诺出库日"
+      }
+    },
+    {
+      "name": "日收入不再机械重复",
+      "passed": true,
+      "detail": {
+        "uniqueRevenue": 725,
+        "days": 727
+      }
+    },
+    {
+      "name": "取消订单未产生出库",
+      "passed": true
+    },
+    {
+      "name": "订单行数量与出库约束",
+      "passed": true
+    },
+    {
+      "name": "分配不超过订单行数量",
+      "passed": true
+    },
+    {
+      "name": "出库对应相同订单行与批次的分配",
+      "passed": true
+    },
+    {
+      "name": "分配不重复出库",
+      "passed": true
+    },
+    {
+      "name": "分配先于实际出库且已到货放行",
+      "passed": true
+    },
+    {
+      "name": "签收对应实际出库且数量一致",
+      "passed": true
+    },
+    {
+      "name": "分配和签收不泄露未来事件",
+      "passed": true
+    },
+    {
+      "name": "逐日订单占用不超过合格库存",
+      "passed": true
+    },
+    {
+      "name": "分配待发、分配超时、在途与签收均有事实覆盖",
+      "passed": true,
+      "detail": {
+        "allocatedWaiting": 12,
+        "allocationOver24h": 2488,
+        "inTransit": 350,
+        "signed": 101267
+      }
+    },
+    {
+      "name": "销售确认一一对应出库",
+      "passed": true
+    },
+    {
+      "name": "收入与订单成交价一致",
+      "passed": true
+    },
+    {
+      "name": "实际成本来自所出批次成本凭证",
+      "passed": true
+    },
+    {
+      "name": "订单使用有效价格协议",
+      "passed": true
+    },
+    {
+      "name": "折让关联原销售且不伪造销量",
+      "passed": true
+    },
+    {
+      "name": "库存余额与全部收发报废事件闭合",
+      "passed": true
+    },
+    {
+      "name": "没有负库存或超额冻结",
+      "passed": true
+    },
+    {
+      "name": "未来实际到货未进入数据",
+      "passed": true
+    },
+    {
+      "name": "已到货批次不重复计入在途",
+      "passed": true
+    },
+    {
+      "name": "每条出库满足当时到货、放行和效期约束",
+      "passed": true
+    },
+    {
+      "name": "逐日库存总量与收发报废流水闭合",
+      "passed": true
+    },
+    {
+      "name": "模拟未来状态未作为订单事实发布",
+      "passed": true
+    },
+    {
+      "name": "多商品、分批履约和取消均有覆盖",
+      "passed": true,
+      "detail": {
+        "multi": 25252,
+        "partial": 991,
+        "cancelled": 563
+      }
+    },
+    {
+      "name": "revenue_up_profit_down",
+      "passed": true,
+      "detail": [
+        {
+          "product_id": "0104011001",
+          "revenue": 116214.96,
+          "previousRevenue": 80326.17,
+          "profit": 8121.39,
+          "previousProfit": 26233.62,
+          "margin": 0.06988248328786587,
+          "previousMargin": 0.32658870701789966
+        },
+        {
+          "product_id": "0104011031",
+          "revenue": 208407.44,
+          "previousRevenue": 164047.97,
+          "profit": 19690.2,
+          "previousProfit": 52603.13,
+          "margin": 0.09447935256054199,
+          "previousMargin": 0.32065700051027757
+        },
+        {
+          "product_id": "0104121021",
+          "revenue": 113311.89,
+          "previousRevenue": 84819.92,
+          "profit": 13594.65,
+          "previousProfit": 27714.37,
+          "margin": 0.11997549418688541,
+          "previousMargin": 0.32674364701122094
+        },
+        {
+          "product_id": "0104121051",
+          "revenue": 224660.6,
+          "previousRevenue": 112604,
+          "profit": 21596.13,
+          "previousProfit": 35880.67,
+          "margin": 0.09612780345107241,
+          "previousMargin": 0.31864471954815105
+        },
+        {
+          "product_id": "0104141011",
+          "revenue": 152944.33,
+          "previousRevenue": 130238.39,
+          "profit": 12810.94,
+          "previousProfit": 41075.8,
+          "margin": 0.08376211135123479,
+          "previousMargin": 0.31538934103838356
+        },
+        {
+          "product_id": "0104141041",
+          "revenue": 141775.93,
+          "previousRevenue": 83496.76,
+          "profit": 14244.89,
+          "previousProfit": 26824.21,
+          "margin": 0.10047467154685566,
+          "previousMargin": 0.3212604896285796
+        }
+      ]
+    },
+    {
+      "name": "revenue_profit_up_margin_down",
+      "passed": true,
+      "detail": [
+        {
+          "product_id": "0104011007",
+          "revenue": 196040.85,
+          "previousRevenue": 145395.96,
+          "profit": 63130.05,
+          "previousProfit": 46967.17,
+          "margin": 0.3220249759170091,
+          "previousMargin": 0.32302940191735724
+        },
+        {
+          "product_id": "0104111032",
+          "revenue": 158742.17,
+          "previousRevenue": 148101.32,
+          "profit": 47190.4,
+          "previousProfit": 46680.96,
+          "margin": 0.29727702475026013,
+          "previousMargin": 0.3151961103385169
+        },
+        {
+          "product_id": "0104111044",
+          "revenue": 216512.04,
+          "previousRevenue": 144600.01,
+          "profit": 22415.52,
+          "previousProfit": 15213.77,
+          "margin": 0.1035301316268601,
+          "previousMargin": 0.10521278663811988
+        },
+        {
+          "product_id": "0104111056",
+          "revenue": 245178.93,
+          "previousRevenue": 236911.08,
+          "profit": 78556.66,
+          "previousProfit": 75961.99,
+          "margin": 0.32040542798681765,
+          "previousMargin": 0.3206350247527469
+        },
+        {
+          "product_id": "0104131046",
+          "revenue": 299886.42,
+          "previousRevenue": 295320.26,
+          "profit": 96302.86,
+          "previousProfit": 96280.5,
+          "margin": 0.32113111357293206,
+          "previousMargin": 0.3260206394237903
+        },
+        {
+          "product_id": "0104131052",
+          "revenue": 169084.79,
+          "previousRevenue": 131323.17,
+          "profit": 50773.34,
+          "previousProfit": 42591.3,
+          "margin": 0.30028330756421084,
+          "previousMargin": 0.32432433667265265
+        }
+      ]
+    },
+    {
+      "name": "healthy_growth",
+      "passed": true,
+      "detail": [
+        {
+          "product_id": "0104011025",
+          "revenue": 136813.29,
+          "previousRevenue": 135803.53,
+          "profit": 43653.49,
+          "previousProfit": 42978.37,
+          "margin": 0.31907346135744563,
+          "previousMargin": 0.3164746159396593
+        },
+        {
+          "product_id": "0104111014",
+          "revenue": 160119.35,
+          "previousRevenue": 62505.83,
+          "profit": 17555.02,
+          "previousProfit": 6322.35,
+          "margin": 0.10963709258125268,
+          "previousMargin": 0.1011481648991782
+        },
+        {
+          "product_id": "0104121045",
+          "revenue": 167088.25,
+          "previousRevenue": 127262.85,
+          "profit": 54343.36,
+          "previousProfit": 40773.7,
+          "margin": 0.32523747181504387,
+          "previousMargin": 0.32038965023964183
+        },
+        {
+          "product_id": "0104131004",
+          "revenue": 215898.81,
+          "previousRevenue": 113515.74,
+          "profit": 23142.08,
+          "previousProfit": 12034.75,
+          "margin": 0.10718947455060081,
+          "previousMargin": 0.10601833719271002
+        },
+        {
+          "product_id": "0104131016",
+          "revenue": 236118.7,
+          "previousRevenue": 169152.3,
+          "profit": 75613.73,
+          "previousProfit": 53836.16,
+          "margin": 0.3202360931175718,
+          "previousMargin": 0.31827033980619834
+        },
+        {
+          "product_id": "0104131034",
+          "revenue": 148503.44,
+          "previousRevenue": 83331.38,
+          "profit": 16007.54,
+          "previousProfit": 8902.15,
+          "margin": 0.10779238514609493,
+          "previousMargin": 0.10682830405544706
+        }
+      ]
+    },
+    {
+      "name": "price_changes",
+      "passed": true,
+      "detail": {
+        "records": 60
+      }
+    },
+    {
+      "name": "supplier_delays",
+      "passed": true,
+      "detail": {
+        "records": 578
+      }
+    },
+    {
+      "name": "quality_releases",
+      "passed": true,
+      "detail": {
+        "records": 745
+      }
+    },
+    {
+      "name": "writeoffs",
+      "passed": true,
+      "detail": {
+        "records": 168
+      }
+    },
+    {
+      "name": "credit_notes",
+      "passed": true,
+      "detail": {
+        "records": 798
+      }
+    },
+    {
+      "name": "expired_half_life",
+      "passed": true,
+      "detail": {
+        "records": 46
+      }
+    },
+    {
+      "name": "old_stock",
+      "passed": true,
+      "detail": {
+        "records": 24
+      }
+    },
+    {
+      "name": "全部区域 2026-10-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "全部区域 2025-09-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "华东 2026-10-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "华东 2025-09-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "华南 2026-10-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "华南 2025-09-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "华北 2026-10-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "华北 2025-09-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "西南 2026-10-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "西南 2025-09-01 看板与问数销售、毛利一致",
+      "passed": true
+    },
+    {
+      "name": "2024-11-01 所有 SKU/仓库库存与看板一致",
+      "passed": true
+    },
+    {
+      "name": "2024-11-01 类目/区域分组不重复累加批次或在途",
+      "passed": true
+    },
+    {
+      "name": "2025-09-30 所有 SKU/仓库库存与看板一致",
+      "passed": true
+    },
+    {
+      "name": "2025-09-30 类目/区域分组不重复累加批次或在途",
+      "passed": true
+    },
+    {
+      "name": "2026-10-28 所有 SKU/仓库库存与看板一致",
+      "passed": true
+    },
+    {
+      "name": "2026-10-28 类目/区域分组不重复累加批次或在途",
+      "passed": true
+    },
+    {
+      "name": "看板订单、演示查询和实际出库数量一致",
+      "passed": true,
+      "detail": {
+        "pendingCases": 6,
+        "completedCases": 10
+      }
+    },
+    {
+      "name": "履约率使用完整订单而非订单行作为分母",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "examples": [
+    {
+      "orderId": "OUBWJ0000031148",
+      "pending": 4,
+      "due": "2026-10-22"
+    },
+    {
+      "orderId": "HRXC0000031199",
+      "pending": 7,
+      "due": "2026-10-24"
+    },
+    {
+      "orderId": "HRXC0000031153",
+      "pending": 7,
+      "due": "2026-10-26"
+    },
+    {
+      "orderId": "HRXC0000031241",
+      "pending": 50,
+      "due": "2026-10-27"
+    }
+  ],
+  "scenarios": {
+    "revenue_up_profit_down": [
+      {
+        "product_id": "0104011001",
+        "revenue": 116214.96,
+        "previousRevenue": 80326.17,
+        "profit": 8121.39,
+        "previousProfit": 26233.62,
+        "margin": 0.06988248328786587,
+        "previousMargin": 0.32658870701789966
+      },
+      {
+        "product_id": "0104011031",
+        "revenue": 208407.44,
+        "previousRevenue": 164047.97,
+        "profit": 19690.2,
+        "previousProfit": 52603.13,
+        "margin": 0.09447935256054199,
+        "previousMargin": 0.32065700051027757
+      },
+      {
+        "product_id": "0104121021",
+        "revenue": 113311.89,
+        "previousRevenue": 84819.92,
+        "profit": 13594.65,
+        "previousProfit": 27714.37,
+        "margin": 0.11997549418688541,
+        "previousMargin": 0.32674364701122094
+      },
+      {
+        "product_id": "0104121051",
+        "revenue": 224660.6,
+        "previousRevenue": 112604,
+        "profit": 21596.13,
+        "previousProfit": 35880.67,
+        "margin": 0.09612780345107241,
+        "previousMargin": 0.31864471954815105
+      },
+      {
+        "product_id": "0104141011",
+        "revenue": 152944.33,
+        "previousRevenue": 130238.39,
+        "profit": 12810.94,
+        "previousProfit": 41075.8,
+        "margin": 0.08376211135123479,
+        "previousMargin": 0.31538934103838356
+      },
+      {
+        "product_id": "0104141041",
+        "revenue": 141775.93,
+        "previousRevenue": 83496.76,
+        "profit": 14244.89,
+        "previousProfit": 26824.21,
+        "margin": 0.10047467154685566,
+        "previousMargin": 0.3212604896285796
+      },
+      {
+        "product_id": "0104151042",
+        "revenue": 125033.9,
+        "previousRevenue": 120753.6,
+        "profit": 37350.47,
+        "previousProfit": 38625.29,
+        "margin": 0.29872274639117874,
+        "previousMargin": 0.3198686415974348
+      }
+    ],
+    "revenue_profit_up_margin_down": [
+      {
+        "product_id": "0104011007",
+        "revenue": 196040.85,
+        "previousRevenue": 145395.96,
+        "profit": 63130.05,
+        "previousProfit": 46967.17,
+        "margin": 0.3220249759170091,
+        "previousMargin": 0.32302940191735724
+      },
+      {
+        "product_id": "0104111032",
+        "revenue": 158742.17,
+        "previousRevenue": 148101.32,
+        "profit": 47190.4,
+        "previousProfit": 46680.96,
+        "margin": 0.29727702475026013,
+        "previousMargin": 0.3151961103385169
+      },
+      {
+        "product_id": "0104111044",
+        "revenue": 216512.04,
+        "previousRevenue": 144600.01,
+        "profit": 22415.52,
+        "previousProfit": 15213.77,
+        "margin": 0.1035301316268601,
+        "previousMargin": 0.10521278663811988
+      },
+      {
+        "product_id": "0104111056",
+        "revenue": 245178.93,
+        "previousRevenue": 236911.08,
+        "profit": 78556.66,
+        "previousProfit": 75961.99,
+        "margin": 0.32040542798681765,
+        "previousMargin": 0.3206350247527469
+      },
+      {
+        "product_id": "0104131046",
+        "revenue": 299886.42,
+        "previousRevenue": 295320.26,
+        "profit": 96302.86,
+        "previousProfit": 96280.5,
+        "margin": 0.32113111357293206,
+        "previousMargin": 0.3260206394237903
+      },
+      {
+        "product_id": "0104131052",
+        "revenue": 169084.79,
+        "previousRevenue": 131323.17,
+        "profit": 50773.34,
+        "previousProfit": 42591.3,
+        "margin": 0.30028330756421084,
+        "previousMargin": 0.32432433667265265
+      },
+      {
+        "product_id": "0104151024",
+        "revenue": 230481.36,
+        "previousRevenue": 121609.23,
+        "profit": 23786.06,
+        "previousProfit": 13061.4,
+        "margin": 0.10320166455109428,
+        "previousMargin": 0.1074046764378
+      },
+      {
+        "product_id": "0104151048",
+        "revenue": 99925.25,
+        "previousRevenue": 95502.7,
+        "profit": 31987.7,
+        "previousProfit": 30821.04,
+        "margin": 0.320116286924476,
+        "previousMargin": 0.3227242789994419
+      }
+    ],
+    "healthy_growth": [
+      {
+        "product_id": "0104011025",
+        "revenue": 136813.29,
+        "previousRevenue": 135803.53,
+        "profit": 43653.49,
+        "previousProfit": 42978.37,
+        "margin": 0.31907346135744563,
+        "previousMargin": 0.3164746159396593
+      },
+      {
+        "product_id": "0104111014",
+        "revenue": 160119.35,
+        "previousRevenue": 62505.83,
+        "profit": 17555.02,
+        "previousProfit": 6322.35,
+        "margin": 0.10963709258125268,
+        "previousMargin": 0.1011481648991782
+      },
+      {
+        "product_id": "0104121045",
+        "revenue": 167088.25,
+        "previousRevenue": 127262.85,
+        "profit": 54343.36,
+        "previousProfit": 40773.7,
+        "margin": 0.32523747181504387,
+        "previousMargin": 0.32038965023964183
+      },
+      {
+        "product_id": "0104131004",
+        "revenue": 215898.81,
+        "previousRevenue": 113515.74,
+        "profit": 23142.08,
+        "previousProfit": 12034.75,
+        "margin": 0.10718947455060081,
+        "previousMargin": 0.10601833719271002
+      },
+      {
+        "product_id": "0104131016",
+        "revenue": 236118.7,
+        "previousRevenue": 169152.3,
+        "profit": 75613.73,
+        "previousProfit": 53836.16,
+        "margin": 0.3202360931175718,
+        "previousMargin": 0.31827033980619834
+      },
+      {
+        "product_id": "0104131034",
+        "revenue": 148503.44,
+        "previousRevenue": 83331.38,
+        "profit": 16007.54,
+        "previousProfit": 8902.15,
+        "margin": 0.10779238514609493,
+        "previousMargin": 0.10682830405544706
+      },
+      {
+        "product_id": "0104141029",
+        "revenue": 115807.15,
+        "previousRevenue": 88285.98,
+        "profit": 37733.73,
+        "previousProfit": 28133.79,
+        "margin": 0.3258324723473464,
+        "previousMargin": 0.318666565178299
+      },
+      {
+        "product_id": "0104141047",
+        "revenue": 83869.33,
+        "previousRevenue": 67207.03,
+        "profit": 27453.4,
+        "previousProfit": 21801.19,
+        "margin": 0.3273353918530171,
+        "previousMargin": 0.32438853494939446
+      },
+      {
+        "product_id": "0104151030",
+        "revenue": 130543.15,
+        "previousRevenue": 106161.94,
+        "profit": 41859.79,
+        "previousProfit": 33981.3,
+        "margin": 0.32065864811749983,
+        "previousMargin": 0.32008929000355496
+      },
+      {
+        "product_id": "0104151054",
+        "revenue": 162266.85,
+        "previousRevenue": 95628.5,
+        "profit": 17114.52,
+        "previousProfit": 9687.53,
+        "margin": 0.10547145026849292,
+        "previousMargin": 0.10130379541663835
+      }
+    ]
+  },
+  "fingerprint": "8169e310ddf1",
+  "verificationType": "工程一致性与场景探索，不构成正式产品验收"
+}

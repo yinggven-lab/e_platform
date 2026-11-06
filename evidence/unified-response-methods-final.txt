@@ -1,0 +1,17 @@
+✔ the only Planner selects a cost method semantically; the executor reconciles it with SQL (571.9989ms)
+✔ default SQL, dashboard totals, details and trend use the same actual batch cost (3280.4678ms)
+✔ follow-up retains confirmed method; reset and independent tasks adopt current defaults (30.3782ms)
+✔ mentioning or negating a method never causes a second keyword-based selection (575.6852ms)
+✔ unsupported, ambiguous, conflicting or ungrounded methods stop before querying (53.0942ms)
+✔ standard-cost analysis and linked dashboard preserve the method and reconcile contributions (487.3342ms)
+✔ tool defaults match model defaults and unsupported method identifiers cannot reach calculation (8.0699ms)
+✔ missing actual cost never falls back to standard cost or zero (0.2379ms)
+✔ obsolete prompt contracts cannot execute; no automatic fallback or old-version activation (2.0897ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5483.3774

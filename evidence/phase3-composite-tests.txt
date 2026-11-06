@@ -1,0 +1,66 @@
+✔ one Planner executes independent dates, regions and metrics without global scope leakage (1928.4277ms)
+✔ dependencies bind actual ordered product arrays and warehouse after upstream success, in topological order (331.327ms)
+✔ cycle, unknown tasks, unsupported paths, invented dependency quotes and overwritten literal fields never execute (83.0658ms)
+✔ upstream tool failure blocks only its descendants and reports an independent successful task as partial (565.6292ms)
+✔ empty upstream records never become all-products or all-warehouses queries (638.3092ms)
+✖ multiple scalar candidates and wrong typed result bindings stop instead of picking the first (51.6345ms)
+✖ a result-derived scope is revalidated against explicit local constraints (2983.917ms)
+✔ task-specific continuation only inherits the selected server task, and foreign references clear context (1748.7625ms)
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (581.0764ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (1906.9159ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (87.1824ms)
+✔ independent tasks execute in full and unresolved conditions cannot be silently dropped (674.1241ms)
+✔ continuation uses server-owned task and cannot cross conversations or trust client plans (72.3075ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (33.5459ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (8.5234ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1335ms)
+✔ default values are verified and versioned by code even when the model omits metadata (18.1198ms)
+✔ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (80.3478ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 16
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8726.1228
+
+✖ failing tests:
+
+test at server\agent\composite.test.js:62:1
+✖ multiple scalar candidates and wrong typed result bindings stop instead of picking the first (51.6345ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'BLOCKED'
+  - 'NEEDS_INPUT'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:66:82)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'BLOCKED',
+    expected: 'NEEDS_INPUT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\composite.test.js:69:1
+✖ a result-derived scope is revalidated against explicit local constraints (2983.917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'SUCCESS'
+  - 'PARTIAL'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:74:40)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'SUCCESS',
+    expected: 'PARTIAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,332 @@
+✖ one Planner executes independent dates, regions and metrics without global scope leakage (2211.6432ms)
+✖ dependencies bind actual ordered product arrays and warehouse after upstream success, in topological order (250.9663ms)
+✔ cycle, unknown tasks, unsupported paths, invented dependency quotes and overwritten literal fields never execute (68.0729ms)
+✖ upstream tool failure blocks only its descendants and reports an independent successful task as partial (539.1835ms)
+✖ empty upstream records never become all-products or all-warehouses queries (561.4055ms)
+✖ multiple scalar candidates and wrong typed result bindings stop instead of picking the first (29.7513ms)
+✖ a result-derived scope is revalidated against explicit local constraints (24.5544ms)
+✖ task-specific continuation only inherits the selected server task, and foreign references clear context (1147.7479ms)
+✔ unified composition groups complete scoped facts once without rewriting values or adding prose (15.092ms)
+✔ omitted outcomes, duplicate facts, invented references, free prose and old protocol fail closed (2.0765ms)
+✔ fact summary binds object, period, cost and comparison period together (0.5321ms)
+✔ failed and dependent queries remain mandatory business limitations without diagnostic leakage (0.2212ms)
+✖ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (593.3014ms)
+✖ multiple identifiers stay arrays in a single business task, with only one model call (944.0601ms)
+✖ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (40.7346ms)
+✖ independent tasks execute in full and unresolved conditions cannot be silently dropped (609.9326ms)
+✖ continuation uses server-owned task and cannot cross conversations or trust client plans (19.2867ms)
+✖ out-of-coverage and unknown records return no_data without fabricated zero values (15.8658ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (11.5913ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1414ms)
+✔ default values are verified and versioned by code even when the model omits metadata (20.8057ms)
+✔ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (76.6564ms)
+✖ semantic model can route a non-keyword question into analysis; every analysis passes interpreter and grounded composition (4341.1137ms)
+✖ low model certainty and invalid capability combinations stop before calculations (20.6599ms)
+✖ explicit periods and multiple named regions cannot be silently broadened by a model (21.1151ms)
+✖ partial clarification is loaded from the same conversation server record on the next planning call (19.2964ms)
+✔ unsupported explanation references repair once then stop without publishing invented text (617.8884ms)
+✔ saved Prompt versions activate for every session while prior revisions remain immutable (13.838ms)
+✔ provider config is server-only and invalid base URLs cannot hide keys in URLs (2.045ms)
+✖ feedback and execution evidence persist and can be reviewed through HTTP without exposing model secrets (768.9061ms)
+✖ exploratory evaluator really runs all four categories and stores per-case evidence; not a product acceptance score (1701.4845ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 12
+ℹ fail 19
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8201.7508
+
+✖ failing tests:
+
+test at server\agent\composite.test.js:22:1
+✖ one Planner executes independent dates, regions and metrics without global scope leakage (2211.6432ms)
+  AssertionError [ERR_ASSERTION]: 这次暂时无法提供可靠的查询结果，请稍后重试。
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'SUCCESS'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:24:81)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'SUCCESS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\composite.test.js:33:1
+✖ dependencies bind actual ordered product arrays and warehouse after upstream success, in topological order (250.9663ms)
+  AssertionError [ERR_ASSERTION]: 这次暂时无法提供可靠的查询结果，请稍后重试。
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'SUCCESS'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:35:40)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'SUCCESS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\composite.test.js:51:1
+✖ upstream tool failure blocks only its descendants and reports an independent successful task as partial (539.1835ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'PARTIAL'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:54:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'PARTIAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\composite.test.js:57:1
+✖ empty upstream records never become all-products or all-warehouses queries (561.4055ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'PARTIAL'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:59:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'PARTIAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\composite.test.js:62:1
+✖ multiple scalar candidates and wrong typed result bindings stop instead of picking the first (29.7513ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'PARTIAL'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:65:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'PARTIAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\composite.test.js:69:1
+✖ a result-derived scope is revalidated against explicit local constraints (24.5544ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'PARTIAL'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:74:40)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'PARTIAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\composite.test.js:77:1
+✖ task-specific continuation only inherits the selected server task, and foreign references clear context (1147.7479ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'SUCCESS'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/composite.test.js:78:106)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'SUCCESS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\unified-planning.test.js:19:1
+✖ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (593.3014ms)
+  AssertionError [ERR_ASSERTION]: 已阻止发布，未通过：未披露凭证或私密联系方式
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'SUCCESS'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:23:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'SUCCESS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\unified-planning.test.js:28:1
+✖ multiple identifiers stay arrays in a single business task, with only one model call (944.0601ms)
+  AssertionError [ERR_ASSERTION]: 已阻止发布，未通过：未披露凭证或私密联系方式
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'SUCCESS'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:32:32)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'SUCCESS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\unified-planning.test.js:37:1
+✖ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (40.7346ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'NEEDS_INPUT'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:41:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'NEEDS_INPUT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\unified-planning.test.js:47:1
+✖ independent tasks execute in full and unresolved conditions cannot be silently dropped (609.9326ms)
+  AssertionError [ERR_ASSERTION]: 这次暂时无法提供可靠的查询结果，请稍后重试。
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'SUCCESS'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:51:71)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'SUCCESS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\unified-planning.test.js:56:1
+✖ continuation uses server-owned task and cannot cross conversations or trust client plans (19.2867ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DEGRADED'
+  - 'NEEDS_INPUT'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:58:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEGRADED',
+    expected: 'NEEDS_INPUT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\unified-planning.test.js:65:1
+✖ out-of-coverage and unknown records return no_data without fabricated zero values (15.8658ms)
+  TypeError: Cannot read properties of undefined (reading 'kind')
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:68:86)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at server\ask\framework.test.js:27:1
+✖ semantic model can route a non-keyword question into analysis; every analysis passes interpreter and grounded composition (4341.1137ms)
+  TypeError: Cannot read properties of undefined (reading 'kind')
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/framework.test.js:36:49)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at server\ask\framework.test.js:41:1
+✖ low model certainty and invalid capability combinations stop before calculations (20.6599ms)
+  TypeError: Cannot read properties of undefined (reading 'kind')
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/framework.test.js:45:27)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at server\ask\framework.test.js:49:1
+✖ explicit periods and multiple named regions cannot be silently broadened by a model (21.1151ms)
+  TypeError: Cannot read properties of undefined (reading 'kind')
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/framework.test.js:52:29)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at server\ask\framework.test.js:59:1
+✖ partial clarification is loaded from the same conversation server record on the next planning call (19.2964ms)
+  TypeError: Cannot read properties of undefined (reading 'context')
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/framework.test.js:62:29)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at server\ask\framework.test.js:96:1
+✖ feedback and execution evidence persist and can be reviewed through HTTP without exposing model secrets (768.9061ms)
+  TypeError: Cannot read properties of undefined (reading 'requestId')
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/framework.test.js:105:44)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at server\ask\framework.test.js:119:1
+✖ exploratory evaluator really runs all four categories and stores per-case evidence; not a product acceptance score (1701.4845ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/framework.test.js:126:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

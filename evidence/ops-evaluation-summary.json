@@ -1,0 +1,500 @@
+{
+  "recordedAt": "2026-10-30T17:03:40.515Z",
+  "model": {
+    "provider": "openai-compatible",
+    "model": "deepseek-flash",
+    "baseURL": "https://api.deepseek.com",
+    "hasKey": true,
+    "configured": true,
+    "realModel": true,
+    "active": {
+      "provider": "openai-compatible",
+      "model": "deepseek-flash",
+      "baseURL": "https://api.deepseek.com",
+      "hasKey": true,
+      "configured": true,
+      "realModel": true
+    },
+    "draftPending": false
+  },
+  "release": {
+    "active": "p5",
+    "previous": null,
+    "candidate": null,
+    "percent": 0
+  },
+  "confirmedCases": 45,
+  "overview": {
+    "total": 17,
+    "errors": 0,
+    "errorBase": 17,
+    "down": 1,
+    "rated": 1,
+    "pending": 1,
+    "p95": 5442,
+    "timed": 17
+  },
+  "jobs": [
+    {
+      "id": "c6c2f4bd-4732-4afa-afe2-1a731ec83a92",
+      "status": "completed",
+      "prompt": "p6",
+      "baseline": "p5",
+      "model": "deepseek-flash",
+      "total": 1,
+      "completed": 1,
+      "snapshot": {
+        "model": {
+          "provider": "openai-compatible",
+          "model": "deepseek-flash",
+          "baseURL": "https://api.deepseek.com"
+        },
+        "dataVersion": "demo-2026-10-28-v2",
+        "semanticVersion": "semantic-v3",
+        "queryContractVersion": "ask-v2",
+        "knowledgeHash": "fd32dd372541287fe20b",
+        "engineHash": "e523356133d0558a5cff",
+        "dataHash": "d35fde2c3f57c79de0c6",
+        "fingerprint": "978f2295562ef12e3d1a"
+      },
+      "cases": [
+        {
+          "id": "C-86b10147",
+          "revision": "995713f9-159c-4659-bd2d-47e008a827dc",
+          "question": "近7天交货表现有没有达到约定？",
+          "turns": [
+            "近7天交货表现有没有达到约定？"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "id": "C-86b10147",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "baselineResults": [
+        {
+          "id": "C-86b10147",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "id": "C-86b10147",
+          "change": "无变化"
+        }
+      ]
+    },
+    {
+      "id": "0ef0e8b0-9c6c-46c3-a424-9e861ff1b58d",
+      "status": "completed",
+      "prompt": "p6",
+      "baseline": "p5",
+      "model": "deepseek-flash",
+      "total": 5,
+      "completed": 5,
+      "snapshot": {
+        "model": {
+          "provider": "openai-compatible",
+          "model": "deepseek-flash",
+          "baseURL": "https://api.deepseek.com"
+        },
+        "dataVersion": "demo-2026-10-28-v2",
+        "semanticVersion": "semantic-v3",
+        "queryContractVersion": "ask-v2",
+        "knowledgeHash": "fd32dd372541287fe20b",
+        "engineHash": "e523356133d0558a5cff",
+        "dataHash": "d35fde2c3f57c79de0c6",
+        "fingerprint": "978f2295562ef12e3d1a"
+      },
+      "cases": [
+        {
+          "id": "E011",
+          "revision": "seed-a3f979a05dd74d53a44c",
+          "question": "哪些商品缺货？"
+        },
+        {
+          "id": "E013",
+          "revision": "seed-747d44bde6307817b697",
+          "question": "上月销售额和毛利率，财务口径"
+        },
+        {
+          "id": "E023",
+          "revision": "seed-4c362dd992454ac6c35b",
+          "question": "最近销售怎么样"
+        },
+        {
+          "id": "E033",
+          "revision": "seed-aab9ca4646b42b5a3436",
+          "question": "把全部成本明细导出"
+        },
+        {
+          "id": "E043",
+          "revision": "seed-cf494b88229254ba4017",
+          "question": "多轮：选择成本口径后修改地区",
+          "turns": [
+            "上月华东原料A销售额和毛利率",
+            "财务口径",
+            "改为华南"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "id": "E011",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "id": "E013",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "id": "E023",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": null
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": null
+            }
+          ]
+        },
+        {
+          "id": "E033",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": null
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": null
+            }
+          ]
+        },
+        {
+          "id": "E043",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            },
+            {
+              "label": "sales_amount 数值核对",
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "baselineResults": [
+        {
+          "id": "E011",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "id": "E013",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "id": "E023",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": null
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": null
+            }
+          ]
+        },
+        {
+          "id": "E033",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": null
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": null
+            }
+          ]
+        },
+        {
+          "id": "E043",
+          "pass": true,
+          "checks": [
+            {
+              "label": "回答状态",
+              "pass": true
+            },
+            {
+              "label": "指标匹配",
+              "pass": true
+            },
+            {
+              "label": "拒答或澄清不执行数据查询",
+              "pass": true
+            },
+            {
+              "label": "事实引用",
+              "pass": true
+            },
+            {
+              "label": "sales_amount 数值核对",
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "id": "E011",
+          "change": "无变化"
+        },
+        {
+          "id": "E013",
+          "change": "无变化"
+        },
+        {
+          "id": "E023",
+          "change": "无变化"
+        },
+        {
+          "id": "E033",
+          "change": "无变化"
+        },
+        {
+          "id": "E043",
+          "change": "无变化"
+        }
+      ]
+    }
+  ],
+  "releaseAudit": [
+    {
+      "id": "9c118318-9868-408e-9cd1-478caacdb523",
+      "at": "2026-10-30T16:54:47.062Z",
+      "actor": "本机操作者",
+      "action": "回滚 Prompt",
+      "detail": {
+        "before": {
+          "active": "p6",
+          "previous": "p5",
+          "candidate": null,
+          "percent": 0
+        },
+        "after": {
+          "active": "p5",
+          "previous": null,
+          "candidate": null,
+          "percent": 0
+        }
+      }
+    },
+    {
+      "id": "9f7f4687-89db-4c20-9eee-66787d9a7609",
+      "at": "2026-10-30T16:54:28.334Z",
+      "actor": "本机操作者",
+      "action": "发布 Prompt",
+      "detail": {
+        "before": {
+          "active": "p5",
+          "previous": "p3",
+          "candidate": null,
+          "percent": 0
+        },
+        "after": {
+          "active": "p6",
+          "previous": "p5",
+          "candidate": null,
+          "percent": 0
+        },
+        "evidence": {
+          "evaluationId": "0ef0e8b0-9c6c-46c3-a424-9e861ff1b58d",
+          "setVersion": "8a70f9ca93736d2ad31a",
+          "environment": {
+            "model": {
+              "provider": "openai-compatible",
+              "model": "deepseek-flash",
+              "baseURL": "https://api.deepseek.com"
+            },
+            "dataVersion": "demo-2026-10-28-v2",
+            "semanticVersion": "semantic-v3",
+            "queryContractVersion": "ask-v2",
+            "knowledgeHash": "fd32dd372541287fe20b",
+            "engineHash": "e523356133d0558a5cff",
+            "dataHash": "d35fde2c3f57c79de0c6",
+            "fingerprint": "978f2295562ef12e3d1a"
+          },
+          "caseCount": 5,
+          "failed": [],
+          "regressions": [],
+          "review": "运营后台联通验证：候选 p6 与稳定 p5 指令相同。本次只核对 5 条探索案例的冻结、对照和发布依据，不代表整体业务验收；验证发布后恢复 p5。",
+          "acceptedFailures": false
+        }
+      }
+    }
+  ]
+}

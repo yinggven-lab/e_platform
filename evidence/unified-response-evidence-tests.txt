@@ -1,0 +1,23 @@
+✔ one Planner executes independent dates, regions and metrics without global scope leakage (1927.5601ms)
+✔ dependencies bind actual ordered product arrays and warehouse after upstream success, in topological order (232.2595ms)
+✔ cycle, unknown tasks, unsupported paths, invented dependency quotes and overwritten literal fields never execute (63.34ms)
+✔ upstream tool failure blocks only its descendants and reports an independent successful task as partial (533.1071ms)
+✔ empty upstream records never become all-products or all-warehouses queries (535.3482ms)
+✔ multiple scalar candidates and wrong typed result bindings stop instead of picking the first (43.2328ms)
+✔ a result-derived scope is revalidated against explicit local constraints (22.5046ms)
+✔ task-specific continuation only inherits the selected server task, and foreign references clear context (1639.7887ms)
+✔ unified composition groups complete scoped facts once without rewriting values or adding prose (16.4303ms)
+✔ omitted outcomes, duplicate facts, invented references, free prose and old protocol fail closed (2.1888ms)
+✔ fact summary binds object, period, cost and comparison period together (0.6359ms)
+✔ failed and dependent queries remain mandatory business limitations without diagnostic leakage (0.4532ms)
+✔ attribution limitations cannot be omitted by the reply composer (0.2773ms)
+✔ query drafts reject mixed Skill responsibilities and mismatched metric domains before execution (4.8301ms)
+✔ Skill replies preserve actual SQL, parameters, metric definitions, source excerpts and data date outside Trace (311.4166ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5387.4165

@@ -1,0 +1,14 @@
+{
+  "batchId": "fe91d416-8e80-4c9d-ba27-faca25d8209b",
+  "folder": "D:\\demo\\e_platform\\evidence\\baselines\\formal-20261106153221",
+  "request": {
+    "suite": "regression",
+    "promptId": "p26",
+    "name": "2026-11-06 当前版本正式回归基线",
+    "versionLabel": "p26 · 清理后基线",
+    "changeNote": "运行当前启用且已确认的全部正式回归用例，使用当前真实模型并完成评分表要求的实际页面点击。保存原始成绩、待复核与执行中断，不修改既定预期。",
+    "requestId": "formal-baseline-20261106153221",
+    "interactive": true
+  },
+  "startedAt": "2026-11-06T07:32:22.222Z"
+}

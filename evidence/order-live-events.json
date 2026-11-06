@@ -1,0 +1,57 @@
+[
+  {
+    "id": "0",
+    "event": "Message",
+    "data": {
+      "node_title": "查询提示",
+      "content": "正在为您查询，请稍后",
+      "node_type": "Message",
+      "node_id": "125430",
+      "node_execute_uuid": "d6f2a4d8-9574-4e58-9ece-145328eb7957",
+      "node_is_finish": true,
+      "node_seq_id": "0",
+      "content_type": "text"
+    }
+  },
+  {
+    "id": "1",
+    "event": "Message",
+    "data": {
+      "node_type": "Message",
+      "node_id": "108799",
+      "node_execute_uuid": "be00f157-4206-4c57-87aa-70aaff630163",
+      "node_is_finish": true,
+      "node_title": "查询结果",
+      "content_type": "text",
+      "node_seq_id": "0",
+      "content": "{\"request_context\": {\"order_nos\": [\"HRXC994885983\"], \"sku_codes\": [], \"raw_user_focus\": \"用户希望查询订单HRXC994885983的发货时间\", \"business_request\": \"\", \"need_human\": false, \"handoff_summary\": \"\", \"customer_reply_requ\": false}, \"orders\": [{\"order_no\": \"HRXC994885983\", \"query_status\": \"FOUND\", \"order_status\": \"ACTIVE\", \"shipment_rule\": \"WHOLE_ORDER\", \"fulfillment_state\": \"RESERVED_WAITING_SHIP\", \"dispatch_state\": \"NOT_SHIPPED\", \"order_shipment_progress\": \"PREPARING\", \"t1_status\": \"ALLOCATION_TIME_INVALID\", \"allocated_at\": \"10/21/26 13:20\", \"ordered_at\": null, \"hours_since_allocated\": null, \"deadline_at\": null, \"lines\": [{\"line_no\": 1, \"sku_code\": \"0104011234\", \"product_name\": \"70pro\", \"unit_name\": \"箱\", \"ordered_qty\": 100, \"reserved_qty\": 100, \"shipped_qty\": 0, \"shortage_qty\": 0, \"remaining_qty\": 100, \"unreserved_qty\": 0, \"warehouse_code\": \"SH\", \"shipment_status\": \"PREPARING\", \"delivery_due_at\": \"10/26/26 18:00\", \"shipped_at\": \"\", \"delivered_at\": \"\"}, {\"line_no\": 2, \"sku_code\": \"0104115678\", \"product_name\": \"津彩\", \"unit_name\": \"箱\", \"ordered_qty\": 50, \"reserved_qty\": 50, \"shipped_qty\": 0, \"shortage_qty\": 0, \"remaining_qty\": 50, \"unreserved_qty\": 0, \"warehouse_code\": \"SH\", \"shipment_status\": \"PREPARING\", \"delivery_due_at\": \"10/26/26 18:00\", \"shipped_at\": \"\", \"delivered_at\": \"\"}]}], \"products\": [], \"product_in_orders\": [], \"limitations\": [{\"scope\": {\"order_no\": \"HRXC994885983\"}, \"affects\": [\"allocation_sla\"], \"message\": \"分配成功时间尚不能用于判断发货时效。\"}]}\n您好，订单HRXC994885983当前处于仓库备货阶段，目前分配成功时间暂无法用于判断发货时效，正常流程下分配成功后24小时内会安排发货，请您留意后续物流通知。"
+    }
+  },
+  {
+    "id": "2",
+    "event": "Message",
+    "data": {
+      "node_title": "End",
+      "content_type": "text",
+      "node_type": "End",
+      "node_id": "900001",
+      "node_execute_uuid": "",
+      "content": "",
+      "usage": {
+        "input_count": 5160,
+        "token_count": 5495,
+        "output_count": 335
+      },
+      "node_is_finish": true,
+      "node_seq_id": "0"
+    }
+  },
+  {
+    "id": "3",
+    "event": "Done",
+    "data": {
+      "node_execute_uuid": "",
+      "debug_url": "https://www.coze.cn/work_flow?execute_id=7699305829765742628&space_id=7629641553875255323&workflow_id=7699117329347362858&execute_mode=2"
+    }
+  }
+]

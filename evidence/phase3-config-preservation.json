@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-02T05:41:06.060Z",
+  "previousPrompt": "p14",
+  "activePrompt": "p15",
+  "contractVersion": "ask-v6-planning-v3",
+  "preserved": [
+    {
+      "name": "settings",
+      "unchanged": true
+    },
+    {
+      "name": "env",
+      "unchanged": true
+    },
+    {
+      "name": "skills",
+      "unchanged": true
+    },
+    {
+      "name": "sharedPrompts",
+      "unchanged": true
+    }
+  ]
+}

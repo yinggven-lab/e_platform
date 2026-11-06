@@ -1,0 +1,46 @@
+{
+  "first": [
+    {
+      "event": "message",
+      "data": {
+        "id": "0",
+        "content": "请补充需要查询商品的十位商品编码。",
+        "finished": true
+      }
+    },
+    {
+      "event": "interrupt",
+      "data": {
+        "eventId": "7699366813897195561/8485585776243258431",
+        "type": 2
+      }
+    }
+  ],
+  "second": [
+    {
+      "event": "progress",
+      "data": {
+        "content": "正在为您查询，请稍后"
+      }
+    },
+    {
+      "event": "cards",
+      "data": {
+        "id": "1",
+        "cards": []
+      }
+    },
+    {
+      "event": "message",
+      "data": {
+        "id": "1",
+        "content": "您查询的抹茶雪酥当前上海仓、佛山仓可分配库存均为0，其中上海仓有150箱在产，佛山仓有80箱待入库且部分延迟，两处的预计可用时间目前均未能确认。",
+        "finished": true
+      }
+    },
+    {
+      "event": "done",
+      "data": {}
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "message": "查询订单HRXC994885983的履约进度，同时查询商品0104139900的库存",
+  "events": [
+    {
+      "event": "progress",
+      "data": {
+        "content": "正在为您查询，请稍后"
+      }
+    },
+    {
+      "event": "cards",
+      "data": {
+        "id": "1",
+        "cards": [
+          {
+            "orderNo": "HRXC994885983",
+            "status": "仓库备货中",
+            "tone": "normal",
+            "steps": [
+              {
+                "label": "订单已创建",
+                "state": "complete",
+                "time": "2026-10-21 12:23"
+              },
+              {
+                "label": "已成功分配",
+                "state": "complete",
+                "time": "2026-10-21 13:20"
+              },
+              {
+                "label": "仓库备货",
+                "state": "current",
+                "time": null
+              },
+              {
+                "label": "已发货",
+                "state": "pending",
+                "time": null
+              },
+              {
+                "label": "已送达",
+                "state": "pending",
+                "time": null
+              }
+            ],
+            "note": "正常流程：分配成功后 24 小时内发货",
+            "warehouses": [
+              "上海仓"
+            ],
+            "items": [
+              {
+                "name": "70pro",
+                "quantity": 100,
+                "unit": "箱"
+              },
+              {
+                "name": "津彩",
+                "quantity": 50,
+                "unit": "箱"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "event": "message",
+      "data": {
+        "id": "1",
+        "content": "订单HRXC994885983已成功分配，当前处于仓库备货阶段，正常流程为分配成功后24小时内发货，请您耐心等待。商品0104139900不在该订单中，目前上海仓、佛山仓该商品可分配库存均为0，上海仓有150箱在产，佛山仓有80箱待入库，两项供给的预计完成时间均暂未确认。",
+        "finished": true
+      }
+    },
+    {
+      "event": "done",
+      "data": {}
+    }
+  ]
+}

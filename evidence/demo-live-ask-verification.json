@@ -1,0 +1,127 @@
+[
+  {
+    "question": "2025年9月西南按类目统计销售额和毛利率",
+    "kind": "result",
+    "content": "整体含税销售额为 2,365,778.26元，毛利率为 31.37%。",
+    "scope": "2025-09-01 至 2025-09-30 · 西南 · 全部商品 · 出库批次成本（实际成本）",
+    "model": "deepseek-flash",
+    "totals": {
+      "sales_amount": 2365778.26,
+      "gross_margin": 31.372604426319953
+    },
+    "rows": 7,
+    "plan": {
+      "domain": "sales",
+      "metrics": [
+        "sales_amount",
+        "gross_margin"
+      ],
+      "dimensions": [
+        "product_line"
+      ],
+      "filters": {
+        "region": "西南",
+        "product": null,
+        "warehouse": null,
+        "product_line": null
+      },
+      "time": {
+        "start": "2025-09-01",
+        "end": "2025-09-30"
+      },
+      "intent": "query",
+      "issue": "",
+      "confidence": 0.9,
+      "analysis": null,
+      "methods": {
+        "sales_cost": "actual"
+      }
+    },
+    "expected": {
+      "sales_amount": 2365778.26,
+      "gross_margin": 31.372604426319953
+    },
+    "passed": true
+  },
+  {
+    "question": "2026-10-28按类目统计库存和在途量",
+    "kind": "result",
+    "content": "整体合格现存库存为 46,630.5箱，确认待入库量为 13,939箱。",
+    "scope": "2026-10-28 快照 · 全部地区 · 全部商品",
+    "model": "deepseek-flash",
+    "totals": {
+      "on_hand": 46630.5,
+      "in_transit": 13939
+    },
+    "rows": 7,
+    "plan": {
+      "domain": "inventory",
+      "metrics": [
+        "on_hand",
+        "in_transit"
+      ],
+      "dimensions": [
+        "product_line"
+      ],
+      "filters": {
+        "region": null,
+        "product": null,
+        "warehouse": null,
+        "product_line": null
+      },
+      "time": {
+        "start": "2026-10-28",
+        "end": "2026-10-28"
+      },
+      "intent": "query",
+      "issue": "",
+      "confidence": 0.92,
+      "analysis": null,
+      "methods": {}
+    },
+    "expected": {
+      "on_hand": 46630.5,
+      "in_transit": 13939
+    },
+    "passed": true
+  },
+  {
+    "question": "本月华北按SKU统计销售额",
+    "kind": "result",
+    "content": "整体含税销售额为 2,764,152.95元。",
+    "scope": "2026-10-01 至 2026-10-28 · 华北 · 全部商品",
+    "model": "deepseek-flash",
+    "totals": {
+      "sales_amount": 2764152.95
+    },
+    "rows": 59,
+    "plan": {
+      "domain": "sales",
+      "metrics": [
+        "sales_amount"
+      ],
+      "dimensions": [
+        "sku"
+      ],
+      "filters": {
+        "region": "华北",
+        "product": null,
+        "warehouse": null,
+        "product_line": null
+      },
+      "time": {
+        "start": "2026-10-01",
+        "end": "2026-10-28"
+      },
+      "intent": "query",
+      "issue": "",
+      "confidence": 0.96,
+      "analysis": null,
+      "methods": {}
+    },
+    "expected": {
+      "sales_amount": 2764152.95
+    },
+    "passed": true
+  }
+]

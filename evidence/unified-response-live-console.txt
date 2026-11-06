@@ -1,0 +1,4 @@
+{"question":"淡奶油还有多少库存，毛利怎么样","status":"DEGRADED","calls":["planner"],"error":"缺少必要能力：retrieve_metrics；计划未声明必要能力：retrieve_metrics；缺少必要能力：query_database；计划未声明必要能力：query_database；缺少必要能力：analyze_operations；计划未声明必要能力：analyze_operations"}
+{"question":"上月华东销售额，同时本月华南毛利率","status":"SUCCESS","calls":["planner","answer"],"tasks":[{"id":"t1","status":"SUCCESS","content":"含税销售额为 2,493,742.66元。"},{"id":"t2","status":"SUCCESS","content":"毛利率为 27.36%。"}],"error":null}
+{"question":"查询订单HRXC999999999999，再查这笔订单商品的库存；另外查询上月华东销售额","status":"PARTIAL","calls":["planner","answer"],"tasks":[{"id":"t1","status":"NO_DATA","content":"HRXC999999999999：在当前数据、日期和权限范围内未找到。"},{"id":"t2","status":"BLOCKED","content":"上游任务 t1 未提供完整可用结果，本任务未执行。"},{"id":"t3","status":"SUCCESS","content":"含税销售额为 2,493,742.66元。"}],"error":null}
+{"question":"淡奶油毛利为什么下降","status":"DEGRADED","calls":["planner"],"error":"缺少必要能力：retrieve_metrics；缺少必要能力：query_database"}

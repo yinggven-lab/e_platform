@@ -1,0 +1,79 @@
+{
+  "kind": "analysis",
+  "content": "本次监测到 1 款缺货风险商品；均涉及确认订单缺口。1 项需紧急处理。",
+  "model": "deepseek-flash",
+  "verified": true,
+  "stages": [
+    {
+      "id": "permission",
+      "title": "基础安全检查",
+      "status": "succeeded"
+    },
+    {
+      "id": "interpret",
+      "title": "问题理解",
+      "status": "succeeded"
+    },
+    {
+      "id": "clarify",
+      "title": "条件与口径确认",
+      "status": "succeeded"
+    },
+    {
+      "id": "retrieve",
+      "title": "口径与依据检索",
+      "status": "succeeded"
+    },
+    {
+      "id": "definition",
+      "title": "计算口径",
+      "status": "succeeded"
+    },
+    {
+      "id": "guard",
+      "title": "关联分析校验",
+      "status": "succeeded"
+    },
+    {
+      "id": "operations",
+      "title": "analyze_operations",
+      "status": "succeeded"
+    },
+    {
+      "id": "result",
+      "title": "结果核对",
+      "status": "succeeded"
+    },
+    {
+      "id": "compose",
+      "title": "事实组织",
+      "status": "succeeded"
+    },
+    {
+      "id": "publish",
+      "title": "发布检查",
+      "status": "succeeded",
+      "detail": {
+        "facts": [
+          "f0"
+        ],
+        "policyVersion": "workspace-default",
+        "semanticVersion": "semantic-v4",
+        "checks": [
+          {
+            "label": "只引用已核对事实",
+            "passed": true
+          },
+          {
+            "label": "发布时访问策略仍有效",
+            "passed": true
+          },
+          {
+            "label": "引用文档内容未变化",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ]
+}

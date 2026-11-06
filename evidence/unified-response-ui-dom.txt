@@ -1,0 +1,455 @@
+Browser tab: 1, Title: "知营 · AI 经营工作台", URL: "http://127.0.0.1:5173/".
+0 AXWebArea 知营 · AI 经营工作台, URL: 127.0.0.1:5173/
+	1 container root
+		374 container
+			375 button 知营 企业数据问答助手
+				376 text 知营
+				377 text 企业数据问答助手
+			378 button 新建对话
+			379 container 主导航
+				380 button 运营监控
+				381 button 智能对话
+			382 text 对话记录 16
+			383 container 对话记录
+				384 pop up button 淡奶油还有多少库存，毛利怎么样
+				385 pop up button (collapsed) Description: 更多操作：淡奶油还有多少库存，毛利怎么样, Secondary Actions: Expand
+				386 pop up button 上月华东销售额，同时本月华南毛利率
+				387 pop up button (collapsed) Description: 更多操作：上月华东销售额，同时本月华南毛利率, Secondary Actions: Expand
+				388 pop up button 查询订单
+				389 pop up button (collapsed) Description: 更多操作：查询订单, Secondary Actions: Expand
+				390 pop up button 查询订单
+				391 pop up button (collapsed) Description: 更多操作：查询订单, Secondary Actions: Expand
+				392 pop up button 有什么值得我关注的经营问题
+				393 pop up button (collapsed) Description: 更多操作：有什么值得我关注的经营问题, Secondary Actions: Expand
+				394 pop up button 收到中奖短信，说我先交保证金才能领奖，要转账吗？
+				395 pop up button (collapsed) Description: 更多操作：收到中奖短信，说我先交保证金才能领奖，要转账吗？, Secondary Actions: Expand
+				396 pop up button 有什么值得我关注的经营问题
+				397 pop up button (collapsed) Description: 更多操作：有什么值得我关注的经营问题, Secondary Actions: Expand
+				398 pop up button 有什么值得我关注的经营问题
+				399 pop up button (collapsed) Description: 更多操作：有什么值得我关注的经营问题, Secondary Actions: Expand
+				400 pop up button 我要查演示订单
+				401 pop up button (collapsed) Description: 更多操作：我要查演示订单, Secondary Actions: Expand
+				402 pop up button 本月华东毛利率和毛利额
+				403 pop up button (collapsed) Description: 更多操作：本月华东毛利率和毛利额, Secondary Actions: Expand
+				404 pop up button 上月华东区烘焙原料A的销售额和毛利率
+				405 pop up button (collapsed) Description: 更多操作：上月华东区烘焙原料A的销售额和毛利率, Secondary Actions: Expand
+				406 pop up button 上月华东黑巧克力的销售额
+				407 pop up button (collapsed) Description: 更多操作：上月华东黑巧克力的销售额, Secondary Actions: Expand
+				408 pop up button 上月华东区烘焙原料A的销售额和毛利率
+				409 pop up button (collapsed) Description: 更多操作：上月华东区烘焙原料A的销售额和毛利率, Secondary Actions: Expand
+				410 pop up button 哪些商品缺货？
+				411 pop up button (collapsed) Description: 更多操作：哪些商品缺货？, Secondary Actions: Expand
+				412 pop up button 上月华东区烘焙原料A的销售额和毛利率
+				413 pop up button (collapsed) Description: 更多操作：上月华东区烘焙原料A的销售额和毛利率, Secondary Actions: Expand
+				414 pop up button 履约率下降主要由哪些商品造成？
+				415 pop up button (collapsed) Description: 更多操作：履约率下降主要由哪些商品造成？, Secondary Actions: Expand
+			416 link Description: 运行记录 ↗, Value: 127.0.0.1:5173/runs
+			417 link Description: 运营后台 ↗, Value: 127.0.0.1:5173/admin/overview
+			418 button 监控数据与口径
+			419 text 对话保存在当前浏览器
+			420 text 订单与商品查询 · 经营分析 营 企业运营空间 本机工作区
+		2 container
+			4 text 工作台 智能对话 本机工作台
+			5 button 数据与分析口径
+		6 container 统一业务与分析对话
+			7 text 淡奶油还有多少库存，毛利怎么样
+			8 button 新对话
+			9 container 聊天记录
+				71 container 你的消息
+					72 text 你
+					73 text 11/02 14:46
+					74 text 淡奶油还有多少库存，毛利怎么样
+				75 container 助手回复
+					76 text 知营
+					77 text 11/02 14:46
+					78 text 未指定库存快照日期，按默认库存日期取数。未指定毛利统计期间，按默认销售期间并附前期比较。
+					79 button (collapsed) 数据与口径 · 更新日期、SQL、来源引用, Secondary Actions: Expand
+						80 text 数据与口径 · 更新日期、SQL、来源引用
+					81 text 数据更新至 2026-10-28
+					82 button 复制回复
+				83 container 你的消息
+					84 text 你
+					85 text 11/02 14:49
+					86 text 淡奶油还有多少库存，毛利怎么样
+				87 container 助手回复
+					88 text 知营
+					89 text 11/02 14:49
+					90 text 共用经营数据 · 库存快照 2026-10-28 · 全部区域：醇香淡奶油 1L：合格库存 1025.5 箱，其中订单占用 0 箱；确认在途 94 箱。合格库存与问数、看板口径一致，包含订单占用；未占用合格库存另列。确认在途是计划数量，不代表已到货或承诺发货。
+
+醇香淡奶油 1L（全部区域）2026-09-29 至 2026-10-28，实际成本，本期毛利率为 8.4%，较前期下降 24.2 个百分点。比较期间为 2026-08-30 至 2026-09-28。
+					97 container
+						98 button (expanded) 数据与口径 · 更新日期、SQL、来源引用, Secondary Actions: Collapse
+							99 text 数据与口径 · 更新日期、SQL、来源引用
+						100 container 商品供给
+							101 heading 商品供给, Value: 3
+								102 text 商品供给
+							103 text 共用经营数据 · 库存快照 2026-10-28 · 全部区域
+							104 table 商品与仓库供给
+								105 text 商品与仓库供给
+								106 row
+									107 cell
+										108 text 商品编码
+									109 cell
+										110 text 商品
+									111 cell
+										112 text 仓库
+									113 cell
+										114 text 实物 （箱）
+									115 cell
+										116 text 合格库存 （箱）
+									117 cell
+										118 text 冻结 （箱）
+									119 cell
+										120 text 订单占用 （箱）
+									121 cell
+										122 text 未占用合格库存 （箱）
+									123 cell
+										124 text 确认在途 （箱）
+								125 row
+									126 cell
+										127 text 0104011001
+									128 cell
+										129 text 醇香淡奶油 1L
+									130 cell
+										131 text 华东仓
+									132 cell
+										133 text 195.5
+									134 cell
+										135 text 195.5
+									136 cell
+										137 text 0
+									138 cell
+										139 text 0
+									140 cell
+										141 text 195.5
+									142 cell
+										143 text 0
+								144 row
+									145 cell
+										146 text 0104011001
+									147 cell
+										148 text 醇香淡奶油 1L
+									149 cell
+										150 text 华东分仓
+									151 cell
+										152 text 136
+									153 cell
+										154 text 136
+									155 cell
+										156 text 0
+									157 cell
+										158 text 0
+									159 cell
+										160 text 136
+									161 cell
+										162 text 0
+								163 row
+									164 cell
+										165 text 0104011001
+									166 cell
+										167 text 醇香淡奶油 1L
+									168 cell
+										169 text 华南仓
+									170 cell
+										171 text 9
+									172 cell
+										173 text 9
+									174 cell
+										175 text 0
+									176 cell
+										177 text 0
+									178 cell
+										179 text 9
+									180 cell
+										181 text 94
+								182 row
+									183 cell
+										184 text 0104011001
+									185 cell
+										186 text 醇香淡奶油 1L
+									187 cell
+										188 text 华南分仓
+									189 cell
+										190 text 68
+									191 cell
+										192 text 68
+									193 cell
+										194 text 0
+									195 cell
+										196 text 0
+									197 cell
+										198 text 68
+									199 cell
+										200 text 0
+								201 row
+									202 cell
+										203 text 0104011001
+									204 cell
+										205 text 醇香淡奶油 1L
+									206 cell
+										207 text 华北仓
+									208 cell
+										209 text 105
+									210 cell
+										211 text 105
+									212 cell
+										213 text 0
+									214 cell
+										215 text 0
+									216 cell
+										217 text 105
+									218 cell
+										219 text 0
+								220 row
+									221 cell
+										222 text 0104011001
+									223 cell
+										224 text 醇香淡奶油 1L
+									225 cell
+										226 text 华北分仓
+									227 cell
+										228 text 343
+									229 cell
+										230 text 343
+									231 cell
+										232 text 0
+									233 cell
+										234 text 0
+									235 cell
+										236 text 343
+									237 cell
+										238 text 0
+								239 row
+									240 cell
+										241 text 0104011001
+									242 cell
+										243 text 醇香淡奶油 1L
+									244 cell
+										245 text 西南仓
+									246 cell
+										247 text 49
+									248 cell
+										249 text 49
+									250 cell
+										251 text 0
+									252 cell
+										253 text 0
+									254 cell
+										255 text 49
+									256 cell
+										257 text 0
+								258 row
+									259 cell
+										260 text 0104011001
+									261 cell
+										262 text 醇香淡奶油 1L
+									263 cell
+										264 text 西南分仓
+									265 cell
+										266 text 120
+									267 cell
+										268 text 120
+									269 cell
+										270 text 0
+									271 cell
+										272 text 0
+									273 cell
+										274 text 120
+									275 cell
+										276 text 0
+							277 text 合格库存与问数、看板口径一致，包含订单占用；未占用合格库存另列。
+							278 text 确认在途是计划数量，不代表已到货或承诺发货。
+							279 button (collapsed) 数据来源与引用, Secondary Actions: Expand
+								280 text 数据来源与引用
+							281 button (collapsed) SQL 与计算依据, Secondary Actions: Expand
+								282 text SQL 与计算依据
+							283 text 数据更新至 2026-10-28
+						284 container 毛利率
+							285 heading 毛利率, Value: 3
+								286 text 毛利率
+							287 text 2026-09-29 至 2026-10-28 · 全部区域 · 醇香淡奶油 1L · 实际成本
+							288 table 商品明细
+								289 text 商品明细
+								290 row
+									291 cell
+										292 text 商品
+									293 cell
+										294 text 净销售收入 （元）
+									295 cell
+										296 text 毛利率 （%）
+									297 cell
+										298 text 毛利率变化贡献 （百分点）
+									299 cell
+										300 text 监测结果
+								301 row
+									302 cell
+										303 text 醇香淡奶油 1L
+									304 cell
+										305 text 122,913.18
+									306 cell
+										307 text 8.39
+									308 cell
+										309 text -24.18
+									310 cell
+										311 text 低毛利
+							312 button 查看关联明细 ↗
+								313 text 查看关联明细
+								314 text  ↗
+							324 container
+								325 button (expanded) 指标口径与判断规则, Secondary Actions: Collapse
+									326 text 指标口径与判断规则
+								327 container 毛利率口径
+									328 heading 毛利率, Value: 4
+										329 text 毛利率
+									330 text 公式
+									331 text 毛利率 =（不含税净销售收入 − 对应销售成本）÷ 不含税净销售收入 × 100%
+									332 text 净销售收入
+									333 text 取相同期间、区域和商品的已确认不含税收入，折扣已在单价中，售后折让只扣一次。
+									334 text 实际成本
+									335 text 取已发货商品对应的出库批次成本，按实际发货数量计入；缺少记录时不换用其他成本。
+									336 text 适用边界
+									337 text 先合计收入和成本，再计算比率，不平均各笔毛利率；净收入不大于零或成本缺失时不计算。
+									338 text 成本对应已发货商品，不是原料价格；不含经营费用，成本明细不展示。
+								339 container 不含税净销售收入口径
+									340 heading 不含税净销售收入, Value: 4
+										341 text 不含税净销售收入
+									342 text 公式
+									343 text 不含税净销售收入 = 已确认不含税收入 − 不含税售后折让
+									344 text 确认依据
+									345 text 同一出库单连接订单、出库批次与收入记录；当前税率为 13%。
+									346 text 适用边界
+									347 text 按收入确认日期筛选；不是未发货订单金额，也不是回款金额。
+								348 container 判断规则
+									349 heading 判断规则, Value: 4
+										350 text 判断规则
+									351 text 毛利预警
+									352 text 毛利率低于 20%，或较前期升降至少 5 个百分点时提示；成本缺失单独标记待核对。
+									353 text 以上为当前业务规则。
+							354 container
+								355 button (expanded) 数据来源与引用, Secondary Actions: Collapse
+									356 text 数据来源与引用
+								357 text 来源 订单、出库、销售确认与折让记录 范围 2026-09-29 至 2026-10-28 · 全部区域 · 醇香淡奶油 1L · 实际成本 数据日期 数据更新至 2026-10-28 ，当前不会自动更新。
+								358 button (collapsed) 毛利率口径说明 · 毛利额与毛利率, Secondary Actions: Expand
+									359 text 毛利率口径说明
+									360 text  · 
+									361 text 毛利额与毛利率
+								362 button (expanded) 毛利率口径说明 · 公式, Secondary Actions: Collapse
+									363 text 毛利率口径说明
+									364 text  · 
+									365 text 公式
+								370 container
+									371 text metric_gross_margin.md  · 本次引用版本 0696763a272f
+								372 text ## 公式
+不含税净销售收入 = 已确认不含税收入 − 不含税售后折让。
+毛利额 = 不含税净销售收入 − 对应销售成本。
+毛利率 = 毛利额 ÷ 不含税净销售收入 × 100%。
+								373 link Description: 查看当前完整文档 ↗, Value: 127.0.0.1:5173/admin/data-management/knowledge?item=metric_gross_margin.md
+								366 button (collapsed) 履约、库存供应与风险判断规则 · 毛利预警, Secondary Actions: Expand
+									367 text 履约、库存供应与风险判断规则
+									368 text  · 
+									369 text 毛利预警
+							319 button (collapsed) SQL 与计算依据, Secondary Actions: Expand
+								320 text SQL 与计算依据
+							321 text 数据更新至 2026-10-28
+							322 checkbox Description: 这条回答有帮助, Value: 0
+							323 checkbox Description: 反馈这条回答的问题, Value: 0
+					93 text 数据更新至 2026-10-28
+					94 button 毛利率 · 毛利变化主要来自哪些商品？
+					95 button 毛利率 · 改为华南
+					96 button 复制回复
+				421 container 你的消息
+					422 text 你
+					423 text 11/02 14:52
+					424 text 上月华东销售额，同时本月华南毛利率
+				427 container 助手回复
+					428 text 知营
+					429 text 11/02 14:52
+					430 text 全部商品（华东）2026-09-01 至 2026-09-30，含税销售额为 2,493,742.66元。
+
+全部商品（华南）2026-10-01 至 2026-10-28，实际成本，毛利率为 27.36%。
+					439 container
+						440 button (expanded) 数据与口径 · 更新日期、SQL、来源引用, Secondary Actions: Collapse
+							441 text 数据与口径 · 更新日期、SQL、来源引用
+						442 container 含税销售额
+							443 heading 含税销售额, Value: 3
+								444 text 含税销售额
+							445 text 2026-09-01 至 2026-09-30 · 华东 · 全部商品
+							468 container
+								469 button (expanded) 指标口径与判断规则, Secondary Actions: Collapse
+									470 text 指标口径与判断规则
+								471 container 含税销售额口径
+									472 heading 含税销售额, Value: 4
+										473 text 含税销售额
+									474 text 公式
+									475 text 含税销售额 = 已确认销售的含税金额合计 − 售后折让
+									476 text 订单金额
+									477 text 取已发货订单的含税金额；折扣已计入单价，售后折让按确认日期扣除，不重复减记。
+									478 text 统计时间
+									479 text 按销售记录上的销售日期，计入本次所选期间。
+									480 text 适用边界
+									481 text 单位为元；与不含税的“销售收入”分开统计。
+							482 container
+								483 button (expanded) 数据来源与引用, Secondary Actions: Collapse
+									484 text 数据来源与引用
+								485 text 来源 销售记录、商品资料 范围 2026-09-01 至 2026-09-30 · 华东 · 全部商品 数据日期 数据更新至 2026-10-28 ，当前不会自动更新。
+								486 button (collapsed) 销售额口径说明 · 含税销售额, Secondary Actions: Expand
+									487 text 销售额口径说明
+									488 text  · 
+									489 text 含税销售额
+								490 button (collapsed) 销售额口径说明 · 定义与公式, Secondary Actions: Expand
+									491 text 销售额口径说明
+									492 text  · 
+									493 text 定义与公式
+								494 button (collapsed) 毛利率口径说明 · 约束, Secondary Actions: Expand
+									495 text 毛利率口径说明
+									496 text  · 
+									497 text 约束
+							498 container
+								499 button (expanded) SQL 与计算依据, Secondary Actions: Collapse
+									500 text SQL 与计算依据
+								501 text 查询 SQL
+								502 text SELECT SUM(s.sales_amount_cents) / 100.0 AS sales_amount,
+       COUNT(*) AS source_count
+FROM fact_sales s JOIN dim_product p ON p.id = s.product_id
+WHERE s.date BETWEEN ? AND ? AND s.region = ?
+LIMIT 501
+								503 text 绑定参数（按占位符顺序） [
+  "2026-09-01",
+  "2026-09-30",
+  "华东"
+]
+							452 text 数据更新至 2026-10-28
+							453 checkbox Description: 这条回答有帮助, Value: 0
+							454 checkbox Description: 反馈这条回答的问题, Value: 0
+						455 container 毛利率
+							456 heading 毛利率, Value: 3
+								457 text 毛利率
+							458 text 2026-10-01 至 2026-10-28 · 华南 · 全部商品 · 实际成本
+							459 button (collapsed) 指标口径与判断规则, Secondary Actions: Expand
+								460 text 指标口径与判断规则
+							461 button (collapsed) 数据来源与引用, Secondary Actions: Expand
+								462 text 数据来源与引用
+							463 button (collapsed) SQL 与计算依据, Secondary Actions: Expand
+								464 text SQL 与计算依据
+							465 text 数据更新至 2026-10-28
+							466 checkbox Description: 这条回答有帮助, Value: 0
+							467 checkbox Description: 反馈这条回答的问题, Value: 0
+					433 text 数据更新至 2026-10-28
+					434 button 含税销售额 · 改为华南
+					435 button 含税销售额 · 按月查看
+					436 button 毛利率 · 改为华南
+					437 button 毛利率 · 按月查看
+					438 button 复制回复
+			426 text 快捷入口
+			61 button 订单查询
+			62 button 商品与供给
+			63 button 经营分析
+			64 container
+				65 text 演示数据  · 2024-11-01 至 2026-10-28，相对日期以数据日为准
+			66 container
+				67 text 输入订单号、商品编码或分析问题
+				68 text entry area (settable) 输入订单号、商品编码或分析问题, ID: message-input
+				69 text 订单、商品与经营分析 · 共用数据 Enter 发送 · Shift + Enter 换行
+				70 button (disabled) 发送消息
+
+The focused UI element is 483 button (expanded) 数据来源与引用, Secondary Actions: Collapse

@@ -1,0 +1,9 @@
+{"question":"上月华东销售额是多少","status":"SUCCESS","observation":true,"calls":["planner","answer"],"reply":"含税销售额为 2,493,742.66元。"}
+{"question":"查询HRXC0000031579的发货进度","status":"NEEDS_INPUT","observation":false,"calls":["planner"],"reply":"取值与当前默认配置不一致，请重新查询。"}
+{"question":"0104111002现在有多少库存","status":"DEGRADED","observation":false,"calls":["planner","planner"],"reply":"本次已停止：Planner 未能完成：Planner 两次未返回契约内的 JSON。 可在运行详情重试或标记人工接管。"}
+{"question":"当前0104111002在华东仓的库存和在途量，按仓库列出","status":"NEEDS_INPUT","observation":false,"calls":["planner"],"reply":"计划遗漏了仓库 华东仓，本次未查询。"}
+{"question":"查询订单","status":"NEEDS_INPUT","observation":true,"calls":["planner"],"reply":"未提供需要查询的订单号，无法确定查询范围；请补充订单编号（如 HRXC… 或 OUBWJ… 开头），可一次提供多个。"}
+{"question":"HRXC0000031579","status":"SUCCESS","observation":true,"calls":["planner"],"reply":"HRXC0000031579 待出库；已出库 0 箱，待发 36.5 箱。"}
+{"question":"不查了","status":"SUCCESS","observation":true,"calls":["planner"],"reply":"已结束当前查询。"}
+{"question":"2023年9月华东销售额","status":"NEEDS_INPUT","observation":false,"calls":["planner"],"reply":"该期间早于数据起始日2024-11-01，需确认是否仍需查询无数据覆盖的历史期间，或改用可用区间。"}
+{"question":"查HRXC0000031579，同时看华东本周履约率","status":"DEGRADED","observation":false,"calls":["planner","planner"],"reply":"本次已停止：Planner 未能完成：Planner 两次未返回契约内的 JSON。 可在运行详情重试或标记人工接管。"}

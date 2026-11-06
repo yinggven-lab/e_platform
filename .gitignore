@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+__pycache__/
+data/warehouse/*.sqlite*
+data/runtime/
+.local-backups/
+outputs/
+*.sqlite*
+coze/*.zip

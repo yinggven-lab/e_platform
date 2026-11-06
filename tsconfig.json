@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext", "types": ["node"], "allowImportingTsExtensions": true, "strict": true, "noEmit": true, "allowJs": true, "checkJs": false, "jsx": "react-jsx", "skipLibCheck": true },
+  "include": ["server/**/*", "src/**/*", "shared/**/*", "scripts/**/*"]
+}

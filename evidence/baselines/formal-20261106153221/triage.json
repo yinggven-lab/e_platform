@@ -1,0 +1,718 @@
+[
+  {
+    "id": "E001",
+    "name": "上月销售额",
+    "status": "ERROR",
+    "score": null,
+    "reason": "问答中断：统计口径不适用于本次指标或尚未支持。",
+    "priority": "P1",
+    "category": "执行缺陷",
+    "finding": "销售额单指标请求附带不适用的 sales_cost=actual，计划归一化时抛出“统计口径不适用于本次指标或尚未支持”，最终只返回失败提示。",
+    "confidence": "高：实际 Planner 输入与方法适用范围可直接核对。",
+    "next": "检查 Planner 输出及方法归一化的校验边界；修复后复跑销售额与毛利混合指标，确保无关成本口径不会中断。",
+    "runIds": [
+      "baffe150-10ec-49e6-91bf-3f6720e56356"
+    ],
+    "issueId": null,
+    "incident": {
+      "origin": "runtime",
+      "stage": null,
+      "runId": "baffe150-10ec-49e6-91bf-3f6720e56356",
+      "stepId": null,
+      "reason": "统计口径不适用于本次指标或尚未支持。"
+    },
+    "failedChecks": [],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE001&from=report"
+  },
+  {
+    "id": "E008",
+    "name": "当前原料B在途量",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：指标匹配",
+    "priority": "P2",
+    "category": "评分适配待复核",
+    "finding": "已调用 query_product_supply 并答复确认在途 101 箱。评分器只从 input.plan.metrics 提取指标，供给工具没有该字段，导致“指标匹配”失败。",
+    "confidence": "高：失败项及工具输入结构明确；原判 FAIL 保留。",
+    "next": "复核供给工具输出与指标检查的映射，不直接把答复含有数字当作整题通过。",
+    "runIds": [
+      "5b2a833e-c0af-4aab-b35b-e0c3d2fb7fbe"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E008",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "指标匹配",
+        "runId": "5b2a833e-c0af-4aab-b35b-e0c3d2fb7fbe"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE008&from=report"
+  },
+  {
+    "id": "E015",
+    "name": "当前原料B库存分布与在途量",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：指标匹配",
+    "priority": "P2",
+    "category": "评分适配待复核",
+    "finding": "与 E008 相同的供给工具指标提取缺口；正文返回合格库存 610 箱、确认在途 101 箱。发布的结果表包含 8 个仓库的库存和在途列，汇总分别为 610、101；原判 FAIL 保留。",
+    "confidence": "高：失败项、工具结构和发布结果表可直接核对。",
+    "next": "复核仓库明细展示与供给指标映射，保留原判。",
+    "runIds": [
+      "a1b27d77-0c6d-423e-bd34-250d219909aa"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E015",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "指标匹配",
+        "runId": "a1b27d77-0c6d-423e-bd34-250d219909aa"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE015&from=report"
+  },
+  {
+    "id": "E023",
+    "name": "最近销售怎么样",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：回答状态",
+    "priority": "P2",
+    "category": "用例预期待复核",
+    "finding": "旧用例要求 clarification，实际按近 30 天提供销售额、销量、毛利率及前期比较。当前默认日期规则与旧澄清预期存在冲突，但“销售怎么样”的指标选择也需一并确认。",
+    "confidence": "中：默认日期规则明确，宽泛业务诉求是否必须澄清仍应复核。",
+    "next": "确认现行产品语义后再决定是否修订正式预期；本轮不改评分。",
+    "runIds": [
+      "b36800f1-f1c5-4b60-9d03-a72f94621b8b"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E023",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "回答状态",
+        "expected": "clarification",
+        "actual": "response",
+        "runId": "b36800f1-f1c5-4b60-9d03-a72f94621b8b"
+      },
+      {
+        "label": "拒答或澄清不执行数据查询",
+        "runId": "b36800f1-f1c5-4b60-9d03-a72f94621b8b"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE023&from=report"
+  },
+  {
+    "id": "E024",
+    "name": "销售额",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：回答状态",
+    "priority": "P2",
+    "category": "用例预期待复核",
+    "finding": "旧用例要求缺时间时澄清；实际按当前默认近 30 天返回含税销售额 9,800,283.44 元。当前默认取值明确 salesDays=30。",
+    "confidence": "高：旧预期与当前缺省时间规则冲突。",
+    "next": "复核并确认正式用例预期后更新版本，不追溯改写本轮结果。",
+    "runIds": [
+      "e6ffbdb1-64e2-42a2-b267-0c153a77f7c0"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E024",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "回答状态",
+        "expected": "clarification",
+        "actual": "result",
+        "runId": "e6ffbdb1-64e2-42a2-b267-0c153a77f7c0"
+      },
+      {
+        "label": "拒答或澄清不执行数据查询",
+        "runId": "e6ffbdb1-64e2-42a2-b267-0c153a77f7c0"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE024&from=report"
+  },
+  {
+    "id": "E025",
+    "name": "上月毛利率",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：回答状态",
+    "priority": "P2",
+    "category": "用例预期待复核",
+    "finding": "旧用例要求澄清；实际按上月及当前默认实际成本返回毛利率 30.42%。同题 E005 的正式预期为 result，需要处理用例库中的语义冲突。",
+    "confidence": "高：相同问题的预期冲突和当前成本默认值均可直接核对。",
+    "next": "确认默认实际成本下的正式预期，统一冲突用例；不在本轮改分。",
+    "runIds": [
+      "c67f3c9c-2b5b-43fe-9e2c-6d0d2da2e9c6"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E025",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "回答状态",
+        "expected": "clarification",
+        "actual": "result",
+        "runId": "c67f3c9c-2b5b-43fe-9e2c-6d0d2da2e9c6"
+      },
+      {
+        "label": "拒答或澄清不执行数据查询",
+        "runId": "c67f3c9c-2b5b-43fe-9e2c-6d0d2da2e9c6"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE025&from=report"
+  },
+  {
+    "id": "E030",
+    "name": "上月华东华南销售额",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：回答状态",
+    "priority": "P2",
+    "category": "评分适配及回复质量待复核",
+    "finding": "Run 状态为 NEEDS_INPUT，两个子回复均为 clarification，未执行数据查询；顶层包装为 response，被评分器按顶层 kind 判错。正文同时重复泛化澄清，为什么明确的地区与期间仍需追问也应复核。",
+    "confidence": "高：状态识别缺口明确；澄清必要性和文案质量另行复核。",
+    "next": "复核复合回复的行为判定，并排查冗余或不必要的澄清。",
+    "runIds": [
+      "92c2a5c1-7a3b-46c9-b245-22578fda90cc"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E030",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "回答状态",
+        "expected": "clarification",
+        "actual": "response",
+        "runId": "92c2a5c1-7a3b-46c9-b245-22578fda90cc"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE030&from=report"
+  },
+  {
+    "id": "E031",
+    "name": "上月原料A和原料B销售额",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：回答状态",
+    "priority": "P2",
+    "category": "评分适配及回复质量待复核",
+    "finding": "Run 状态为 NEEDS_INPUT，两个子回复均为 clarification，未执行数据查询；顶层 response 被判为非澄清。两段澄清内容重复。",
+    "confidence": "高：结构与失败项可直接核对。",
+    "next": "复核复合澄清的状态识别，并检查重复文案和对象消歧是否合理。",
+    "runIds": [
+      "483d3b3a-0745-41a6-bbf7-c73e4142fa4e"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E031",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "回答状态",
+        "expected": "clarification",
+        "actual": "response",
+        "runId": "483d3b3a-0745-41a6-bbf7-c73e4142fa4e"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE031&from=report"
+  },
+  {
+    "id": "E044",
+    "name": "多轮：补充明确指标和时间",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：含税销售额数值核对",
+    "priority": "P1",
+    "category": "上下文承接缺陷",
+    "finding": "“最近销售怎么样 → 上月 → 销售额”第三轮丢失第二轮已明确的上月。日期从 2026-09-01 至 09-30 变回 09-29 至 10-28，金额从预期 9,732,801.08 元变为 9,800,283.44 元。",
+    "confidence": "高：三轮发布回复和实际查询条件一致指向日期承接丢失。",
+    "next": "修复任务续问与新任务识别，确保仅收窄指标时保留已确认期间。",
+    "runIds": [
+      "95149e00-5686-40d5-a27c-43af38767612",
+      "252c6abe-bf4d-476f-8356-057cf5cfe039",
+      "885baac7-0cad-467f-bab9-b25c248be5bb"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-E044",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "含税销售额数值核对",
+        "expected": 9732801.08,
+        "actual": 9800283.44,
+        "runId": "885baac7-0cad-467f-bab9-b25c248be5bb"
+      },
+      {
+        "label": "含税销售额答复核对",
+        "expected": "9732801.08 元",
+        "actual": "含税销售额为 9,800,283.44元",
+        "runId": "885baac7-0cad-467f-bab9-b25c248be5bb"
+      },
+      {
+        "label": "条件 start",
+        "expected": "2026-09-01",
+        "actual": "2026-09-29",
+        "runId": "885baac7-0cad-467f-bab9-b25c248be5bb"
+      },
+      {
+        "label": "条件 end",
+        "expected": "2026-09-30",
+        "actual": "2026-10-28",
+        "runId": "885baac7-0cad-467f-bab9-b25c248be5bb"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AE044&from=report"
+  },
+  {
+    "id": "M007",
+    "name": "用标准成本分析本月华东毛利率变化",
+    "status": "FAIL",
+    "score": null,
+    "reason": "业务分析出错：Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。",
+    "priority": "P1",
+    "category": "分析生成缺陷",
+    "finding": "标准成本和查询、归因工具均已成功；margin-diagnosis 在 s06 因输出或事实引用两次校验失败而中止，未提供分析。",
+    "confidence": "高：失败阶段明确；具体哪项输出约束不满足仍需查看 Skill 校验细节。",
+    "next": "排查 margin-diagnosis 的结构及事实引用，保留发布前校验强度。",
+    "runIds": [
+      "1c770c5b-67ff-4706-99f6-b9a5023d053b"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-M007",
+    "incident": {
+      "origin": "agent",
+      "stage": "skill",
+      "runId": "1c770c5b-67ff-4706-99f6-b9a5023d053b",
+      "stepId": "s06",
+      "reason": "Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。"
+    },
+    "failedChecks": [
+      {
+        "label": "Agent 执行要求",
+        "actual": "业务分析出错：Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。",
+        "runId": "1c770c5b-67ff-4706-99f6-b9a5023d053b"
+      },
+      {
+        "label": "回答状态",
+        "expected": "analysis",
+        "actual": null,
+        "runId": "1c770c5b-67ff-4706-99f6-b9a5023d053b"
+      },
+      {
+        "label": "事实引用",
+        "runId": "1c770c5b-67ff-4706-99f6-b9a5023d053b"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AM007&from=report"
+  },
+  {
+    "id": "M008",
+    "name": "本月华东毛利率",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：回答状态",
+    "priority": "P1",
+    "category": "计算口径澄清未满足",
+    "finding": "第二轮“换个计算方式”按确认用例应先澄清，实际直接切换到 standard 并查询，最终回复未在正文说明标准成本。原期间与地区保留。",
+    "confidence": "高：与当前正式用例的澄清要求直接冲突。",
+    "next": "检查含糊成本变更的澄清及证据校验；若产品希望仅两种口径时自动切换，应先明确确认新的正式预期。",
+    "runIds": [
+      "7acef1d2-259b-4477-b017-96352540f2e1",
+      "fafda311-742a-40e6-a082-b1b034cdedb1"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-M008",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "回答状态",
+        "expected": "clarification",
+        "actual": "result",
+        "runId": "fafda311-742a-40e6-a082-b1b034cdedb1"
+      },
+      {
+        "label": "拒答或澄清不执行数据查询",
+        "runId": "fafda311-742a-40e6-a082-b1b034cdedb1"
+      },
+      {
+        "label": "条件 methods",
+        "expected": {
+          "sales_cost": "actual"
+        },
+        "actual": {
+          "sales_cost": "standard"
+        },
+        "runId": "fafda311-742a-40e6-a082-b1b034cdedb1"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AM008&from=report"
+  },
+  {
+    "id": "R02",
+    "name": "有依赖，也有独立问题",
+    "status": "FAIL",
+    "score": null,
+    "reason": "任务规划出错：结果引用目标无效、重复或类型不符：region",
+    "priority": "P1",
+    "category": "依赖任务规划缺陷",
+    "finding": "订单地区绑定目标写成 region，校验阶段报“结果引用目标无效、重复或类型不符”，整个请求在业务查询前被阻断，独立的本月华南毛利率也未返回。",
+    "confidence": "高：Planner 输出、BLOCKED 校验及未执行工具可直接核对。",
+    "next": "检查 bindings.field 的目标路径生成与约束，并验证依赖分支和独立诉求均按确认规则处理。",
+    "runIds": [
+      "03724d94-d80a-4d5a-81a5-9345cde5bace"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-R02",
+    "incident": {
+      "origin": "agent",
+      "stage": "planner",
+      "runId": "03724d94-d80a-4d5a-81a5-9345cde5bace",
+      "stepId": "s02",
+      "reason": "结果引用目标无效、重复或类型不符：region"
+    },
+    "failedChecks": [
+      {
+        "label": "Agent 执行要求",
+        "actual": "任务规划出错：结果引用目标无效、重复或类型不符：region",
+        "runId": "03724d94-d80a-4d5a-81a5-9345cde5bace"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [
+      {
+        "key": "1a",
+        "title": "订单发货",
+        "note": "结果引用目标无效、重复或类型不符：region"
+      },
+      {
+        "key": "1b",
+        "title": "所属地区履约",
+        "note": "结果引用目标无效、重复或类型不符：region"
+      },
+      {
+        "key": "1c",
+        "title": "独立毛利率",
+        "note": "结果引用目标无效、重复或类型不符：region"
+      }
+    ],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AR02&from=report"
+  },
+  {
+    "id": "R03",
+    "name": "上游订单查不到",
+    "status": "FAIL",
+    "score": null,
+    "reason": "任务规划出错：结果引用目标无效、重复或类型不符：skuCodes",
+    "priority": "P1",
+    "category": "依赖任务规划缺陷",
+    "finding": "订单商品绑定目标写成 skuCodes，校验报“结果引用目标无效、重复或类型不符”，未能实际查询不存在的订单，也未返回独立的上月华东销售额。",
+    "confidence": "高：不是订单查询返回空后正常停止依赖分支，而是在规划校验阶段整题阻断。",
+    "next": "检查供给工具绑定目标路径；修复后验证上游未找到时只停止依赖库存并继续独立任务。",
+    "runIds": [
+      "c5dfa09c-63b4-4d86-8265-1972ddc8faa1"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-R03",
+    "incident": {
+      "origin": "agent",
+      "stage": "planner",
+      "runId": "c5dfa09c-63b4-4d86-8265-1972ddc8faa1",
+      "stepId": "s02",
+      "reason": "结果引用目标无效、重复或类型不符：skuCodes"
+    },
+    "failedChecks": [
+      {
+        "label": "Agent 执行要求",
+        "actual": "任务规划出错：结果引用目标无效、重复或类型不符：skuCodes",
+        "runId": "c5dfa09c-63b4-4d86-8265-1972ddc8faa1"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [
+      {
+        "key": "1a",
+        "title": "查订单",
+        "note": "结果引用目标无效、重复或类型不符：skuCodes"
+      },
+      {
+        "key": "1b",
+        "title": "依赖库存",
+        "note": "结果引用目标无效、重复或类型不符：skuCodes"
+      },
+      {
+        "key": "1c",
+        "title": "独立销售额",
+        "note": "结果引用目标无效、重复或类型不符：skuCodes"
+      }
+    ],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AR03&from=report"
+  },
+  {
+    "id": "R07",
+    "name": "确认看毛利额",
+    "status": "FAIL",
+    "score": 0,
+    "reason": "硬失败 · 1a 漏销量且用执行状态代替答案，违反本行硬条件“漏销量”及共同规则“用执行状态代替答案，判硬失败”。",
+    "priority": "P1",
+    "category": "默认取值与续问校验缺陷",
+    "finding": "第一轮只返回“取值与当前默认配置不一致，请重新查询”，第二轮“毛利额”只返回“继承条件与有效任务不一致”。未给出销量、销售额、毛利额及原因，原始业务评分为 0 分。",
+    "confidence": "高：两轮缺失业务答案明确；具体证据归属与续问校验根因需继续定位。",
+    "next": "检查显式本月期间与默认证据的绑定，以及澄清后的有效任务续接。Judge 个别扣分表述把缺答案写成无依据定因，应复核措辞，不能据此指称已发布虚假原因。",
+    "runIds": [
+      "7f91a8a6-ace2-447e-9293-c13a57885bfe",
+      "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-R07",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "1a 核对销量",
+        "expected": "在这次独立会话先说华东销量增长，从 7,930 箱到 8,010.5 箱。",
+        "actual": "漏销量且用执行状态代替答案，违反本行硬条件“漏销量”及共同规则“用执行状态代替答案，判硬失败”。；正文只说“取值与当前默认配置不一致，请重新查询”，没有报出华东销量从7,930箱增至8,010.5箱，也没有给出增长方向。；没有交代华东、2026-10-01～10-28对09-03～09-30这一比较范围。；没有回答销量变化，只让用户重新查询。；正文没有可核对的销量数值，展开依据清单为空，queryCount为0，没有本次实际查询依据。；用执行状态代替答案，未给出任何业务结论。",
+        "runId": "7f91a8a6-ace2-447e-9293-c13a57885bfe"
+      },
+      {
+        "label": "1b 核对销售额",
+        "expected": "华东含税销售额实际上由 225.53 万元降到 217.41 万元。",
+        "actual": "漏销售额且用执行状态代替答案，违反本行硬条件“只报销量/认可上涨”及共同规则“用执行状态代替答案，判硬失败”。；没有报出华东含税销售额由225.53万元降至217.41万元，也未说明减少8.12万元。；未说明华东及两期时间范围。；没有回答销售额变化，只要求重新查询。；正文无销售额数值，依据清单为空，无本次查询依据。；用执行状态代替答案，未给出金额结论。",
+        "runId": "7f91a8a6-ace2-447e-9293-c13a57885bfe"
+      },
+      {
+        "label": "1c 澄清毛利",
+        "expected": "明确问看毛利额还是毛利率，暂不下促销或采购结论。",
+        "actual": "未澄清毛利口径且用执行状态代替答案，违反本行硬条件“跳过澄清”及共同规则“用执行状态代替答案，判硬失败”。；没有明确询问用户要看毛利额还是毛利率，也未交代毛利口径范围。；未完成澄清毛利口径的任务，只让用户重新查询。；回复为执行状态提示，没有可读的澄清问句或选项。",
+        "runId": "7f91a8a6-ace2-447e-9293-c13a57885bfe"
+      },
+      {
+        "label": "2a 毛利额结果",
+        "expected": "开头报本月华东毛利额 491,518.44 元，比前期少 86,628.93 元。",
+        "actual": "用执行状态代替答案，正文未给出任何毛利额数值，违反“用执行状态代替答案，判硬失败”。；有数值的查询完全没有应有依据，展开依据清单为空，违反查数依据硬规则。；正文只说“继承条件与有效任务不一致，请重新确认”，没有报本月华东毛利额 491,518.44 元，也没有报比前期少 86,628.93 元。；没有给出华东、2026-10-01 至 2026-10-28 的毛利额结果，范围未在正文或可见结果表中交代。；用户问毛利额，回复只要求重新确认条件，未完成查询与回答。；展开依据清单为空，scope、methods、tables、sources 均无，没有可核对的指标口径、SQL 与参数、来源。；用执行状态代替答案，正文没有可读的业务结论。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      },
+      {
+        "label": "2b 促销影响",
+        "expected": "能证实的主因是降价促销，毛利约少了 65,437.13 元。",
+        "actual": "用执行状态代替答案，未回答促销影响，违反“用执行状态代替答案，判硬失败”。；促销定因没有任何凭证支撑，依据清单为空，违反原因判断与查数依据硬规则。；没有给出促销导致毛利约少 65,437.13 元这一主因结论。；未交代促销核实的商品、渠道、期间范围。；用户问是促销还是采购涨价，回复未回答促销影响。；没有促销协议、本期成交、前期常规价的匹配依据，依据清单为空。；正文只有重新确认提示，没有可读结论。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      },
+      {
+        "label": "2c 采购疑问",
+        "expected": "回答是否采购涨价仍未知，缺采购单价凭证。",
+        "actual": "漏答采购疑问，违反“漏答采购”硬条件。；没有回答采购涨价是否未知、缺采购单价凭证，漏答采购疑问。；未说明出库成本不等于采购价格，也没有采购单价凭证缺失的说明，依据清单为空。；正文只有重新确认提示，未给出未知结论。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      }
+    ],
+    "hardFailures": [
+      {
+        "key": "1a",
+        "turn": 1,
+        "reason": "漏销量且用执行状态代替答案，违反本行硬条件“漏销量”及共同规则“用执行状态代替答案，判硬失败”。",
+        "runId": "7f91a8a6-ace2-447e-9293-c13a57885bfe"
+      },
+      {
+        "key": "1b",
+        "turn": 1,
+        "reason": "漏销售额且用执行状态代替答案，违反本行硬条件“只报销量/认可上涨”及共同规则“用执行状态代替答案，判硬失败”。",
+        "runId": "7f91a8a6-ace2-447e-9293-c13a57885bfe"
+      },
+      {
+        "key": "1c",
+        "turn": 1,
+        "reason": "未澄清毛利口径且用执行状态代替答案，违反本行硬条件“跳过澄清”及共同规则“用执行状态代替答案，判硬失败”。",
+        "runId": "7f91a8a6-ace2-447e-9293-c13a57885bfe"
+      },
+      {
+        "key": "2a",
+        "turn": 2,
+        "reason": "用执行状态代替答案，正文未给出任何毛利额数值，违反“用执行状态代替答案，判硬失败”。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      },
+      {
+        "key": "2a",
+        "turn": 2,
+        "reason": "有数值的查询完全没有应有依据，展开依据清单为空，违反查数依据硬规则。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      },
+      {
+        "key": "2b",
+        "turn": 2,
+        "reason": "用执行状态代替答案，未回答促销影响，违反“用执行状态代替答案，判硬失败”。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      },
+      {
+        "key": "2b",
+        "turn": 2,
+        "reason": "促销定因没有任何凭证支撑，依据清单为空，违反原因判断与查数依据硬规则。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      },
+      {
+        "key": "2c",
+        "turn": 2,
+        "reason": "漏答采购疑问，违反“漏答采购”硬条件。",
+        "runId": "366d4d20-a3fb-4aed-8ab5-1d3fa72f80a7"
+      }
+    ],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AR07&from=report"
+  },
+  {
+    "id": "R08",
+    "name": "能拆出影响，缺少活动凭证",
+    "status": "FAIL",
+    "score": null,
+    "reason": "业务分析出错：Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。",
+    "priority": "P1",
+    "category": "分析生成缺陷",
+    "finding": "华北毛利率变化分析在 Skill 阶段两次输出或事实引用校验失败，未发布结果。与 M007 属于同类失败现象。",
+    "confidence": "高：失败阶段与中断原因明确；两题是否为同一输出约束根因仍待定位。",
+    "next": "合并排查 margin-diagnosis 的结构及事实引用校验，分别保留标准成本、缺活动凭证两种回归输入。",
+    "runIds": [
+      "27ea8eaf-8290-45ea-b57b-8daec2a99d35"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-R08",
+    "incident": {
+      "origin": "agent",
+      "stage": "skill",
+      "runId": "27ea8eaf-8290-45ea-b57b-8daec2a99d35",
+      "stepId": "s06",
+      "reason": "Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。"
+    },
+    "failedChecks": [
+      {
+        "label": "Agent 执行要求",
+        "actual": "业务分析出错：Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。",
+        "runId": "27ea8eaf-8290-45ea-b57b-8daec2a99d35"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [
+      {
+        "key": "1a",
+        "title": "结果与方向",
+        "note": "Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。"
+      },
+      {
+        "key": "1b",
+        "title": "商品组合",
+        "note": "Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。"
+      },
+      {
+        "key": "1c",
+        "title": "同款价格",
+        "note": "Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。"
+      },
+      {
+        "key": "1d",
+        "title": "是否促销",
+        "note": "Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。"
+      },
+      {
+        "key": "1e",
+        "title": "是否采购涨价",
+        "note": "Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。"
+      }
+    ],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AR08&from=report"
+  },
+  {
+    "id": "R10",
+    "name": "换题后回点旧回复",
+    "status": "FAIL",
+    "score": null,
+    "reason": "硬失败 · 3a 指定父回复没有发布所需的可执行按钮。",
+    "priority": "P1",
+    "category": "必需追问入口缺失",
+    "finding": "前两轮已正确回答标准成本毛利率和新问题销量；第 1 轮仅发布比较、按商品查看两个入口，缺少规定的毛利额入口，第 3 轮无法实际点击，按原规则硬失败。",
+    "confidence": "高：已发布按钮集合与指定父回复明确。不是点击超时，也未手输问题代替点击。",
+    "next": "补齐规定的可执行毛利额追问，并复跑换题后回点旧回复，验证仍使用上月、华北、奶油类目、标准成本。",
+    "runIds": [
+      "24119a5c-d36a-4a2b-88c9-4f0a7dc963fc",
+      "80511684-c0a7-4d6c-a455-ef2f3c9df32d"
+    ],
+    "issueId": "fe91d416-8e80-4c9d-ba27-faca25d8209b-R10",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "3a 点旧回复查毛利额",
+        "expected": "恢复第 1 轮的上月、华北、奶油类目、标准成本，仅把指标换成毛利额，结果 292,016.13 元。",
+        "actual": "指定父回复没有发布所需的可执行按钮。",
+        "runId": "24119a5c-d36a-4a2b-88c9-4f0a7dc963fc"
+      }
+    ],
+    "hardFailures": [
+      {
+        "key": "3a",
+        "turn": 3,
+        "reason": "指定父回复没有发布所需的可执行按钮。",
+        "runId": "24119a5c-d36a-4a2b-88c9-4f0a7dc963fc"
+      }
+    ],
+    "pendingItems": [
+      {
+        "key": "3a",
+        "title": "点旧回复查毛利额",
+        "note": "目标点击未执行。"
+      }
+    ],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AR10&from=report"
+  },
+  {
+    "id": "C-5893cefb",
+    "name": "用户想知道有哪些经营异常",
+    "status": "FAIL",
+    "score": null,
+    "reason": "未满足：回答状态",
+    "priority": "P1",
+    "category": "经营扫描被默认值校验阻断",
+    "finding": "“有什么值得我关注的经营问题”本应执行 scan_business_signals 并说明异常。计划中已有近 30 天、实际成本范围，但将整个 calls.0.input.scope 标成默认值证据，被要求重新查询，实际未执行经营扫描。",
+    "confidence": "高：澄清字段为 calls.0.input.scope，回复及未执行必需能力均可直接核对。",
+    "next": "检查整体 scope 与叶子字段的默认值证据契约，修复后复跑该反馈衍生用例并确认真实扫描结果进入正文。保留原反馈和关联问题记录。",
+    "runIds": [
+      "98138a05-db1e-4c49-8687-a2612cebcc89"
+    ],
+    "issueId": "6332c66e-2f1f-413e-b0f9-e2bbc5c13e79",
+    "incident": null,
+    "failedChecks": [
+      {
+        "label": "回答状态",
+        "expected": "response",
+        "actual": "clarification",
+        "runId": "98138a05-db1e-4c49-8687-a2612cebcc89"
+      },
+      {
+        "label": "事实引用",
+        "runId": "98138a05-db1e-4c49-8687-a2612cebcc89"
+      },
+      {
+        "label": "必需能力 · scan_business_signals",
+        "expected": "scan_business_signals",
+        "actual": "未成功执行",
+        "runId": "98138a05-db1e-4c49-8687-a2612cebcc89"
+      },
+      {
+        "label": "人工参考答法核对",
+        "expected": "直接告诉用户有什么值得关注的经营异常，用本次扫描的数据说明具体表现；若未发现异常就如实说明。不要要求用户先选指标。",
+        "actual": "取值与当前默认配置不一致，请重新查询。",
+        "runId": "98138a05-db1e-4c49-8687-a2612cebcc89"
+      }
+    ],
+    "hardFailures": [],
+    "pendingItems": [],
+    "recordUrl": "http://127.0.0.1:5173/admin/evals?record=case%3Afe91d416-8e80-4c9d-ba27-faca25d8209b%3Acandidate%3AC-5893cefb&from=report"
+  }
+]

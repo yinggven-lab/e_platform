@@ -1,0 +1,26 @@
+✔ one Planner executes independent dates, regions and metrics without global scope leakage (1973.7962ms)
+✔ dependencies bind actual ordered product arrays and warehouse after upstream success, in topological order (320.9354ms)
+✔ cycle, unknown tasks, unsupported paths, invented dependency quotes and overwritten literal fields never execute (74.486ms)
+✔ upstream tool failure blocks only its descendants and reports an independent successful task as partial (567.3227ms)
+✔ empty upstream records never become all-products or all-warehouses queries (571.7896ms)
+✔ multiple scalar candidates and wrong typed result bindings stop instead of picking the first (48.6179ms)
+✔ a result-derived scope is revalidated against explicit local constraints (24.4687ms)
+✔ task-specific continuation only inherits the selected server task, and foreign references clear context (1711.1939ms)
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (616.4717ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (1895.9773ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (62.3647ms)
+✔ independent tasks execute in full and unresolved conditions cannot be silently dropped (650.7411ms)
+✔ continuation uses server-owned task and cannot cross conversations or trust client plans (65.5665ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (27.5431ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (8.691ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1305ms)
+✔ default values are verified and versioned by code even when the model omits metadata (17.7148ms)
+✔ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (77.0507ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5724.6528

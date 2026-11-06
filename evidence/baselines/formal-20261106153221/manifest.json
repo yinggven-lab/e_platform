@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-06T07:54:56.029Z",
+  "batchId": "fe91d416-8e80-4c9d-ba27-faca25d8209b",
+  "files": [
+    {
+      "name": "preflight.json",
+      "sha256": "fff7667b5c45e5855ba29b7e89c81d17c58740d16aa20e9c954e410fcc4e7415"
+    },
+    {
+      "name": "batch.json",
+      "sha256": "f93008f82f2f05a08c70c4cffbb27dc3b475b2f453813aaaa9503eeb277f8c72"
+    },
+    {
+      "name": "summary.json",
+      "sha256": "d5e41b8e277efc965aa0b9fc244014f4dec3ee7632825442fb572e5f6f7f99f1"
+    },
+    {
+      "name": "triage.json",
+      "sha256": "19b72fca3ae43cce2d67b1e3b397be76c55dada7c7231ae9352fd98d77c3ce81"
+    },
+    {
+      "name": "triage-notes.json",
+      "sha256": "350acdfe69525359b1597e92a8aa446f9fcec1f3efb1a53dbefe27358757f257"
+    },
+    {
+      "name": "clicks.json",
+      "sha256": "521f900e6028b7b3f22c13110990d2fd842efecacd73d441ec3de2cd2b17abb9"
+    },
+    {
+      "name": "verification.json",
+      "sha256": "0cb701aef0903d8600eb6d4696a9b19335923332fa518b4606aeaa950bdca2ef"
+    },
+    {
+      "name": "report.md",
+      "sha256": "127af9996851a104e53baa5c54e1c07c2d59525334ed5a6fbbcf9eb0b36a6849"
+    }
+  ]
+}

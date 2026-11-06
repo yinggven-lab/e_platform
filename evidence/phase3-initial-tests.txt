@@ -1,0 +1,70 @@
+✔ plan validator rejects fake IDs, disabled capability, omitted declaration/call, wrong workflow and risk bypass (117.1502ms)
+✔ turning off a required skill in the admin file blocks the conversation and persists validation issues (135.4703ms)
+ℹ {"case":"disabled-required-skill","status":"DEGRADED","errors":["DISABLED:business-overview","PLANNER_NOT_ALLOWED:business-overview"]}
+✔ fixed dimensional query really executes SQL and persists a complete trace; retry, annotation, explanation and human flag survive a new SQLite connection (4385.3532ms)
+✔ real registered query tool fails on a warehouse version error; never publishes an answer or a successful tool step (109.6774ms)
+ℹ {"case":"warehouse-version-mismatch","status":"ERROR","tool":"query_database","step":"s05","error":"工具数据读取或计算失败，请核对数据源后重试。"}
+✔ unparseable Planner JSON after repair gives a safe, recorded handoff (54.7448ms)
+✔ unsafe model output is withheld; timed out Skill reports its name and ERROR; disabled final risk tool blocks all publication (201.0868ms)
+✔ single order uses the shared entry; scam input with an order ID cannot read business data (883.7833ms)
+✔ a Skill disabled while the model plans cannot initiate any data retrieval (71.5054ms)
+✔ the retired public paths cannot bypass validation; cancellation itself is checked and leaves no pending state (56.9217ms)
+✔ an unsupported numeric claim or invented evidence reference cannot be published (0.6315ms)
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (567.0584ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (1704.8528ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (74.3732ms)
+✖ unresolved conditions and independent tasks cannot produce a partial answer (549.0245ms)
+✖ continuation uses server-owned task and cannot cross conversations or trust client plans (51.9786ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (25.32ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (8.6247ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1078ms)
+✔ default values are verified and versioned by code even when the model omits metadata (18.7039ms)
+✔ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (64.9246ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 18
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7529.1879
+
+✖ failing tests:
+
+test at server\agent\unified-planning.test.js:47:1
+✖ unresolved conditions and independent tasks cannot produce a partial answer (549.0245ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'PARTIAL'
+  - 'NEEDS_INPUT'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:50:71)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PARTIAL',
+    expected: 'NEEDS_INPUT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\agent\unified-planning.test.js:55:1
+✖ continuation uses server-owned task and cannot cross conversations or trust client plans (51.9786ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:60:172)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

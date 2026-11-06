@@ -1,0 +1,55 @@
+
+> marketing-assistant-demo@1.0.0 data:verify
+> node scripts/verify-demo.mjs
+
+{
+  "passed": true,
+  "checks": 57,
+  "failed": [],
+  "counts": {
+    "dim_product": 60,
+    "dim_warehouse": 8,
+    "customers": 200,
+    "suppliers": 16,
+    "orders": 31586,
+    "order_lines": 94766,
+    "receipts": 10914,
+    "shipments": 101617,
+    "allocations": 101629,
+    "delivery_receipts": 101267,
+    "fact_sales": 102415,
+    "sales_adjustments": 798,
+    "pricing_agreements": 360,
+    "stock_events": 114068,
+    "inventory_lots": 516894,
+    "inbound_plans": 98512,
+    "expense_entries": 2016
+  },
+  "scenarios": {
+    "revenue_up_profit_down": 7,
+    "revenue_profit_up_margin_down": 8,
+    "healthy_growth": 10
+  },
+  "examples": [
+    {
+      "orderId": "OUBWJ0000031148",
+      "pending": 4,
+      "due": "2026-10-22"
+    },
+    {
+      "orderId": "HRXC0000031199",
+      "pending": 7,
+      "due": "2026-10-24"
+    },
+    {
+      "orderId": "HRXC0000031153",
+      "pending": 7,
+      "due": "2026-10-26"
+    },
+    {
+      "orderId": "HRXC0000031241",
+      "pending": 50,
+      "due": "2026-10-27"
+    }
+  ]
+}

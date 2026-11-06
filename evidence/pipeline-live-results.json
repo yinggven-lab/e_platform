@@ -1,0 +1,152 @@
+[
+  {
+    "question": "最近销售怎么样",
+    "kind": "clarification",
+    "content": "本次问题的指标或范围仍不明确，请补充要看的指标、对象和时间。",
+    "model": "deepseek-flash",
+    "requestId": "2cb7e400-0f4f-4d47-8fcf-a2474e0aa83d",
+    "stages": [
+      {
+        "id": "permission",
+        "status": "succeeded"
+      },
+      {
+        "id": "interpret",
+        "status": "succeeded"
+      },
+      {
+        "id": "clarify",
+        "status": "blocked"
+      },
+      {
+        "id": "guard",
+        "status": "blocked"
+      }
+    ]
+  },
+  {
+    "question": "上月",
+    "kind": "clarification",
+    "content": "本次问题的指标或范围仍不明确，请补充要看的指标、对象和时间。",
+    "model": "deepseek-flash",
+    "requestId": "d1553fd4-2f28-4673-abaf-f1d9f3554a82",
+    "stages": [
+      {
+        "id": "permission",
+        "status": "succeeded"
+      },
+      {
+        "id": "interpret",
+        "status": "succeeded"
+      },
+      {
+        "id": "clarify",
+        "status": "blocked"
+      },
+      {
+        "id": "guard",
+        "status": "blocked"
+      }
+    ]
+  },
+  {
+    "question": "销售额",
+    "kind": "result",
+    "content": "含税销售额为 322,100元。",
+    "model": "deepseek-flash",
+    "requestId": "510b3200-1c06-4533-a804-dd1ba79943b3",
+    "verified": true,
+    "stages": [
+      {
+        "id": "permission",
+        "status": "succeeded"
+      },
+      {
+        "id": "interpret",
+        "status": "succeeded"
+      },
+      {
+        "id": "clarify",
+        "status": "succeeded"
+      },
+      {
+        "id": "retrieve",
+        "status": "succeeded"
+      },
+      {
+        "id": "definition",
+        "status": "succeeded"
+      },
+      {
+        "id": "guard",
+        "status": "succeeded"
+      },
+      {
+        "id": "query",
+        "status": "succeeded"
+      },
+      {
+        "id": "result",
+        "status": "succeeded"
+      },
+      {
+        "id": "compose",
+        "status": "succeeded"
+      },
+      {
+        "id": "publish",
+        "status": "succeeded"
+      }
+    ]
+  },
+  {
+    "question": "近7天履约率下降主要由哪些商品造成？",
+    "kind": "analysis",
+    "content": "本期履约率为 84.7%，较前期下降 12.5 个百分点。下降贡献最大的是餐饮乳脂基底，影响 8.3 个百分点。",
+    "model": "deepseek-flash",
+    "requestId": "c888f798-6f3b-4dfe-9735-29149ce9e6b9",
+    "verified": true,
+    "stages": [
+      {
+        "id": "permission",
+        "status": "succeeded"
+      },
+      {
+        "id": "interpret",
+        "status": "succeeded"
+      },
+      {
+        "id": "clarify",
+        "status": "succeeded"
+      },
+      {
+        "id": "retrieve",
+        "status": "succeeded"
+      },
+      {
+        "id": "definition",
+        "status": "succeeded"
+      },
+      {
+        "id": "guard",
+        "status": "succeeded"
+      },
+      {
+        "id": "operations",
+        "status": "succeeded"
+      },
+      {
+        "id": "result",
+        "status": "succeeded"
+      },
+      {
+        "id": "compose",
+        "status": "succeeded"
+      },
+      {
+        "id": "publish",
+        "status": "succeeded"
+      }
+    ]
+  }
+]

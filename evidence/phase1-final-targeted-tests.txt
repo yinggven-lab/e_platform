@@ -1,0 +1,25 @@
+✔ plan validator rejects fake IDs, disabled capability, omitted declaration/call, wrong workflow and risk bypass (80.727ms)
+✔ turning off a required skill in the admin file blocks the conversation and persists validation issues (122.0117ms)
+ℹ {"case":"disabled-required-skill","status":"DEGRADED","errors":["DISABLED:business-overview","MISSING_CAPABILITY:business-overview","NO_SKILL:skills","OUTSIDE_SKILL:retrieve_metrics","OUTSIDE_SKILL:query_database","OUTSIDE_SKILL:scan_business_signals","PLANNER_NOT_ALLOWED:business-overview"]}
+✔ fixed dimensional query really executes SQL and persists a complete trace; retry, annotation, explanation and human flag survive a new SQLite connection (1245.1817ms)
+✔ real registered query tool fails on a warehouse version error; never publishes an answer or a successful tool step (117.3749ms)
+ℹ {"case":"warehouse-version-mismatch","status":"ERROR","tool":"query_database","step":"s05","error":"工具数据读取或计算失败，请核对数据源后重试。"}
+✔ unparseable Planner JSON after repair gives a safe, recorded fallback (61.8739ms)
+✔ unsafe model output is withheld; timed out Skill reports its name and ERROR; disabled final risk tool blocks all publication (212.1767ms)
+✔ a fixed order query checks risk; scam with a valid order ID cannot be sent to an external workflow (1046.7313ms)
+✔ a Skill disabled while the model plans cannot initiate any data retrieval (73.4516ms)
+✔ the retired public paths cannot bypass validation; cancellation itself is checked and leaves no pending state (59.246ms)
+✔ an unsupported numeric claim or invented evidence reference cannot be published (0.559ms)
+✔ order facts reconcile independent source SQL, preserve historical lateness, and distinguish shipment from signing (1186.4586ms)
+✔ supply details reconcile stock query for each warehouse and keep reserved stock out of free stock (479.8028ms)
+✔ multi-order query preserves partial misses; permissions, invalid dates, and tool switches remain authoritative (44.7025ms)
+✔ fixed supply entry never drops unknown conditions or unsupported scope (228.402ms)
+✔ order Tool, analysis Tool, and dashboard HTTP all honor the configured warehouse instead of the default cache (9069.7594ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11637.4136

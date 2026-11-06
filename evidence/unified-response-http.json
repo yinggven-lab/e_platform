@@ -1,0 +1,16 @@
+{
+  "http": 200,
+  "provider": "openai-compatible",
+  "model": "deepseek-flash",
+  "configured": true,
+  "realModel": true,
+  "isDemo": true,
+  "asOf": "2026-10-28",
+  "dataStart": "2024-11-01",
+  "examples": [
+    "上月华东区烘焙原料A的销售额和毛利率",
+    "当前原料B的库存分布与在途量",
+    "上季度各产品线费用率"
+  ],
+  "promptVersion": "p17"
+}

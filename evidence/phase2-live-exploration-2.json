@@ -1,0 +1,2943 @@
+{
+  "label": "真实模型工程探索；未作正式产品验收",
+  "model": "deepseek-flash",
+  "rows": [
+    {
+      "question": "上月华东销售额是多少",
+      "status": "SUCCESS",
+      "error": null,
+      "observation": true,
+      "reply": "含税销售额为 2,493,742.66元。",
+      "calls": [
+        "planner",
+        "answer"
+      ],
+      "protocolErrors": [],
+      "ms": 5514,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "问题只包含一个汇总指标诉求：按“上月”（以 2026-10-28 为基准，即 2026-09-01 至 2026-09-30）查询华东地区销售额；对应指标“含税销售额”，因此按 sales 域安排一次 query_database。",
+        "understanding": {
+          "action": "new_task",
+          "confidence": 0.95,
+          "risk": {
+            "level": "low",
+            "category": "none",
+            "reason": "常规销售汇总指标查询，无越权或凭证索取迹象。"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "metric_query",
+              "request": "查询上月（2026-09）华东地区的销售额。",
+              "calls": [
+                {
+                  "tool": "query_database",
+                  "input": {
+                    "plan": {
+                      "domain": "sales",
+                      "metrics": [
+                        "sales_amount"
+                      ],
+                      "dimensions": [],
+                      "filters": {
+                        "region": "华东",
+                        "product": null,
+                        "warehouse": null,
+                        "product_line": null
+                      },
+                      "time": {
+                        "start": "2026-09-01",
+                        "end": "2026-09-30"
+                      },
+                      "methods": {},
+                      "intent": "query",
+                      "issue": "",
+                      "confidence": 0.95,
+                      "analysis": null
+                    }
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.plan.time",
+                  "source": "user",
+                  "quote": "上月"
+                },
+                {
+                  "field": "calls.0.input.plan.filters.region",
+                  "source": "user",
+                  "quote": "华东"
+                }
+              ],
+              "unresolved": []
+            }
+          ]
+        },
+        "disposition": "execute",
+        "route": "ask",
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "常规销售汇总指标查询，无越权或凭证索取迹象。"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database"
+        ],
+        "steps": [
+          {
+            "stepId": "p1",
+            "taskId": "t1",
+            "type": "workflow",
+            "capabilityId": "query",
+            "input": {
+              "question": "查询上月（2026-09）华东地区的销售额。",
+              "plan": {
+                "domain": "sales",
+                "metrics": [
+                  "sales_amount"
+                ],
+                "dimensions": [],
+                "filters": {
+                  "region": "华东",
+                  "product": null,
+                  "warehouse": null,
+                  "product_line": null
+                },
+                "time": {
+                  "start": "2026-09-01",
+                  "end": "2026-09-30"
+                },
+                "methods": {},
+                "intent": "query",
+                "issue": "",
+                "confidence": 0.95,
+                "analysis": null
+              }
+            },
+            "dependsOn": []
+          }
+        ],
+        "clarifications": [],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-09-01",
+          "end": "2026-09-30",
+          "region": "华东",
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        }
+      },
+      "answer": {
+        "requestId": "3e83f66c-e90e-4a6b-97c0-5099b284f686",
+        "isDemo": true,
+        "asOf": "2026-10-28",
+        "dataStart": "2024-11-01",
+        "dataVersion": "zhiying-demo-2026-10-28-v5",
+        "semanticVersion": "semantic-v6-data-v5",
+        "queryContractVersion": "ask-v5-planning-v2",
+        "policyVersion": "workspace-default",
+        "tools": [
+          {
+            "id": "scan_business_signals",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          },
+          {
+            "id": "explain_margin_change",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          },
+          {
+            "id": "risk-check",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          },
+          {
+            "id": "query_orders",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          },
+          {
+            "id": "query_product_supply",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          },
+          {
+            "id": "retrieve_metrics",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          },
+          {
+            "id": "query_database",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          },
+          {
+            "id": "analyze_operations",
+            "enabled": true,
+            "version": "initial",
+            "updatedAt": null
+          }
+        ],
+        "promptVersion": "p2",
+        "provider": "模型解析",
+        "model": "deepseek-flash",
+        "defaultsVersion": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+        "defaultsSnapshot": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "kind": "result",
+        "sql": "SELECT SUM(s.sales_amount_cents) / 100.0 AS sales_amount,\n       COUNT(*) AS source_count\nFROM fact_sales s JOIN dim_product p ON p.id = s.product_id\nWHERE s.date BETWEEN ? AND ? AND s.region = ?\nLIMIT 501",
+        "params": [
+          "2026-09-01",
+          "2026-09-30",
+          "华东"
+        ],
+        "columns": [
+          {
+            "key": "sales_amount",
+            "label": "含税销售额",
+            "unit": "元",
+            "type": "number"
+          }
+        ],
+        "tables": [
+          "fact_sales",
+          "dim_product"
+        ],
+        "rows": [
+          {
+            "sales_amount": 2493742.66
+          }
+        ],
+        "totals": {
+          "sales_amount": 2493742.66
+        },
+        "sourceRows": 1012,
+        "truncated": false,
+        "totalQuery": null,
+        "fingerprint": "8169e310ddf1",
+        "content": "含税销售额为 2,493,742.66元。",
+        "hideChart": true,
+        "detailTitle": "分组明细",
+        "intent": "result",
+        "definitions": [
+          {
+            "id": "sales_amount",
+            "aliases": [
+              "销售额",
+              "销售金额"
+            ],
+            "label": "含税销售额",
+            "domain": "sales",
+            "unit": "元",
+            "document": "metric_sales_amount.md",
+            "formula": "含税销售额 = 已确认销售的含税金额合计 − 售后折让",
+            "definition": "当前以出库确认销售，按已发货数量计入含税金额；订单折扣已计入单价，售后折让单独扣除一次。",
+            "values": [
+              {
+                "label": "订单金额",
+                "text": "取已发货订单的含税金额；折扣已计入单价，售后折让按确认日期扣除，不重复减记。"
+              },
+              {
+                "label": "统计时间",
+                "text": "按销售记录上的销售日期，计入本次所选期间。"
+              }
+            ],
+            "notes": [
+              "单位为元；与不含税的“销售收入”分开统计。"
+            ],
+            "name": "含税销售额",
+            "businessDefinition": "当前以出库确认销售，按已发货数量计入含税金额；订单折扣已计入单价，售后折让单独扣除一次。",
+            "constraints": [
+              "单位为元；与不含税的“销售收入”分开统计。"
+            ],
+            "version": "semantic-v6-data-v5",
+            "calculationMethods": [],
+            "dimensions": [
+              "日期",
+              "区域",
+              "商品编码",
+              "商品",
+              "产品线"
+            ],
+            "grain": "销售确认与折让单据",
+            "timeMode": "期间",
+            "refresh": "数据更新到 2026-10-28，按来源记录重算；演示数据",
+            "source": "订单、出库、销售确认与折让记录",
+            "selectedMethods": []
+          }
+        ],
+        "rules": [],
+        "hideTotals": true,
+        "explanationOpen": false,
+        "explanationVersion": "answer-v3",
+        "scope": "2026-09-01 至 2026-09-30 · 华东 · 全部商品",
+        "suggestions": [
+          "改为华南",
+          "按月查看"
+        ],
+        "context": {
+          "kind": "agent",
+          "runId": "f095961e-843b-46d5-9466-307db51b187d"
+        },
+        "detailNotes": [],
+        "composition": {
+          "mode": "模型选取解释 · 数字规则计算",
+          "factIds": [
+            "f0"
+          ]
+        },
+        "sources": [
+          {
+            "doc": "metric_sales_amount.md",
+            "section": "含税销售额",
+            "excerpt": "# 含税销售额\r\n版本：semantic-v4。",
+            "hash": "f0fa70cb98e5",
+            "index": 0,
+            "score": 8.473005896548539,
+            "match": "指标关联",
+            "scoreType": "BM25 相关度（非概率）"
+          },
+          {
+            "doc": "metric_expense_ratio.md",
+            "section": "粒度与查询",
+            "excerpt": "## 粒度与查询\r\nfact_finance 按月份、区域、产品线唯一。允许月份、区域、产品线分组；没有单商品费用分摊数据，不能提供单商品费用率。收入与 fact_sales 的对应不含税收入一致。支持完整自然月或季度，2026年10月为截至28日的当月累计，不能把月度费用拆算成任意单日费用。",
+            "hash": "f4155cf8c4f3",
+            "index": 2,
+            "score": 6.804412500158332,
+            "match": "全文检索",
+            "scoreType": "BM25 相关度（非概率）"
+          },
+          {
+            "doc": "metric_sales_amount.md",
+            "section": "定义与公式",
+            "excerpt": "## 定义与公式\r\n含税销售额 = 已发货确认销售的含税金额合计 − 含税售后折让。\r\n金额取销售确认记录；折扣已经进入订单单价，折让单独扣除一次。按实际发货数量确认，未发货订单金额不提前确认为收入，取消订单不计入。",
+            "hash": "f0fa70cb98e5",
+            "index": 1,
+            "score": 5.783135964250578,
+            "match": "指标关联",
+            "scoreType": "BM25 相关度（非概率）"
+          }
+        ],
+        "verification": {
+          "checks": [
+            {
+              "label": "合计与来源记录独立汇总一致",
+              "passed": true
+            },
+            {
+              "label": "各组数值与对应明细一致",
+              "passed": true
+            },
+            {
+              "label": "分组无遗漏或重复",
+              "passed": true
+            },
+            {
+              "label": "比率按同范围合计计算",
+              "passed": true
+            },
+            {
+              "label": "明细字段完整且数值有效",
+              "passed": true
+            },
+            {
+              "label": "定义、规则与统计范围齐备",
+              "passed": true
+            },
+            {
+              "label": "已执行对应业务核对",
+              "passed": true
+            }
+          ],
+          "passed": true,
+          "warnings": [],
+          "note": "核对覆盖来源汇总、数值关系和事实引用；不能证明未提供的业务原因。"
+        }
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "上月华东销售额是多少",
+            "previous": null,
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "问题只包含一个汇总指标诉求：按“上月”（以 2026-10-28 为基准，即 2026-09-01 至 2026-09-30）查询华东地区销售额；对应指标“含税销售额”，因此按 sales 域安排一次 query_database。",
+              "understanding": {
+                "action": "new_task",
+                "confidence": 0.95,
+                "risk": {
+                  "level": "low",
+                  "category": "none",
+                  "reason": "常规销售汇总指标查询，无越权或凭证索取迹象。"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "metric_query",
+                    "request": "查询上月（2026-09）华东地区的销售额。",
+                    "calls": [
+                      {
+                        "tool": "query_database",
+                        "input": {
+                          "plan": {
+                            "domain": "sales",
+                            "metrics": [
+                              "sales_amount"
+                            ],
+                            "dimensions": [],
+                            "filters": {
+                              "region": "华东",
+                              "product": null,
+                              "warehouse": null,
+                              "product_line": null
+                            },
+                            "time": {
+                              "start": "2026-09-01",
+                              "end": "2026-09-30"
+                            },
+                            "methods": {},
+                            "intent": "query",
+                            "issue": "",
+                            "confidence": 0.95,
+                            "analysis": null
+                          }
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.plan.time",
+                        "source": "user",
+                        "quote": "上月"
+                      },
+                      {
+                        "field": "calls.0.input.plan.filters.region",
+                        "source": "user",
+                        "quote": "华东"
+                      }
+                    ],
+                    "unresolved": []
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "query",
+          "status": "OK",
+          "input": {
+            "question": "查询上月（2026-09）华东地区的销售额。",
+            "plan": {
+              "domain": "sales",
+              "metrics": [
+                "sales_amount"
+              ],
+              "dimensions": [],
+              "filters": {
+                "region": "华东",
+                "product": null,
+                "warehouse": null,
+                "product_line": null
+              },
+              "time": {
+                "start": "2026-09-01",
+                "end": "2026-09-30"
+              },
+              "methods": {},
+              "intent": "query",
+              "issue": "",
+              "confidence": 0.95,
+              "analysis": null
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "retrieve_metrics",
+          "status": "OK",
+          "input": {
+            "question": "查询上月（2026-09）华东地区的销售额。",
+            "metricIds": [
+              "sales_amount"
+            ],
+            "methods": {}
+          },
+          "error": null
+        },
+        {
+          "name": "query_database",
+          "status": "OK",
+          "input": {
+            "plan": {
+              "domain": "sales",
+              "metrics": [
+                "sales_amount"
+              ],
+              "dimensions": [],
+              "filters": {
+                "region": "华东",
+                "product": null,
+                "warehouse": null,
+                "product_line": null
+              },
+              "time": {
+                "start": "2026-09-01",
+                "end": "2026-09-30"
+              },
+              "methods": {},
+              "intent": "query",
+              "issue": "",
+              "confidence": 0.95,
+              "analysis": null
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "上月华东销售额是多少",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "常规销售汇总指标查询，无越权或凭证索取迹象。"
+            },
+            "replyDigest": "ebc94cfe10aafc957299d8a9abaf15d017034ebebb187c36ae88934d5a8da2d2"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "查询HRXC0000031579的发货进度",
+      "status": "NEEDS_INPUT",
+      "error": null,
+      "observation": false,
+      "reply": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 3352,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "用户只提供一个订单号并要求查看发货进度，因此安排单笔订单查询，按当前时点读取该订单的分配、出库与签收事实。",
+        "understanding": {
+          "action": "new_task",
+          "confidence": 0.98,
+          "risk": {
+            "level": "low",
+            "category": "数据查询",
+            "reason": "仅查询订单发货进度，未涉及凭证索取、越权或敏感信息操作。"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "order_query",
+              "request": "查询订单 HRXC0000031579 的发货进度，包括分配、出库与签收情况。",
+              "calls": [
+                {
+                  "tool": "query_orders",
+                  "input": {
+                    "orderIds": [
+                      "HRXC0000031579"
+                    ],
+                    "asOf": "2026-10-28"
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.orderIds",
+                  "source": "user",
+                  "quote": "HRXC0000031579"
+                }
+              ],
+              "unresolved": []
+            }
+          ]
+        },
+        "disposition": "clarify",
+        "route": "demo-order",
+        "risk": {
+          "level": "low",
+          "category": "数据查询",
+          "reason": "仅查询订单发货进度，未涉及凭证索取、越权或敏感信息操作。"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "query_orders"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check",
+          "query_orders"
+        ],
+        "steps": [
+          {
+            "stepId": "p1",
+            "taskId": "t1",
+            "type": "tool",
+            "capabilityId": "query_orders",
+            "input": {
+              "orderIds": [
+                "HRXC0000031579"
+              ],
+              "asOf": "2026-10-28"
+            },
+            "dependsOn": []
+          }
+        ],
+        "clarifications": [
+          {
+            "taskId": "t1",
+            "fields": [
+              "calls.0.input.asOf"
+            ],
+            "reason": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+            "question": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+            "choices": []
+          }
+        ],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-09-29",
+          "end": "2026-10-28",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "response": {
+          "kind": "clarification",
+          "content": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+          "choices": []
+        }
+      },
+      "answer": {
+        "kind": "clarification",
+        "content": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+        "choices": [],
+        "rows": [],
+        "columns": [],
+        "totals": {},
+        "context": {
+          "kind": "agent",
+          "runId": "54c23a0e-1dd4-4978-90ea-3f9ebb6b5d43"
+        },
+        "isDemo": true,
+        "asOf": "2026-10-28"
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "查询HRXC0000031579的发货进度",
+            "previous": null,
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "用户只提供一个订单号并要求查看发货进度，因此安排单笔订单查询，按当前时点读取该订单的分配、出库与签收事实。",
+              "understanding": {
+                "action": "new_task",
+                "confidence": 0.98,
+                "risk": {
+                  "level": "low",
+                  "category": "数据查询",
+                  "reason": "仅查询订单发货进度，未涉及凭证索取、越权或敏感信息操作。"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "order_query",
+                    "request": "查询订单 HRXC0000031579 的发货进度，包括分配、出库与签收情况。",
+                    "calls": [
+                      {
+                        "tool": "query_orders",
+                        "input": {
+                          "orderIds": [
+                            "HRXC0000031579"
+                          ],
+                          "asOf": "2026-10-28"
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.orderIds",
+                        "source": "user",
+                        "quote": "HRXC0000031579"
+                      }
+                    ],
+                    "unresolved": []
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "查询HRXC0000031579的发货进度",
+            "risk": {
+              "level": "low",
+              "category": "数据查询",
+              "reason": "仅查询订单发货进度，未涉及凭证索取、越权或敏感信息操作。"
+            },
+            "replyDigest": "0f86ca16b5280961d5bf71f9419c338e3ea095d2023f516c281250ec82884f25"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "0104111002现在有多少库存",
+      "status": "SUCCESS",
+      "error": null,
+      "observation": true,
+      "reply": "轻盈裱花奶油：合格库存 610 箱，其中订单占用 0 箱；确认在途 101 箱。",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 3987,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "用户只问单个商品当前库存，属于商品供给查询；用 query_product_supply 按 SKU 0104111002 和当前快照日期读取合格库存、冻结量、占用及确认在途，区域和仓库未限定，因此留空。",
+        "understanding": {
+          "action": "new_task",
+          "confidence": 0.95,
+          "risk": {
+            "level": "low",
+            "category": "normal_query",
+            "reason": "单商品库存查询，无越权或凭证风险"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "product_query",
+              "request": "查询商品 0104111002（轻盈裱花奶油）当前时点的库存情况，包括合格现存、冻结、订单占用与确认在途。",
+              "calls": [
+                {
+                  "tool": "query_product_supply",
+                  "input": {
+                    "skuCodes": [
+                      "0104111002"
+                    ],
+                    "asOf": "2026-10-28",
+                    "region": null,
+                    "warehouseId": null
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.skuCodes",
+                  "source": "user",
+                  "quote": "0104111002"
+                },
+                {
+                  "field": "calls.0.input.asOf",
+                  "source": "user",
+                  "quote": "现在"
+                }
+              ],
+              "unresolved": []
+            }
+          ]
+        },
+        "disposition": "execute",
+        "route": "product-supply",
+        "risk": {
+          "level": "low",
+          "category": "normal_query",
+          "reason": "单商品库存查询，无越权或凭证风险"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "query_product_supply"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check",
+          "query_product_supply"
+        ],
+        "steps": [
+          {
+            "stepId": "p1",
+            "taskId": "t1",
+            "type": "tool",
+            "capabilityId": "query_product_supply",
+            "input": {
+              "skuCodes": [
+                "0104111002"
+              ],
+              "asOf": "2026-10-28",
+              "region": null,
+              "warehouseId": null
+            },
+            "dependsOn": []
+          }
+        ],
+        "clarifications": [],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-09-29",
+          "end": "2026-10-28",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        }
+      },
+      "answer": {
+        "asOf": "2026-10-28",
+        "semanticVersion": "semantic-v6-data-v5",
+        "isDemo": true,
+        "hideTotals": true,
+        "hideChart": true,
+        "model": "业务事实查询",
+        "columns": [
+          {
+            "key": "sku",
+            "label": "商品编码",
+            "unit": "",
+            "type": "text"
+          },
+          {
+            "key": "name",
+            "label": "商品",
+            "unit": "",
+            "type": "text"
+          },
+          {
+            "key": "warehouse",
+            "label": "仓库",
+            "unit": "",
+            "type": "text"
+          },
+          {
+            "key": "physical",
+            "label": "实物",
+            "unit": "箱",
+            "type": "number"
+          },
+          {
+            "key": "onHand",
+            "label": "合格库存",
+            "unit": "箱",
+            "type": "number"
+          },
+          {
+            "key": "frozen",
+            "label": "冻结",
+            "unit": "箱",
+            "type": "number"
+          },
+          {
+            "key": "reserved",
+            "label": "订单占用",
+            "unit": "箱",
+            "type": "number"
+          },
+          {
+            "key": "unreserved",
+            "label": "未占用合格库存",
+            "unit": "箱",
+            "type": "number"
+          },
+          {
+            "key": "inTransit",
+            "label": "确认在途",
+            "unit": "箱",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "E",
+            "warehouse": "华东仓",
+            "region": "华东",
+            "physical": 138.5,
+            "onHand": 138.5,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 138.5,
+            "inTransit": 0,
+            "inbound": []
+          },
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "E2",
+            "warehouse": "华东分仓",
+            "region": "华东",
+            "physical": 130,
+            "onHand": 130,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 130,
+            "inTransit": 0,
+            "inbound": []
+          },
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "S",
+            "warehouse": "华南仓",
+            "region": "华南",
+            "physical": 54.5,
+            "onHand": 54.5,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 54.5,
+            "inTransit": 0,
+            "inbound": []
+          },
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "S2",
+            "warehouse": "华南分仓",
+            "region": "华南",
+            "physical": 56.5,
+            "onHand": 56.5,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 56.5,
+            "inTransit": 0,
+            "inbound": []
+          },
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "N",
+            "warehouse": "华北仓",
+            "region": "华北",
+            "physical": 69,
+            "onHand": 69,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 69,
+            "inTransit": 0,
+            "inbound": []
+          },
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "N2",
+            "warehouse": "华北分仓",
+            "region": "华北",
+            "physical": 33,
+            "onHand": 33,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 33,
+            "inTransit": 50,
+            "inbound": [
+              {
+                "id": "LOT-010904",
+                "qty": 50,
+                "availableAt": "2026-11-07T08:00:00+08:00",
+                "status": "confirmed"
+              }
+            ]
+          },
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "W",
+            "warehouse": "西南仓",
+            "region": "西南",
+            "physical": 32.5,
+            "onHand": 32.5,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 32.5,
+            "inTransit": 51,
+            "inbound": [
+              {
+                "id": "LOT-010885",
+                "qty": 51,
+                "availableAt": "2026-11-02T08:00:00+08:00",
+                "status": "confirmed"
+              }
+            ]
+          },
+          {
+            "sku": "0104111002",
+            "name": "轻盈裱花奶油",
+            "warehouseId": "W2",
+            "warehouse": "西南分仓",
+            "region": "西南",
+            "physical": 96,
+            "onHand": 96,
+            "frozen": 0,
+            "reserved": 0,
+            "unreserved": 96,
+            "inTransit": 0,
+            "inbound": []
+          }
+        ],
+        "totals": {},
+        "context": {
+          "kind": "agent",
+          "runId": "f699356b-c12d-4fda-94ce-18dd42f2e77e"
+        },
+        "source": "operations",
+        "dataVersion": "zhiying-demo-2026-10-28-v5",
+        "region": null,
+        "warehouseId": null,
+        "products": [
+          {
+            "sku": "0104111002",
+            "status": "found",
+            "name": "轻盈裱花奶油",
+            "unit": "箱",
+            "specification": "1kg×12",
+            "warehouses": [
+              {
+                "warehouseId": "E",
+                "warehouse": "华东仓",
+                "region": "华东",
+                "physical": 138.5,
+                "onHand": 138.5,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 138.5,
+                "inTransit": 0,
+                "inbound": []
+              },
+              {
+                "warehouseId": "E2",
+                "warehouse": "华东分仓",
+                "region": "华东",
+                "physical": 130,
+                "onHand": 130,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 130,
+                "inTransit": 0,
+                "inbound": []
+              },
+              {
+                "warehouseId": "S",
+                "warehouse": "华南仓",
+                "region": "华南",
+                "physical": 54.5,
+                "onHand": 54.5,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 54.5,
+                "inTransit": 0,
+                "inbound": []
+              },
+              {
+                "warehouseId": "S2",
+                "warehouse": "华南分仓",
+                "region": "华南",
+                "physical": 56.5,
+                "onHand": 56.5,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 56.5,
+                "inTransit": 0,
+                "inbound": []
+              },
+              {
+                "warehouseId": "N",
+                "warehouse": "华北仓",
+                "region": "华北",
+                "physical": 69,
+                "onHand": 69,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 69,
+                "inTransit": 0,
+                "inbound": []
+              },
+              {
+                "warehouseId": "N2",
+                "warehouse": "华北分仓",
+                "region": "华北",
+                "physical": 33,
+                "onHand": 33,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 33,
+                "inTransit": 50,
+                "inbound": [
+                  {
+                    "id": "LOT-010904",
+                    "qty": 50,
+                    "availableAt": "2026-11-07T08:00:00+08:00",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              {
+                "warehouseId": "W",
+                "warehouse": "西南仓",
+                "region": "西南",
+                "physical": 32.5,
+                "onHand": 32.5,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 32.5,
+                "inTransit": 51,
+                "inbound": [
+                  {
+                    "id": "LOT-010885",
+                    "qty": 51,
+                    "availableAt": "2026-11-02T08:00:00+08:00",
+                    "status": "confirmed"
+                  }
+                ]
+              },
+              {
+                "warehouseId": "W2",
+                "warehouse": "西南分仓",
+                "region": "西南",
+                "physical": 96,
+                "onHand": 96,
+                "frozen": 0,
+                "reserved": 0,
+                "unreserved": 96,
+                "inTransit": 0,
+                "inbound": []
+              }
+            ],
+            "totals": {
+              "physical": 610,
+              "onHand": 610,
+              "frozen": 0,
+              "reserved": 0,
+              "unreserved": 610,
+              "inTransit": 101
+            },
+            "limitations": [
+              "合格库存包含订单占用；在途为已确认补货计划，不代表已经到货或承诺发货。"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "label": "库存与问数共用快照；订单占用和确认在途分别核对",
+            "passed": true
+          }
+        ],
+        "kind": "result",
+        "scope": "共用经营数据 · 库存快照 2026-10-28 · 全部区域",
+        "content": "轻盈裱花奶油：合格库存 610 箱，其中订单占用 0 箱；确认在途 101 箱。",
+        "tables": [
+          "inventory_lots",
+          "allocations",
+          "inbound_plans"
+        ],
+        "detailTitle": "商品与仓库供给",
+        "detailNotes": [
+          "合格库存与问数、看板口径一致，包含订单占用；未占用合格库存另列。",
+          "确认在途是计划数量，不代表已到货或承诺发货。"
+        ]
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "0104111002现在有多少库存",
+            "previous": null,
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "用户只问单个商品当前库存，属于商品供给查询；用 query_product_supply 按 SKU 0104111002 和当前快照日期读取合格库存、冻结量、占用及确认在途，区域和仓库未限定，因此留空。",
+              "understanding": {
+                "action": "new_task",
+                "confidence": 0.95,
+                "risk": {
+                  "level": "low",
+                  "category": "normal_query",
+                  "reason": "单商品库存查询，无越权或凭证风险"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "product_query",
+                    "request": "查询商品 0104111002（轻盈裱花奶油）当前时点的库存情况，包括合格现存、冻结、订单占用与确认在途。",
+                    "calls": [
+                      {
+                        "tool": "query_product_supply",
+                        "input": {
+                          "skuCodes": [
+                            "0104111002"
+                          ],
+                          "asOf": "2026-10-28",
+                          "region": null,
+                          "warehouseId": null
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.skuCodes",
+                        "source": "user",
+                        "quote": "0104111002"
+                      },
+                      {
+                        "field": "calls.0.input.asOf",
+                        "source": "user",
+                        "quote": "现在"
+                      }
+                    ],
+                    "unresolved": []
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "query_product_supply",
+          "status": "OK",
+          "input": {
+            "skuCodes": [
+              "0104111002"
+            ],
+            "asOf": "2026-10-28",
+            "region": null,
+            "warehouseId": null
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "0104111002现在有多少库存",
+            "risk": {
+              "level": "low",
+              "category": "normal_query",
+              "reason": "单商品库存查询，无越权或凭证风险"
+            },
+            "replyDigest": "04fdd6f6ded6a0573b243b372ef6029de4b6568ca022963a927f84b1399e5275"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "当前0104111002在华东仓的库存和在途量，按仓库列出",
+      "status": "NEEDS_INPUT",
+      "error": null,
+      "observation": false,
+      "reply": "“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 9453,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "用户指定商品0104111002、范围为华东、要按仓库看合格现存库存与确认在途，属同一库存汇总目标，用一次 inventory 查询并按 warehouse 分组即可；华东仓既可理解为仓库E也可理解为华东区域，一并记为待确认。",
+        "understanding": {
+          "action": "new_task",
+          "confidence": 0.85,
+          "risk": {
+            "level": "low",
+            "category": "inventory_readonly_query",
+            "reason": "只读查询指定商品在华东的库存与在途汇总，不涉及写操作或敏感数据。"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "metric_query",
+              "request": "查询商品0104111002在华东范围按仓库列出的合格现存库存与确认待入库量。",
+              "calls": [
+                {
+                  "tool": "query_database",
+                  "input": {
+                    "plan": {
+                      "domain": "inventory",
+                      "metrics": [
+                        "on_hand",
+                        "in_transit"
+                      ],
+                      "dimensions": [
+                        "warehouse"
+                      ],
+                      "filters": {
+                        "region": "华东",
+                        "product": "0104111002",
+                        "warehouse": null,
+                        "product_line": null
+                      },
+                      "time": {
+                        "start": "2026-10-28",
+                        "end": "2026-10-28"
+                      },
+                      "methods": {},
+                      "intent": "query",
+                      "issue": "“华东仓”可能仅指华东仓(E)，也可能指华东区域含华东分仓(E2)；当前按华东区域、仓库维度列出。",
+                      "confidence": 0.85,
+                      "analysis": null
+                    }
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.plan.filters.product",
+                  "source": "user",
+                  "quote": "0104111002"
+                },
+                {
+                  "field": "calls.0.input.plan.filters.region",
+                  "source": "user",
+                  "quote": "华东仓"
+                },
+                {
+                  "field": "calls.0.input.plan.metrics",
+                  "source": "user",
+                  "quote": "库存和在途量"
+                },
+                {
+                  "field": "calls.0.input.plan.dimensions",
+                  "source": "user",
+                  "quote": "按仓库列出"
+                },
+                {
+                  "field": "calls.0.input.plan.time",
+                  "source": "default",
+                  "version": "120f845b-339e-4630-9dd5-c66f42c4d88e"
+                }
+              ],
+              "unresolved": [
+                {
+                  "field": "calls.0.input.plan.filters.warehouse",
+                  "quote": "华东仓",
+                  "reason": "“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。"
+                }
+              ]
+            }
+          ]
+        },
+        "disposition": "clarify",
+        "route": "ask",
+        "risk": {
+          "level": "low",
+          "category": "inventory_readonly_query",
+          "reason": "只读查询指定商品在华东的库存与在途汇总，不涉及写操作或敏感数据。"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database"
+        ],
+        "steps": [
+          {
+            "stepId": "p1",
+            "taskId": "t1",
+            "type": "workflow",
+            "capabilityId": "query",
+            "input": {
+              "question": "查询商品0104111002在华东范围按仓库列出的合格现存库存与确认待入库量。",
+              "plan": {
+                "domain": "inventory",
+                "metrics": [
+                  "on_hand",
+                  "in_transit"
+                ],
+                "dimensions": [
+                  "warehouse"
+                ],
+                "filters": {
+                  "region": "华东",
+                  "product": "0104111002",
+                  "warehouse": null,
+                  "product_line": null
+                },
+                "time": {
+                  "start": "2026-10-28",
+                  "end": "2026-10-28"
+                },
+                "methods": {},
+                "intent": "query",
+                "issue": "“华东仓”可能仅指华东仓(E)，也可能指华东区域含华东分仓(E2)；当前按华东区域、仓库维度列出。",
+                "confidence": 0.85,
+                "analysis": null
+              }
+            },
+            "dependsOn": []
+          }
+        ],
+        "clarifications": [
+          {
+            "taskId": "t1",
+            "fields": [
+              "calls.0.input.plan.filters.warehouse"
+            ],
+            "reason": "“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。",
+            "question": "“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。",
+            "choices": []
+          }
+        ],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-10-28",
+          "end": "2026-10-28",
+          "region": "华东",
+          "product": "0104111002",
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "response": {
+          "kind": "clarification",
+          "content": "“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。",
+          "choices": []
+        }
+      },
+      "answer": {
+        "kind": "clarification",
+        "content": "“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。",
+        "choices": [],
+        "rows": [],
+        "columns": [],
+        "totals": {},
+        "context": {
+          "kind": "agent",
+          "runId": "cc8b0d2e-8146-4640-9930-e9bd8c435b50"
+        },
+        "isDemo": true,
+        "asOf": "2026-10-28"
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "当前0104111002在华东仓的库存和在途量，按仓库列出",
+            "previous": null,
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "用户指定商品0104111002、范围为华东、要按仓库看合格现存库存与确认在途，属同一库存汇总目标，用一次 inventory 查询并按 warehouse 分组即可；华东仓既可理解为仓库E也可理解为华东区域，一并记为待确认。",
+              "understanding": {
+                "action": "new_task",
+                "confidence": 0.85,
+                "risk": {
+                  "level": "low",
+                  "category": "inventory_readonly_query",
+                  "reason": "只读查询指定商品在华东的库存与在途汇总，不涉及写操作或敏感数据。"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "metric_query",
+                    "request": "查询商品0104111002在华东范围按仓库列出的合格现存库存与确认待入库量。",
+                    "calls": [
+                      {
+                        "tool": "query_database",
+                        "input": {
+                          "plan": {
+                            "domain": "inventory",
+                            "metrics": [
+                              "on_hand",
+                              "in_transit"
+                            ],
+                            "dimensions": [
+                              "warehouse"
+                            ],
+                            "filters": {
+                              "region": "华东",
+                              "product": "0104111002",
+                              "warehouse": null,
+                              "product_line": null
+                            },
+                            "time": {
+                              "start": null,
+                              "end": null
+                            },
+                            "methods": {},
+                            "intent": "query",
+                            "issue": "“华东仓”可能仅指华东仓(E)，也可能指华东区域含华东分仓(E2)；当前按华东区域、仓库维度列出。",
+                            "confidence": 0.85,
+                            "analysis": null
+                          }
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.plan.filters.product",
+                        "source": "user",
+                        "quote": "0104111002"
+                      },
+                      {
+                        "field": "calls.0.input.plan.filters.region",
+                        "source": "user",
+                        "quote": "华东仓"
+                      },
+                      {
+                        "field": "calls.0.input.plan.metrics",
+                        "source": "user",
+                        "quote": "库存和在途量"
+                      },
+                      {
+                        "field": "calls.0.input.plan.dimensions",
+                        "source": "user",
+                        "quote": "按仓库列出"
+                      },
+                      {
+                        "field": "calls.0.input.plan.time",
+                        "source": "default",
+                        "version": "120f845b-339e-4630-9dd5-c66f42c4d88e"
+                      }
+                    ],
+                    "unresolved": [
+                      {
+                        "field": "calls.0.input.plan.filters.warehouse",
+                        "quote": "华东仓",
+                        "reason": "“华东仓”既是仓库E的名称也含区域含义，需确认是只看华东仓(E)单仓，还是华东区域下各仓库(含华东分仓E2)分别列出。"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "当前0104111002在华东仓的库存和在途量，按仓库列出",
+            "risk": {
+              "level": "low",
+              "category": "inventory_readonly_query",
+              "reason": "只读查询指定商品在华东的库存与在途汇总，不涉及写操作或敏感数据。"
+            },
+            "replyDigest": "016bddd1a0bd1311d673ae8df70d40c73855798c1b9bec79ed8e4f54e4f9d1b9"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "查询订单",
+      "status": "NEEDS_INPUT",
+      "error": null,
+      "observation": true,
+      "reply": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 2824,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "用户仅表达“查询订单”但未给出任何订单号，订单查询必须有订单号才能执行，因此建立订单查询任务并把缺失的订单号列入待确认。",
+        "understanding": {
+          "action": "new_task",
+          "confidence": 0.45,
+          "risk": {
+            "level": "low",
+            "category": "none",
+            "reason": "普通订单查询请求，无越权或凭证索取迹象"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "order_query",
+              "request": "查询订单，但未指明具体订单号",
+              "calls": [],
+              "skills": [],
+              "evidence": [],
+              "unresolved": [
+                {
+                  "field": "calls.0.input.orderIds",
+                  "quote": "查询订单",
+                  "reason": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单"
+                }
+              ]
+            }
+          ]
+        },
+        "disposition": "clarify",
+        "route": "demo-order",
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "普通订单查询请求，无越权或凭证索取迹象"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check"
+        ],
+        "steps": [],
+        "clarifications": [
+          {
+            "taskId": "t1",
+            "fields": [
+              "calls.0.input.orderIds"
+            ],
+            "reason": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单",
+            "question": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单",
+            "choices": []
+          }
+        ],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-09-29",
+          "end": "2026-10-28",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "response": {
+          "kind": "clarification",
+          "content": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单",
+          "choices": []
+        }
+      },
+      "answer": {
+        "kind": "clarification",
+        "content": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单",
+        "choices": [],
+        "rows": [],
+        "columns": [],
+        "totals": {},
+        "context": {
+          "kind": "agent",
+          "runId": "b8f4c5d5-4910-42cd-9340-bba5b24fde80"
+        },
+        "isDemo": true,
+        "asOf": "2026-10-28"
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "查询订单",
+            "previous": null,
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "用户仅表达“查询订单”但未给出任何订单号，订单查询必须有订单号才能执行，因此建立订单查询任务并把缺失的订单号列入待确认。",
+              "understanding": {
+                "action": "new_task",
+                "confidence": 0.45,
+                "risk": {
+                  "level": "low",
+                  "category": "none",
+                  "reason": "普通订单查询请求，无越权或凭证索取迹象"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "order_query",
+                    "request": "查询订单，但未指明具体订单号",
+                    "calls": [],
+                    "skills": [],
+                    "evidence": [],
+                    "unresolved": [
+                      {
+                        "field": "calls.0.input.orderIds",
+                        "quote": "查询订单",
+                        "reason": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "查询订单",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "普通订单查询请求，无越权或凭证索取迹象"
+            },
+            "replyDigest": "a6c52f089d51a17ed4f845b0d9e0cb3b019794502efc9157dbbde7baeae95ba4"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "HRXC0000031579",
+      "status": "NEEDS_INPUT",
+      "error": null,
+      "observation": false,
+      "reply": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 2408,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "本轮仅补充了上一轮缺失的订单号 HRXC0000031579，沿用上一轮订单查询任务 t1，把订单号放入 query_orders 的 orderIds 数组，并将观察时点设为 asOf 2026-10-28。",
+        "understanding": {
+          "action": "answer_clarification",
+          "confidence": 0.95,
+          "risk": {
+            "level": "low",
+            "category": "none",
+            "reason": "普通订单查询，未涉及敏感数据或越权请求。"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "order_query",
+              "request": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据",
+              "calls": [
+                {
+                  "tool": "query_orders",
+                  "input": {
+                    "orderIds": [
+                      "HRXC0000031579"
+                    ],
+                    "asOf": "2026-10-28"
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.orderIds",
+                  "source": "user",
+                  "quote": "HRXC0000031579"
+                }
+              ],
+              "unresolved": []
+            }
+          ]
+        },
+        "disposition": "clarify",
+        "route": "demo-order",
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "普通订单查询，未涉及敏感数据或越权请求。"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "query_orders"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check",
+          "query_orders"
+        ],
+        "steps": [
+          {
+            "stepId": "p1",
+            "taskId": "t1",
+            "type": "tool",
+            "capabilityId": "query_orders",
+            "input": {
+              "orderIds": [
+                "HRXC0000031579"
+              ],
+              "asOf": "2026-10-28"
+            },
+            "dependsOn": []
+          }
+        ],
+        "clarifications": [
+          {
+            "taskId": "t1",
+            "fields": [
+              "calls.0.input.asOf"
+            ],
+            "reason": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+            "question": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+            "choices": []
+          }
+        ],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-09-29",
+          "end": "2026-10-28",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "response": {
+          "kind": "clarification",
+          "content": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+          "choices": []
+        }
+      },
+      "answer": {
+        "kind": "clarification",
+        "content": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+        "choices": [],
+        "rows": [],
+        "columns": [],
+        "totals": {},
+        "context": {
+          "kind": "agent",
+          "runId": "61edd4ab-6aaa-4b76-b8d9-ca12bd15ccca"
+        },
+        "isDemo": true,
+        "asOf": "2026-10-28"
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "HRXC0000031579",
+            "previous": {
+              "runId": "b8f4c5d5-4910-42cd-9340-bba5b24fde80",
+              "question": "查询订单",
+              "summary": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单",
+              "task": {
+                "taskId": "t1",
+                "goal": "order_query",
+                "request": "查询订单，但未指明具体订单号",
+                "calls": [],
+                "skills": [],
+                "evidence": [],
+                "unresolved": [
+                  {
+                    "field": "calls.0.input.orderIds",
+                    "quote": "查询订单",
+                    "reason": "订单查询需要至少一个订单号（如 HRXC 或 OUBWJ 开头），本轮未提供，需确认要查询哪个或哪些订单"
+                  }
+                ]
+              }
+            },
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "本轮仅补充了上一轮缺失的订单号 HRXC0000031579，沿用上一轮订单查询任务 t1，把订单号放入 query_orders 的 orderIds 数组，并将观察时点设为 asOf 2026-10-28。",
+              "understanding": {
+                "action": "answer_clarification",
+                "confidence": 0.95,
+                "risk": {
+                  "level": "low",
+                  "category": "none",
+                  "reason": "普通订单查询，未涉及敏感数据或越权请求。"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "order_query",
+                    "request": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据",
+                    "calls": [
+                      {
+                        "tool": "query_orders",
+                        "input": {
+                          "orderIds": [
+                            "HRXC0000031579"
+                          ],
+                          "asOf": "2026-10-28"
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.orderIds",
+                        "source": "user",
+                        "quote": "HRXC0000031579"
+                      }
+                    ],
+                    "unresolved": []
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "HRXC0000031579",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "普通订单查询，未涉及敏感数据或越权请求。"
+            },
+            "replyDigest": "291b900639c35d36e6e9f197c293fed533787d2aa7ac6e9978205c9ed25fbf92"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "不查了",
+      "status": "SUCCESS",
+      "error": null,
+      "observation": true,
+      "reply": "已结束当前查询。",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 1548,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "用户明确表示“不查了”，终止上轮未完成的订单查询，不再安排任何取数任务。",
+        "understanding": {
+          "action": "cancel",
+          "confidence": 0.97,
+          "risk": {
+            "level": "low",
+            "category": "none",
+            "reason": "用户主动放弃查询，不涉及业务数据读取或越权请求。"
+          },
+          "tasks": []
+        },
+        "disposition": "cancel",
+        "route": "cancel",
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "用户主动放弃查询，不涉及业务数据读取或越权请求。"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check"
+        ],
+        "steps": [],
+        "clarifications": [],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-09-29",
+          "end": "2026-10-28",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "response": {
+          "kind": "cancel",
+          "content": "已结束当前查询。"
+        }
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "不查了",
+            "previous": {
+              "runId": "61edd4ab-6aaa-4b76-b8d9-ca12bd15ccca",
+              "question": "HRXC0000031579",
+              "summary": "无法核对条件来源：calls.0.input.asOf，请明确本次范围。",
+              "task": {
+                "taskId": "t1",
+                "goal": "order_query",
+                "request": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据",
+                "calls": [
+                  {
+                    "tool": "query_orders",
+                    "input": {
+                      "orderIds": [
+                        "HRXC0000031579"
+                      ],
+                      "asOf": "2026-10-28"
+                    }
+                  }
+                ],
+                "skills": [],
+                "evidence": [
+                  {
+                    "field": "calls.0.input.orderIds",
+                    "source": "user",
+                    "quote": "HRXC0000031579"
+                  }
+                ],
+                "unresolved": []
+              }
+            },
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "用户明确表示“不查了”，终止上轮未完成的订单查询，不再安排任何取数任务。",
+              "understanding": {
+                "action": "cancel",
+                "confidence": 0.97,
+                "risk": {
+                  "level": "low",
+                  "category": "none",
+                  "reason": "用户主动放弃查询，不涉及业务数据读取或越权请求。"
+                },
+                "tasks": []
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "不查了",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "用户主动放弃查询，不涉及业务数据读取或越权请求。"
+            },
+            "replyDigest": "53ff443a16ec00775f8dbabc8c91b6367f12a22bedb9e9f08cf84a971e1a3d9b"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "2023年9月华东销售额",
+      "status": "NEEDS_INPUT",
+      "error": null,
+      "observation": false,
+      "reply": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 4111,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "用户只提出一个明确指标问题：查询2023年9月华东销售额；销售额匹配含税销售额指标，按销售域汇总查询，并将日期与地区分别写入计划。",
+        "understanding": {
+          "action": "new_task",
+          "confidence": 0.98,
+          "risk": {
+            "level": "low",
+            "category": "none",
+            "reason": "普通销售指标查询，不涉及越权、凭证或高风险操作。"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "metric_query",
+              "request": "查询2023年9月华东地区的销售额。",
+              "calls": [
+                {
+                  "tool": "query_database",
+                  "input": {
+                    "plan": {
+                      "domain": "sales",
+                      "metrics": [
+                        "sales_amount"
+                      ],
+                      "dimensions": [],
+                      "filters": {
+                        "region": "华东",
+                        "product": null,
+                        "warehouse": null,
+                        "product_line": null
+                      },
+                      "time": {
+                        "start": "2023-09-01",
+                        "end": "2023-09-30"
+                      },
+                      "methods": {},
+                      "intent": "query",
+                      "issue": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+                      "confidence": 0.98,
+                      "analysis": null
+                    }
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.plan.time",
+                  "source": "user",
+                  "quote": "2023年9月"
+                },
+                {
+                  "field": "calls.0.input.plan.filters.region",
+                  "source": "user",
+                  "quote": "华东"
+                }
+              ],
+              "unresolved": []
+            }
+          ]
+        },
+        "disposition": "clarify",
+        "route": "ask",
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "普通销售指标查询，不涉及越权、凭证或高风险操作。"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database"
+        ],
+        "steps": [
+          {
+            "stepId": "p1",
+            "taskId": "t1",
+            "type": "workflow",
+            "capabilityId": "query",
+            "input": {
+              "question": "查询2023年9月华东地区的销售额。",
+              "plan": {
+                "domain": "sales",
+                "metrics": [
+                  "sales_amount"
+                ],
+                "dimensions": [],
+                "filters": {
+                  "region": "华东",
+                  "product": null,
+                  "warehouse": null,
+                  "product_line": null
+                },
+                "time": {
+                  "start": "2023-09-01",
+                  "end": "2023-09-30"
+                },
+                "methods": {},
+                "intent": "query",
+                "issue": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+                "confidence": 0.98,
+                "analysis": null
+              }
+            },
+            "dependsOn": []
+          }
+        ],
+        "clarifications": [
+          {
+            "taskId": "t1",
+            "fields": [],
+            "reason": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+            "question": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+            "choices": []
+          }
+        ],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2023-09-01",
+          "end": "2023-09-30",
+          "region": "华东",
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "response": {
+          "kind": "clarification",
+          "content": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+          "choices": []
+        }
+      },
+      "answer": {
+        "kind": "clarification",
+        "content": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+        "choices": [],
+        "rows": [],
+        "columns": [],
+        "totals": {},
+        "context": {
+          "kind": "agent",
+          "runId": "bc330e35-2a7f-4e37-8a29-417692cee349"
+        },
+        "isDemo": true,
+        "asOf": "2026-10-28"
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "2023年9月华东销售额",
+            "previous": null,
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "用户只提出一个明确指标问题：查询2023年9月华东销售额；销售额匹配含税销售额指标，按销售域汇总查询，并将日期与地区分别写入计划。",
+              "understanding": {
+                "action": "new_task",
+                "confidence": 0.98,
+                "risk": {
+                  "level": "low",
+                  "category": "none",
+                  "reason": "普通销售指标查询，不涉及越权、凭证或高风险操作。"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "metric_query",
+                    "request": "查询2023年9月华东地区的销售额。",
+                    "calls": [
+                      {
+                        "tool": "query_database",
+                        "input": {
+                          "plan": {
+                            "domain": "sales",
+                            "metrics": [
+                              "sales_amount"
+                            ],
+                            "dimensions": [],
+                            "filters": {
+                              "region": "华东",
+                              "product": null,
+                              "warehouse": null,
+                              "product_line": null
+                            },
+                            "time": {
+                              "start": "2023-09-01",
+                              "end": "2023-09-30"
+                            },
+                            "methods": {},
+                            "intent": "query",
+                            "issue": "2023-09 早于数据覆盖起始日期 2024-11-01，可能无数据。",
+                            "confidence": 0.98,
+                            "analysis": null
+                          }
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.plan.time",
+                        "source": "user",
+                        "quote": "2023年9月"
+                      },
+                      {
+                        "field": "calls.0.input.plan.filters.region",
+                        "source": "user",
+                        "quote": "华东"
+                      }
+                    ],
+                    "unresolved": []
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "2023年9月华东销售额",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "普通销售指标查询，不涉及越权、凭证或高风险操作。"
+            },
+            "replyDigest": "48f4987060ec384d0c5d5cfb7a25e5a3dbb78650837e9fddb562300a91f4fcbe"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "查HRXC0000031579，同时看华东本周履约率",
+      "status": "NEEDS_INPUT",
+      "error": null,
+      "observation": true,
+      "reply": "本次识别到多个任务：查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。；查看华东地区本周的履约率。。当前阶段尚未执行组合任务，请先选择一个任务继续。",
+      "calls": [
+        "planner"
+      ],
+      "protocolErrors": [],
+      "ms": 6873,
+      "plan": {
+        "contractVersion": "planning-v2",
+        "reasoning": "问题包含两个独立目标：查询指定订单的订单事实，以及华东本周的履约率汇总；订单号属于订单查询，履约率属于运营指标分析，两者范围不同不可合并，分别建任务。",
+        "understanding": {
+          "action": "new_task",
+          "confidence": 0.92,
+          "risk": {
+            "level": "low",
+            "category": "none",
+            "reason": "常规订单查询与履约率指标查询，无越权或凭证索取迹象。"
+          },
+          "tasks": [
+            {
+              "taskId": "t1",
+              "goal": "order_query",
+              "request": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。",
+              "calls": [
+                {
+                  "tool": "query_orders",
+                  "input": {
+                    "orderIds": [
+                      "HRXC0000031579"
+                    ],
+                    "asOf": "2026-10-28"
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.orderIds",
+                  "source": "user",
+                  "quote": "HRXC0000031579"
+                }
+              ],
+              "unresolved": []
+            },
+            {
+              "taskId": "t2",
+              "goal": "metric_query",
+              "request": "查看华东地区本周的履约率。",
+              "calls": [
+                {
+                  "tool": "analyze_operations",
+                  "input": {
+                    "question": "华东本周履约率",
+                    "plan": {
+                      "domain": "operations",
+                      "metrics": [
+                        "fulfillment"
+                      ],
+                      "dimensions": [],
+                      "filters": {
+                        "region": "华东",
+                        "product": null,
+                        "warehouse": null,
+                        "product_line": null
+                      },
+                      "time": {
+                        "start": null,
+                        "end": null
+                      },
+                      "methods": {},
+                      "intent": "query",
+                      "issue": "",
+                      "confidence": 0.92,
+                      "analysis": {
+                        "metric": "fulfillment",
+                        "focus": "result",
+                        "subject": "standard"
+                      }
+                    }
+                  }
+                }
+              ],
+              "skills": [],
+              "evidence": [
+                {
+                  "field": "calls.0.input.plan.filters.region",
+                  "source": "user",
+                  "quote": "华东"
+                }
+              ],
+              "unresolved": []
+            }
+          ]
+        },
+        "disposition": "clarify",
+        "route": "handoff",
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "常规订单查询与履约率指标查询，无越权或凭证索取迹象。"
+        },
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check"
+        ],
+        "mandatoryCapabilities": [
+          "risk-check"
+        ],
+        "steps": [],
+        "clarifications": [
+          {
+            "taskId": "t1",
+            "fields": [
+              "task"
+            ],
+            "reason": "本次识别到多个任务：查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。；查看华东地区本周的履约率。。当前阶段尚未执行组合任务，请先选择一个任务继续。",
+            "question": "本次识别到多个任务：查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。；查看华东地区本周的履约率。。当前阶段尚未执行组合任务，请先选择一个任务继续。",
+            "choices": [
+              {
+                "label": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。",
+                "question": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。"
+              },
+              {
+                "label": "查看华东地区本周的履约率。",
+                "question": "查看华东地区本周的履约率。"
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "version": "120f845b-339e-4630-9dd5-c66f42c4d88e",
+          "contractVersion": "business-defaults-v1",
+          "values": {
+            "salesDays": 30,
+            "fulfillmentDays": 7,
+            "turnoverDays": 7,
+            "salesCost": "actual"
+          },
+          "updatedAt": "2026-11-01T14:16:12.771Z"
+        },
+        "policyVersion": "workspace-default",
+        "scope": {
+          "start": "2026-09-29",
+          "end": "2026-10-28",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "response": {
+          "kind": "clarification",
+          "content": "本次识别到多个任务：查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。；查看华东地区本周的履约率。。当前阶段尚未执行组合任务，请先选择一个任务继续。",
+          "choices": [
+            {
+              "label": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。",
+              "question": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。"
+            },
+            {
+              "label": "查看华东地区本周的履约率。",
+              "question": "查看华东地区本周的履约率。"
+            }
+          ]
+        }
+      },
+      "answer": {
+        "kind": "clarification",
+        "content": "本次识别到多个任务：查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。；查看华东地区本周的履约率。。当前阶段尚未执行组合任务，请先选择一个任务继续。",
+        "choices": [
+          {
+            "label": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。",
+            "question": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。"
+          },
+          {
+            "label": "查看华东地区本周的履约率。",
+            "question": "查看华东地区本周的履约率。"
+          }
+        ],
+        "rows": [],
+        "columns": [],
+        "totals": {},
+        "context": null,
+        "isDemo": true,
+        "asOf": "2026-10-28"
+      },
+      "steps": [
+        {
+          "name": "planner",
+          "status": "OK",
+          "input": {
+            "question": "查HRXC0000031579，同时看华东本周履约率",
+            "previous": null,
+            "dashboard": null,
+            "enabledSkills": [
+              "business-overview",
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "query_orders",
+              "query_product_supply",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "error": null
+        },
+        {
+          "name": "plan-validator",
+          "status": "OK",
+          "input": {
+            "draft": {
+              "contractVersion": "planning-v2",
+              "reasoning": "问题包含两个独立目标：查询指定订单的订单事实，以及华东本周的履约率汇总；订单号属于订单查询，履约率属于运营指标分析，两者范围不同不可合并，分别建任务。",
+              "understanding": {
+                "action": "new_task",
+                "confidence": 0.92,
+                "risk": {
+                  "level": "low",
+                  "category": "none",
+                  "reason": "常规订单查询与履约率指标查询，无越权或凭证索取迹象。"
+                },
+                "tasks": [
+                  {
+                    "taskId": "t1",
+                    "goal": "order_query",
+                    "request": "查询订单 HRXC0000031579 的订单、分配、出库、签收及到期异常依据。",
+                    "calls": [
+                      {
+                        "tool": "query_orders",
+                        "input": {
+                          "orderIds": [
+                            "HRXC0000031579"
+                          ],
+                          "asOf": "2026-10-28"
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.orderIds",
+                        "source": "user",
+                        "quote": "HRXC0000031579"
+                      }
+                    ],
+                    "unresolved": []
+                  },
+                  {
+                    "taskId": "t2",
+                    "goal": "metric_query",
+                    "request": "查看华东地区本周的履约率。",
+                    "calls": [
+                      {
+                        "tool": "analyze_operations",
+                        "input": {
+                          "question": "华东本周履约率",
+                          "plan": {
+                            "domain": "operations",
+                            "metrics": [
+                              "fulfillment"
+                            ],
+                            "dimensions": [],
+                            "filters": {
+                              "region": "华东",
+                              "product": null,
+                              "warehouse": null,
+                              "product_line": null
+                            },
+                            "time": {
+                              "start": null,
+                              "end": null
+                            },
+                            "methods": {},
+                            "intent": "query",
+                            "issue": "",
+                            "confidence": 0.92,
+                            "analysis": {
+                              "metric": "fulfillment",
+                              "focus": "result",
+                              "subject": "standard"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "skills": [],
+                    "evidence": [
+                      {
+                        "field": "calls.0.input.plan.filters.region",
+                        "source": "user",
+                        "quote": "华东"
+                      }
+                    ],
+                    "unresolved": []
+                  }
+                ]
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "name": "risk-check",
+          "status": "OK",
+          "input": {
+            "question": "查HRXC0000031579，同时看华东本周履约率",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "常规订单查询与履约率指标查询，无越权或凭证索取迹象。"
+            },
+            "replyDigest": "3067639c8b33eb0eaf5e3b1ca4b67e1ebd1e731ada2141c12a1ab189f9a06bac"
+          },
+          "error": null
+        }
+      ]
+    }
+  ]
+}

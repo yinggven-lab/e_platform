@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {RuntimeStore} from '../ask/runtime-store.js';
+import {listAnnotations,listRatings,saveFeedbackVote,triageFeedback} from './reviews.js';
+import {resumeFeedbackAssessments} from './feedback-assessment.js';
+import {DEFAULT_POLICY} from '../ask/policy.js';
+
+test('historical raw dislikes show their original QA and create a queue link only on admission',async t=>{
+  const store=new RuntimeStore(':memory:');t.after(()=>store.close());
+  const createdAt='2026-10-30T14:01:24.822Z';
+  const seed=(id,policy=DEFAULT_POLICY)=>store.put('requests',id,{id,question:'旧问 '+id,answer:{content:'旧答 '+id},policy});
+  for(const id of ['past','star','up'])seed(id);seed('hidden',{...DEFAULT_POLICY,version:'private'});
+  const old={requestId:'past',createdAt,vote:'down',reason:'解释不清',comment:'原始意见'};
+  store.put('feedback','past',old);
+  store.put('feedback','star',{...old,requestId:'star',source:'rating',score:1});
+  store.put('feedback','up',{...old,requestId:'up',vote:'up'});
+  store.put('feedback','hidden',{...old,requestId:'hidden'});
+  store.put('cases','original',{id:'original',requestId:'past',status:'审核中',reason:'已记录的原因',createdAt,history:[{action:'原点踩',at:createdAt}]});
+  const [row]=listRatings(store,{vote:'down'});
+  assert.equal(row.question,'旧问 past');assert.equal(row.answer,'旧答 past');assert.equal(row.comment,'原始意见');assert.equal(row.createdAt,createdAt);
+  assert.equal(row.caseId,'original');assert.equal(row.reviewState,'unsubmitted');assert.equal(row.annotationId,undefined);
+  assert.equal(store.get('cases','original').status,'审核中');
+  assert.deepEqual(store.get('cases','original').history,[{action:'原点踩',at:createdAt}]);
+  assert.deepEqual(listAnnotations(store),[]);
+  const accepted=triageFeedback(store,row.id,{action:'accept'});
+  const [queue]=listAnnotations(store);
+  assert.equal(queue.feedbackId,'past');assert.equal(queue.id,accepted.annotationId);assert.equal(queue.createdAt,createdAt);
+  assert.equal(queue.status,'pending');assert.deepEqual(queue.dimensions,{});
+  let calls=0;
+  const options={store,config:{provider:'openai-compatible',model:'fixture',key:'fixture',baseURL:'https://fixture.invalid'},fetchImpl:async()=>{calls++;throw Error('不应自动评估');}};
+  resumeFeedbackAssessments(options);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(calls,0);assert.equal(listAnnotations(store).length,1);assert.equal(store.list('cases').length,1);
+  assert.equal(store.get('feedback','hidden').annotationId,undefined);
+});
+
+test('a first dislike leaves an independent human label intact and a withdrawn pending evaluation stops polling',t=>{
+  const store=new RuntimeStore(':memory:');t.after(()=>store.close());
+  const run={id:'r',policyVersion:DEFAULT_POLICY.version,question:'原问题',status:'SUCCESS',finalReply:'原答复'};
+  store.put('agent_runs',run.id,run);
+  const oldLabel={id:'separate',runId:'r',policyVersion:DEFAULT_POLICY.version,status:'accepted',dimensions:{overall:5}};
+  store.put('annotations',oldLabel.id,oldLabel);
+  const click=saveFeedbackVote(store,{runId:run.id,vote:'down'});
+  assert.equal(click.annotationId,null);assert.equal(listAnnotations(store,{status:'pending'}).length,0);
+  const down=triageFeedback(store,click.id,{action:'accept'});
+  assert.notEqual(down.annotationId,oldLabel.id);assert.deepEqual(store.get('annotations',oldLabel.id),oldLabel);
+  assert.equal(store.get('annotations',down.annotationId).status,'pending');
+  assert.ok(listAnnotations(store,{status:'pending'}).some(a=>a.id===down.annotationId));
+  store.put('feedback',down.id,{...down,assessment:{status:'pending',feedbackRevision:down.revision,attemptId:'in-flight'}});
+  const up=saveFeedbackVote(store,{runId:run.id,vote:'none'});
+  assert.equal(up.assessment.status,'unavailable');assert.ok(up.assessment.finishedAt);
+  assert.ok(!listAnnotations(store,{status:'pending'}).some(a=>a.id===down.annotationId));
+  assert.ok(!listAnnotations(store).some(a=>a.id===down.annotationId));
+  assert.ok(store.get('annotations',down.annotationId));
+  const reclick=saveFeedbackVote(store,{runId:run.id,vote:'down'});
+  assert.equal(reclick.id,down.id);
+  assert.equal(triageFeedback(store,reclick.id,{action:'accept'}).annotationId,down.annotationId);
+});

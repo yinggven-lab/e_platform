@@ -1,0 +1,14 @@
+✔ evaluation plan preserves a shared product and independent stock/financial dates, with computed comparison but no invented attribution (3680.6735ms)
+✔ evaluation with unavailable comparison preserves the missing-period boundary instead of asserting improvement (421.4323ms)
+✔ missing declared Skill tools are repaired within the original second Planner attempt (33.6793ms)
+✔ repeatedly missing Skill prerequisites stop after two attempts, without another route or extra model calls (9.0332ms)
+✔ Skill retrieval and publication checks remain implicit when the full metric query is present (9.8416ms)
+✔ another task cannot satisfy a selected Skill prerequisite (7.6625ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4489.4494

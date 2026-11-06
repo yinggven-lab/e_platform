@@ -1,0 +1,54 @@
+{
+  "batchId": "fe91d416-8e80-4c9d-ba27-faca25d8209b",
+  "name": "2026-11-06 当前版本正式回归基线",
+  "status": "done",
+  "suite": "regression",
+  "startedAt": "2026-11-06T07:32:22.221Z",
+  "finishedAt": "2026-11-06T07:52:34.481Z",
+  "total": 66,
+  "counts": {
+    "PASS": 49,
+    "FAIL": 16,
+    "REVIEW": 0,
+    "ERROR": 1
+  },
+  "groups": [
+    {
+      "name": "规则检查",
+      "total": 54,
+      "PASS": 42,
+      "FAIL": 11,
+      "REVIEW": 0,
+      "ERROR": 1
+    },
+    {
+      "name": "业务评分表",
+      "total": 12,
+      "PASS": 7,
+      "FAIL": 5,
+      "REVIEW": 0,
+      "ERROR": 0
+    }
+  ],
+  "passRate": 0.7538461538461538,
+  "allCasePassShare": 0.7424242424242424,
+  "promptId": "p26",
+  "model": "deepseek-flash",
+  "caseSetHash": "d0b502e3b8f0a4d3bb4c",
+  "evaluatorHash": "cdb87890363e2d6fe672",
+  "environmentFingerprint": "e9aea541a01f837971a3",
+  "judgeCalls": 22,
+  "clicksRequired": 9,
+  "clicksRecorded": 8,
+  "triageReview": [
+    "E008",
+    "E015",
+    "E023",
+    "E024",
+    "E025",
+    "E030",
+    "E031"
+  ],
+  "linkedIssueCount": 16,
+  "newIssueCount": 15
+}

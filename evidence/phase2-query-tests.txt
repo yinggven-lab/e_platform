@@ -1,0 +1,95 @@
+✔ gross margin defaults to actual shipment batch cost without a selection round (735.8643ms)
+✔ follow-up retains scope and defaults; unrelated metrics drop calculation selections (3443.2687ms)
+✔ ambiguous question supports iterative clarification without losing explicit time (733.9684ms)
+✔ inventory uses separate preaggregations, even with multiple lots AND inbound plans (410.0427ms)
+✔ expense ratio uses sums and reconciles finance revenue to sales, never mean of row ratios (498.892ms)
+✔ missing data, missing dates, and unsupported entities are not interpreted as zero or whole-company results (796.7133ms)
+✔ zero revenue produces null ratios, not misleading zero percent (613.606ms)
+✔ sensitive requests, raw SQL and forged query fields never execute (90.3344ms)
+✔ retrieved excerpts come from documents and carry content fingerprints (14.1763ms)
+✔ real model path uses server credential, repairs structure once, and does not silently mock on failure (34.8422ms)
+✔ ask events preserve conversation identity and survive saved conversation reload (723.5394ms)
+✔ operational monitor questions share dashboard calculation and explicit scope (4981.1787ms)
+✖ every dashboard metric can ask for its grouped detail; sensitive unit costs remain blocked (6115.0414ms)
+✔ HTTP endpoint streams actual steps, checks origin, and never discloses credentials (840.8833ms)
+✔ client refuses incomplete streams and surfaces safe provider errors (2.1211ms)
+✔ unresolved and multi-entity filters are not silently discarded on the next turn (864.9497ms)
+✔ omitted calculation methods resolve from shared defaults after the only planning call (13.1348ms)
+✔ defaults persist with snapshots; invalid values and stale saves leave current version intact (29.8921ms)
+✔ time defaults distinguish sales, fulfillment, snapshots and monthly finance; explicit dates win (6.0516ms)
+✔ model input receives config and unset values resolve server-side with versioned evidence (55.8935ms)
+✔ API config changes feed dashboard, tools and agent trace from the same settings (6616.2359ms)
+✔ changed config blocks publication; defaults never silently narrow region permissions (816.569ms)
+✔ semantic model can route a non-keyword question into analysis; every analysis passes interpreter and grounded composition (5670.0143ms)
+✔ low model certainty and invalid capability combinations stop before calculations (72.9821ms)
+✔ explicit periods and multiple named regions cannot be silently broadened by a model (47.0958ms)
+✔ partial clarification is loaded from the same conversation server record on the next planning call (44.0972ms)
+✔ unsupported explanation references repair once then stop without publishing invented text (779.4367ms)
+✔ saved Prompt versions activate for every session while prior revisions remain immutable (17.692ms)
+✔ provider config is server-only and invalid base URLs cannot hide keys in URLs (1.9188ms)
+✔ feedback and execution evidence persist and can be reviewed through HTTP without exposing model secrets (1118.0459ms)
+✖ exploratory evaluator really runs all four categories and stores per-case evidence; not a product acceptance score (28526.658ms)
+✔ the only Planner selects a cost method semantically; the executor reconciles it with SQL (752.486ms)
+✔ default SQL, dashboard totals, details and trend use the same actual batch cost (4263.3546ms)
+✔ follow-up retains confirmed method; reset and independent tasks adopt current defaults (38.4734ms)
+✔ mentioning or negating a method never causes a second keyword-based selection (766.0286ms)
+✔ unsupported, ambiguous, conflicting or ungrounded methods stop before querying (78.7961ms)
+✔ standard-cost analysis and linked dashboard preserve the method and reconcile contributions (667.7212ms)
+✔ tool defaults match model defaults and unsupported method identifiers cannot reach calculation (18.8306ms)
+✔ missing actual cost never falls back to standard cost or zero (0.3389ms)
+✔ obsolete prompt contracts cannot execute; no automatic fallback or old-version activation (3.9151ms)
+✔ configured sales period enables retrieval; explicit follow-up changes the period and retains region (1276.275ms)
+✔ all registered metrics have source documents; multiple required documents cannot crowd each other out (222.5963ms)
+✔ SQL reconciliation detects wrong totals, ratios, group values and duplicate rows (85.428ms)
+✔ business checks detect broken attribution, supply balance and fulfillment ratio (3498.7416ms)
+✔ workspace restrictions apply to followups and never silently broaden or narrow a query (705.5337ms)
+✔ a policy change during model composition blocks publication (684.2624ms)
+✔ HTTP rejects forged access and enforces the same scope for dashboard, detail and ask (11408.7245ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 45
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37158.4043
+
+✖ failing tests:
+
+test at server\ask\ask.test.js:156:1
+✖ every dashboard metric can ask for its grouped detail; sensitive unit costs remain blocked (6115.0414ms)
+  AssertionError [ERR_ASSERTION]: net_revenue: 查看净销售收入
+  + actual - expected
+  
+  + 'result'
+  - 'analysis'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/ask.test.js:166:14)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'result',
+    expected: 'analysis',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server\ask\framework.test.js:118:1
+✖ exploratory evaluator really runs all four categories and stores per-case evidence; not a product acceptance score (28526.658ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/ask/framework.test.js:122:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

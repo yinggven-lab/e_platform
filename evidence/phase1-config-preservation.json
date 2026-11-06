@@ -1,0 +1,18 @@
+{
+  "changed": "Planner 配置补入本阶段新增的两个业务 Tool",
+  "beforeVersion": "385f21ca-f3cc-435f-b8ef-fc9cff6e34f0",
+  "afterVersion": "02d62df0-ee1a-4044-ad11-2d9f5d8a8330",
+  "addedTools": [
+    "query_orders",
+    "query_product_supply"
+  ],
+  "removedTools": [],
+  "allowedSkillsUnchanged": true,
+  "mandatoryCapabilitiesUnchanged": true,
+  "runtimeDatabaseRebuilt": false,
+  "otherConfigurationWritesPerformed": false,
+  "verificationScope": "通过已保存的前后 Planner 版本核对；未保存实施前其他记录的逐条快照，不据此声称全库逐记录比对通过。",
+  "settingsAndPromptsBeforeBrowserCheck": "a0f7ee98cf5bfbbf5fbc01df0c86080aef19de83c0670a2481dd322076069b8a",
+  "settingsAndPromptsAfterBrowserCheck": "a0f7ee98cf5bfbbf5fbc01df0c86080aef19de83c0670a2481dd322076069b8a",
+  "settingsAndPromptsUnchangedDuringBrowserCheck": true
+}

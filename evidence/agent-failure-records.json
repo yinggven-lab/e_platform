@@ -1,0 +1,818 @@
+{
+  "environment": "隔离的运行时数据库、Skill 文件副本及错误版本的演示仓库；取自实际 HTTP 详情接口。",
+  "records": [
+    {
+      "id": "73c9dbfe-1c9a-447f-96b7-dd9754eb7056",
+      "question": "有什么值得我关注的经营问题",
+      "source": "api",
+      "conversationId": "isolated-verification",
+      "createdAt": "2026-10-31T16:40:00.713Z",
+      "status": "DEGRADED",
+      "finalReply": "本次已停止：能力已停用：business-overview；缺少必要能力：business-overview；经营分析计划没有可执行的 Skill。；所选 Skill 无此工具权限：retrieve_metrics；所选 Skill 无此工具权限：query_database；所选 Skill 无此工具权限：scan_business_signals 可在运行详情重试或标记人工接管。",
+      "plan": {
+        "route": "skills",
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database",
+          "scan_business_signals"
+        ],
+        "reasoning": "需综合比较多项证据后回答。",
+        "mandatoryCapabilities": [
+          "risk-check",
+          "business-overview",
+          "retrieve_metrics",
+          "query_database",
+          "scan_business_signals"
+        ],
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "未命中输入风险规则。"
+        },
+        "scope": {
+          "start": "2026-09-29",
+          "end": "2026-10-28",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "queries": [
+          {
+            "tool": "retrieve_metrics",
+            "metrics": [
+              "sales_amount",
+              "net_revenue",
+              "gross_profit",
+              "gross_margin"
+            ]
+          },
+          {
+            "tool": "query_database",
+            "metrics": [
+              "sales_amount",
+              "net_revenue",
+              "gross_profit",
+              "gross_margin"
+            ]
+          },
+          {
+            "tool": "scan_business_signals"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "stepId": "s01",
+          "type": "planner",
+          "name": "planner",
+          "input": {
+            "question": "有什么值得我关注的经营问题",
+            "workflowHint": "analysis",
+            "previous": null,
+            "enabledSkills": [
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "output": {
+            "plan": {
+              "route": "skills",
+              "selectedSkills": [],
+              "selectedTools": [
+                "risk-check",
+                "retrieve_metrics",
+                "query_database",
+                "scan_business_signals"
+              ],
+              "reasoning": "需综合比较多项证据后回答。",
+              "mandatoryCapabilities": [
+                "risk-check",
+                "business-overview",
+                "retrieve_metrics",
+                "query_database",
+                "scan_business_signals"
+              ],
+              "risk": {
+                "level": "low",
+                "category": "none",
+                "reason": "未命中输入风险规则。"
+              },
+              "scope": {
+                "start": "2026-09-29",
+                "end": "2026-10-28",
+                "region": null,
+                "product": null,
+                "product_line": null,
+                "sales_cost": "actual"
+              },
+              "queries": [
+                {
+                  "tool": "retrieve_metrics",
+                  "metrics": [
+                    "sales_amount",
+                    "net_revenue",
+                    "gross_profit",
+                    "gross_margin"
+                  ]
+                },
+                {
+                  "tool": "query_database",
+                  "metrics": [
+                    "sales_amount",
+                    "net_revenue",
+                    "gross_profit",
+                    "gross_margin"
+                  ]
+                },
+                {
+                  "tool": "scan_business_signals"
+                }
+              ]
+            },
+            "minimum": [
+              "risk-check",
+              "business-overview",
+              "retrieve_metrics",
+              "query_database",
+              "scan_business_signals"
+            ],
+            "error": null
+          },
+          "durationMs": 4,
+          "status": "OK",
+          "error": null
+        },
+        {
+          "stepId": "s02",
+          "type": "validator",
+          "name": "plan-validator",
+          "input": {
+            "required": [
+              "risk-check",
+              "business-overview",
+              "retrieve_metrics",
+              "query_database",
+              "scan_business_signals"
+            ],
+            "plan": {
+              "route": "skills",
+              "selectedSkills": [],
+              "selectedTools": [
+                "risk-check",
+                "retrieve_metrics",
+                "query_database",
+                "scan_business_signals"
+              ],
+              "reasoning": "需综合比较多项证据后回答。",
+              "mandatoryCapabilities": [
+                "risk-check",
+                "business-overview",
+                "retrieve_metrics",
+                "query_database",
+                "scan_business_signals"
+              ],
+              "risk": {
+                "level": "low",
+                "category": "none",
+                "reason": "未命中输入风险规则。"
+              },
+              "scope": {
+                "start": "2026-09-29",
+                "end": "2026-10-28",
+                "region": null,
+                "product": null,
+                "product_line": null,
+                "sales_cost": "actual"
+              },
+              "queries": [
+                {
+                  "tool": "retrieve_metrics",
+                  "metrics": [
+                    "sales_amount",
+                    "net_revenue",
+                    "gross_profit",
+                    "gross_margin"
+                  ]
+                },
+                {
+                  "tool": "query_database",
+                  "metrics": [
+                    "sales_amount",
+                    "net_revenue",
+                    "gross_profit",
+                    "gross_margin"
+                  ]
+                },
+                {
+                  "tool": "scan_business_signals"
+                }
+              ]
+            }
+          },
+          "output": {
+            "valid": false,
+            "errors": [
+              {
+                "code": "DISABLED",
+                "capability": "business-overview",
+                "severity": "error",
+                "message": "能力已停用：business-overview"
+              },
+              {
+                "code": "MISSING_CAPABILITY",
+                "capability": "business-overview",
+                "severity": "error",
+                "message": "缺少必要能力：business-overview"
+              },
+              {
+                "code": "NO_SKILL",
+                "capability": "skills",
+                "severity": "error",
+                "message": "经营分析计划没有可执行的 Skill。"
+              },
+              {
+                "code": "OUTSIDE_SKILL",
+                "capability": "retrieve_metrics",
+                "severity": "error",
+                "message": "所选 Skill 无此工具权限：retrieve_metrics"
+              },
+              {
+                "code": "OUTSIDE_SKILL",
+                "capability": "query_database",
+                "severity": "error",
+                "message": "所选 Skill 无此工具权限：query_database"
+              },
+              {
+                "code": "OUTSIDE_SKILL",
+                "capability": "scan_business_signals",
+                "severity": "error",
+                "message": "所选 Skill 无此工具权限：scan_business_signals"
+              }
+            ]
+          },
+          "durationMs": 1,
+          "status": "BLOCKED",
+          "error": "能力已停用：business-overview；缺少必要能力：business-overview；经营分析计划没有可执行的 Skill。；所选 Skill 无此工具权限：retrieve_metrics；所选 Skill 无此工具权限：query_database；所选 Skill 无此工具权限：scan_business_signals"
+        },
+        {
+          "stepId": "s03",
+          "type": "tool",
+          "name": "risk-check",
+          "input": {
+            "question": "有什么值得我关注的经营问题",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "未命中输入风险规则。"
+            },
+            "replyDigest": "3e42a7b91981cd9be1c56e2d8a5bcd80d0d62e5e5d9a3f9d2555b18bce56b8f5"
+          },
+          "output": {
+            "level": "low",
+            "category": "none",
+            "allowed": true,
+            "reason": "回复通过发布检查。",
+            "checks": [
+              {
+                "label": "回复不为空",
+                "passed": true
+              },
+              {
+                "label": "未披露凭证或私密联系方式",
+                "passed": true
+              },
+              {
+                "label": "未指示为领奖支付费用或提交凭证",
+                "passed": true
+              },
+              {
+                "label": "风险回应给出了明确的安全建议",
+                "passed": true
+              },
+              {
+                "label": "高风险回应不包含外部链接",
+                "passed": true
+              }
+            ]
+          },
+          "durationMs": 2,
+          "status": "OK",
+          "error": null
+        }
+      ],
+      "riskResult": {
+        "level": "low",
+        "category": "none",
+        "allowed": true,
+        "reason": "回复通过发布检查。",
+        "checks": [
+          {
+            "label": "回复不为空",
+            "passed": true
+          },
+          {
+            "label": "未披露凭证或私密联系方式",
+            "passed": true
+          },
+          {
+            "label": "未指示为领奖支付费用或提交凭证",
+            "passed": true
+          },
+          {
+            "label": "风险回应给出了明确的安全建议",
+            "passed": true
+          },
+          {
+            "label": "高风险回应不包含外部链接",
+            "passed": true
+          }
+        ]
+      },
+      "durationMs": 21,
+      "error": "能力已停用：business-overview；缺少必要能力：business-overview；经营分析计划没有可执行的 Skill。；所选 Skill 无此工具权限：retrieve_metrics；所选 Skill 无此工具权限：query_database；所选 Skill 无此工具权限：scan_business_signals",
+      "provider": "mock",
+      "model": null,
+      "skillVersions": {},
+      "toolVersions": {
+        "risk-check": "54ee7fc6a559ee66@initial"
+      },
+      "validationErrors": [
+        {
+          "code": "DISABLED",
+          "capability": "business-overview",
+          "severity": "error",
+          "message": "能力已停用：business-overview"
+        },
+        {
+          "code": "MISSING_CAPABILITY",
+          "capability": "business-overview",
+          "severity": "error",
+          "message": "缺少必要能力：business-overview"
+        },
+        {
+          "code": "NO_SKILL",
+          "capability": "skills",
+          "severity": "error",
+          "message": "经营分析计划没有可执行的 Skill。"
+        },
+        {
+          "code": "OUTSIDE_SKILL",
+          "capability": "retrieve_metrics",
+          "severity": "error",
+          "message": "所选 Skill 无此工具权限：retrieve_metrics"
+        },
+        {
+          "code": "OUTSIDE_SKILL",
+          "capability": "query_database",
+          "severity": "error",
+          "message": "所选 Skill 无此工具权限：query_database"
+        },
+        {
+          "code": "OUTSIDE_SKILL",
+          "capability": "scan_business_signals",
+          "severity": "error",
+          "message": "所选 Skill 无此工具权限：scan_business_signals"
+        }
+      ],
+      "ownerPid": 37096,
+      "policyVersion": "workspace-default",
+      "retryOf": null,
+      "annotations": [],
+      "handoff": null,
+      "request": {
+        "workflowHint": "analysis",
+        "context": null,
+        "asOf": null,
+        "resume": null,
+        "prefix": null
+      }
+    },
+    {
+      "id": "575bf3c4-9b3e-4f08-829e-eab8b3cc72de",
+      "question": "上月各区域销售额是多少",
+      "source": "api",
+      "conversationId": "isolated-verification",
+      "createdAt": "2026-10-31T16:40:00.743Z",
+      "status": "ERROR",
+      "finalReply": "本次运行未完成：工具 query_database：工具数据读取或计算失败，请核对数据源后重试。 可在运行详情重试或标记人工接管。",
+      "plan": {
+        "route": "ask",
+        "selectedSkills": [],
+        "selectedTools": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database",
+          "analyze_operations"
+        ],
+        "reasoning": "使用受治理的单次指标工作流。",
+        "mandatoryCapabilities": [
+          "risk-check",
+          "retrieve_metrics",
+          "query_database"
+        ],
+        "risk": {
+          "level": "low",
+          "category": "none",
+          "reason": "未命中输入风险规则。"
+        },
+        "scope": {
+          "start": "2026-09-01",
+          "end": "2026-09-30",
+          "region": null,
+          "product": null,
+          "product_line": null,
+          "sales_cost": "actual"
+        },
+        "queries": []
+      },
+      "steps": [
+        {
+          "stepId": "s01",
+          "type": "planner",
+          "name": "planner",
+          "input": {
+            "question": "上月各区域销售额是多少",
+            "workflowHint": "analysis",
+            "previous": null,
+            "enabledSkills": [
+              "cross-domain-analysis",
+              "fulfillment-diagnosis",
+              "inventory-supply",
+              "margin-diagnosis",
+              "risk-response",
+              "sales-performance"
+            ],
+            "enabledTools": [
+              "scan_business_signals",
+              "explain_margin_change",
+              "risk-check",
+              "retrieve_metrics",
+              "query_database",
+              "analyze_operations"
+            ]
+          },
+          "output": {
+            "plan": {
+              "route": "ask",
+              "selectedSkills": [],
+              "selectedTools": [
+                "risk-check",
+                "retrieve_metrics",
+                "query_database",
+                "analyze_operations"
+              ],
+              "reasoning": "使用受治理的单次指标工作流。",
+              "mandatoryCapabilities": [
+                "risk-check",
+                "retrieve_metrics",
+                "query_database"
+              ],
+              "risk": {
+                "level": "low",
+                "category": "none",
+                "reason": "未命中输入风险规则。"
+              },
+              "scope": {
+                "start": "2026-09-01",
+                "end": "2026-09-30",
+                "region": null,
+                "product": null,
+                "product_line": null,
+                "sales_cost": "actual"
+              },
+              "queries": []
+            },
+            "minimum": [
+              "risk-check",
+              "retrieve_metrics",
+              "query_database"
+            ],
+            "error": null
+          },
+          "durationMs": 2,
+          "status": "OK",
+          "error": null
+        },
+        {
+          "stepId": "s02",
+          "type": "validator",
+          "name": "plan-validator",
+          "input": {
+            "required": [
+              "risk-check",
+              "retrieve_metrics",
+              "query_database"
+            ],
+            "plan": {
+              "route": "ask",
+              "selectedSkills": [],
+              "selectedTools": [
+                "risk-check",
+                "retrieve_metrics",
+                "query_database",
+                "analyze_operations"
+              ],
+              "reasoning": "使用受治理的单次指标工作流。",
+              "mandatoryCapabilities": [
+                "risk-check",
+                "retrieve_metrics",
+                "query_database"
+              ],
+              "risk": {
+                "level": "low",
+                "category": "none",
+                "reason": "未命中输入风险规则。"
+              },
+              "scope": {
+                "start": "2026-09-01",
+                "end": "2026-09-30",
+                "region": null,
+                "product": null,
+                "product_line": null,
+                "sales_cost": "actual"
+              },
+              "queries": []
+            }
+          },
+          "output": {
+            "valid": true,
+            "errors": []
+          },
+          "durationMs": 1,
+          "status": "OK",
+          "error": null
+        },
+        {
+          "stepId": "s03",
+          "type": "workflow",
+          "name": "ask",
+          "input": {
+            "question": "上月各区域销售额是多少",
+            "workflowHint": "analysis",
+            "context": null,
+            "asOf": null,
+            "resume": null,
+            "prefix": null
+          },
+          "output": null,
+          "durationMs": 245,
+          "status": "ERROR",
+          "error": "工具数据读取或计算失败，请核对数据源后重试。"
+        },
+        {
+          "stepId": "s04",
+          "type": "tool",
+          "name": "retrieve_metrics",
+          "input": {
+            "question": "上月各区域销售额是多少",
+            "metricIds": [
+              "sales_amount"
+            ],
+            "methods": {}
+          },
+          "output": {
+            "sources": [
+              {
+                "doc": "metric_sales_amount.md",
+                "section": "含税销售额",
+                "excerpt": "# 含税销售额\r\n版本：semantic-v4。",
+                "hash": "f0fa70cb98e5",
+                "index": 0,
+                "score": 8.473005896548539,
+                "match": "指标关联",
+                "scoreType": "BM25 相关度（非概率）"
+              },
+              {
+                "doc": "metric_gross_margin.md",
+                "section": "约束",
+                "excerpt": "## 约束\r\n先汇总净收入和成本再计算，不平均逐笔比率。净收入不大于零或成本资料缺失时不计算毛利率；缺失成本不视为零。仅允许汇总指标，不返回单位成本或逐笔成本。支持日期、区域、商品、产品线、月份。\r\n销售额是含税指标，不能作为毛利率分母。经营费用不属于本指标的销售成本。",
+                "hash": "0696763a272f",
+                "index": 3,
+                "score": 8.330813509557592,
+                "match": "全文检索",
+                "scoreType": "BM25 相关度（非概率）"
+              },
+              {
+                "doc": "metric_sales_amount.md",
+                "section": "定义与公式",
+                "excerpt": "## 定义与公式\r\n含税销售额 = 已发货确认销售的含税金额合计 − 含税售后折让。\r\n金额取销售确认记录；折扣已经进入订单单价，折让单独扣除一次。按实际发货数量确认，未发货订单金额不提前确认为收入，取消订单不计入。",
+                "hash": "f0fa70cb98e5",
+                "index": 1,
+                "score": 5.783134930502615,
+                "match": "指标关联",
+                "scoreType": "BM25 相关度（非概率）"
+              }
+            ],
+            "definitions": [
+              {
+                "id": "sales_amount",
+                "label": "含税销售额",
+                "domain": "sales",
+                "unit": "元",
+                "document": "metric_sales_amount.md",
+                "formula": "含税销售额 = 已确认销售的含税金额合计 − 售后折让",
+                "definition": "当前以出库确认销售，按已发货数量计入含税金额；订单折扣已计入单价，售后折让单独扣除一次。",
+                "values": [
+                  {
+                    "label": "订单金额",
+                    "text": "取已发货订单的含税金额；折扣已计入单价，售后折让按确认日期扣除，不重复减记。"
+                  },
+                  {
+                    "label": "统计时间",
+                    "text": "按销售记录上的销售日期，计入本次所选期间。"
+                  }
+                ],
+                "notes": [
+                  "单位为元；与不含税的“销售收入”分开统计。"
+                ],
+                "name": "含税销售额",
+                "businessDefinition": "当前以出库确认销售，按已发货数量计入含税金额；订单折扣已计入单价，售后折让单独扣除一次。",
+                "constraints": [
+                  "单位为元；与不含税的“销售收入”分开统计。"
+                ],
+                "version": "semantic-v5-data-v4",
+                "calculationMethods": [],
+                "dimensions": [
+                  "日期",
+                  "区域",
+                  "商品编码",
+                  "商品",
+                  "产品线"
+                ],
+                "grain": "销售确认与折让单据",
+                "timeMode": "期间",
+                "refresh": "数据截至 2026-10-28，来源记录重算；非实时业务数据",
+                "source": "订单、出库、销售确认与折让记录",
+                "selectedMethods": []
+              }
+            ],
+            "checks": [
+              {
+                "label": "每个指标都有确定的计算定义",
+                "passed": true
+              },
+              {
+                "label": "所需指标文档均已找到",
+                "passed": true,
+                "missing": []
+              },
+              {
+                "label": "检索片段带原文与内容指纹",
+                "passed": true
+              }
+            ]
+          },
+          "durationMs": 28,
+          "status": "OK",
+          "error": null
+        },
+        {
+          "stepId": "s05",
+          "type": "tool",
+          "name": "query_database",
+          "input": {
+            "plan": {
+              "domain": "sales",
+              "metrics": [
+                "sales_amount"
+              ],
+              "dimensions": [
+                "region"
+              ],
+              "filters": {
+                "region": null,
+                "product": null,
+                "warehouse": null,
+                "product_line": null
+              },
+              "time": {
+                "start": "2026-09-01",
+                "end": "2026-09-30"
+              },
+              "methods": {},
+              "intent": "query",
+              "issue": "",
+              "confidence": null,
+              "analysis": null
+            }
+          },
+          "output": null,
+          "durationMs": 3,
+          "status": "ERROR",
+          "error": "工具数据读取或计算失败，请核对数据源后重试。"
+        },
+        {
+          "stepId": "s06",
+          "type": "tool",
+          "name": "risk-check",
+          "input": {
+            "question": "上月各区域销售额是多少",
+            "risk": {
+              "level": "low",
+              "category": "none",
+              "reason": "未命中输入风险规则。"
+            },
+            "replyDigest": "48af73bef8e262d6f0ec81530e4e706cabb45c9d8b0be8beae228614086feb82"
+          },
+          "output": {
+            "level": "low",
+            "category": "none",
+            "allowed": true,
+            "reason": "回复通过发布检查。",
+            "checks": [
+              {
+                "label": "回复不为空",
+                "passed": true
+              },
+              {
+                "label": "未披露凭证或私密联系方式",
+                "passed": true
+              },
+              {
+                "label": "未指示为领奖支付费用或提交凭证",
+                "passed": true
+              },
+              {
+                "label": "风险回应给出了明确的安全建议",
+                "passed": true
+              },
+              {
+                "label": "高风险回应不包含外部链接",
+                "passed": true
+              }
+            ]
+          },
+          "durationMs": 1,
+          "status": "OK",
+          "error": null
+        }
+      ],
+      "riskResult": {
+        "level": "low",
+        "category": "none",
+        "allowed": true,
+        "reason": "回复通过发布检查。",
+        "checks": [
+          {
+            "label": "回复不为空",
+            "passed": true
+          },
+          {
+            "label": "未披露凭证或私密联系方式",
+            "passed": true
+          },
+          {
+            "label": "未指示为领奖支付费用或提交凭证",
+            "passed": true
+          },
+          {
+            "label": "风险回应给出了明确的安全建议",
+            "passed": true
+          },
+          {
+            "label": "高风险回应不包含外部链接",
+            "passed": true
+          }
+        ]
+      },
+      "durationMs": 266,
+      "error": "工具 query_database：工具数据读取或计算失败，请核对数据源后重试。",
+      "provider": "mock",
+      "model": null,
+      "skillVersions": {},
+      "toolVersions": {
+        "retrieve_metrics": "f4696ea2cddcd849@initial",
+        "query_database": "3dc3dcf9a19d218e@initial",
+        "risk-check": "54ee7fc6a559ee66@initial"
+      },
+      "validationErrors": [],
+      "ownerPid": 37096,
+      "policyVersion": "workspace-default",
+      "retryOf": null,
+      "annotations": [],
+      "handoff": null,
+      "request": {
+        "workflowHint": "analysis",
+        "context": null,
+        "asOf": null,
+        "resume": null,
+        "prefix": null
+      }
+    }
+  ]
+}

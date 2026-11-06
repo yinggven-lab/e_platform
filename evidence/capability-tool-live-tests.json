@@ -1,0 +1,38 @@
+[
+  {
+    "id": "scan_business_signals",
+    "ok": true,
+    "elapsedMs": 2831,
+    "at": "2026-11-01T09:37:38.307Z"
+  },
+  {
+    "id": "explain_margin_change",
+    "ok": true,
+    "elapsedMs": 11,
+    "at": "2026-11-01T09:38:05.110Z"
+  },
+  {
+    "id": "risk-check",
+    "ok": true,
+    "elapsedMs": 1,
+    "at": "2026-11-01T09:38:05.123Z"
+  },
+  {
+    "id": "retrieve_metrics",
+    "ok": true,
+    "elapsedMs": 10,
+    "at": "2026-11-01T09:38:05.127Z"
+  },
+  {
+    "id": "query_database",
+    "ok": true,
+    "elapsedMs": 185,
+    "at": "2026-11-01T09:38:05.139Z"
+  },
+  {
+    "id": "analyze_operations",
+    "ok": true,
+    "elapsedMs": 199,
+    "at": "2026-11-01T09:38:05.331Z"
+  }
+]

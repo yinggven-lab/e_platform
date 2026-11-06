@@ -1,0 +1,95 @@
+{
+  "at": "2026-10-31T11:48:27.331Z",
+  "provider": "模型解析",
+  "model": "deepseek-flash",
+  "tools": [
+    {
+      "id": "retrieve_metrics",
+      "enabled": true,
+      "version": "initial",
+      "updatedAt": null
+    },
+    {
+      "id": "query_database",
+      "enabled": true,
+      "version": "8713fd05-6522-45c5-9fb8-7fa72046269a",
+      "updatedAt": "2026-10-31T11:44:01.820Z"
+    },
+    {
+      "id": "analyze_operations",
+      "enabled": true,
+      "version": "initial",
+      "updatedAt": null
+    }
+  ],
+  "stages": [
+    {
+      "id": "permission",
+      "status": "succeeded",
+      "title": "基础安全检查"
+    },
+    {
+      "id": "interpret",
+      "status": "running",
+      "title": "问题理解 · 模型"
+    },
+    {
+      "id": "interpret",
+      "status": "succeeded",
+      "title": "问题理解"
+    },
+    {
+      "id": "clarify",
+      "status": "succeeded",
+      "title": "条件与口径确认"
+    },
+    {
+      "id": "retrieve",
+      "status": "succeeded",
+      "title": "口径与依据检索"
+    },
+    {
+      "id": "definition",
+      "status": "succeeded",
+      "title": "计算口径"
+    },
+    {
+      "id": "guard",
+      "status": "succeeded",
+      "title": "SQL 与权限校验"
+    },
+    {
+      "id": "query",
+      "status": "running",
+      "title": "query_database"
+    },
+    {
+      "id": "query",
+      "status": "succeeded",
+      "title": "query_database"
+    },
+    {
+      "id": "result",
+      "status": "succeeded",
+      "title": "结果核对"
+    },
+    {
+      "id": "compose",
+      "status": "running",
+      "title": "事实组织 · 模型"
+    },
+    {
+      "id": "compose",
+      "status": "succeeded",
+      "title": "事实组织"
+    },
+    {
+      "id": "publish",
+      "status": "succeeded",
+      "title": "发布检查"
+    }
+  ],
+  "kind": "result",
+  "content": "含税销售额为 238,340元。",
+  "verified": true
+}

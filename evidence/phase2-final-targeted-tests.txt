@@ -1,0 +1,34 @@
+✔ Skill save archives both versions, exposes body/diff/changeNote and survives registry restart (199.8935ms)
+✔ snapshot write failure and invalid fields preserve the exact active Skill bytes (54.6986ms)
+✔ Tool test returns server input/output/timing, rejects fabricated success and scopes output examples (49.916ms)
+✔ Planner settings persist and constrain the actual Agent; stale saves and risk omission are rejected (111.0515ms)
+✔ Planner preview uses the same real model payload and validator, without running Tools or Skills (83.3148ms)
+✔ Planner preview exposes illegal capability/risk errors and safe JSON fallback (76.5584ms)
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (637.5927ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (1846.708ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (86.9517ms)
+✔ unresolved conditions and independent tasks cannot produce a partial answer (41.7817ms)
+✔ continuation uses server-owned task and cannot cross conversations or trust client plans (70.3297ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (35.7383ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (9.0316ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1144ms)
+✔ default values are verified and versioned by code even when the model omits metadata (23.0625ms)
+✔ defaults persist with snapshots; invalid values and stale saves leave current version intact (18.2507ms)
+✔ time defaults distinguish sales, fulfillment, snapshots and monthly finance; explicit dates win (4.4872ms)
+✔ model input receives config and unset values resolve server-side with versioned evidence (34.1463ms)
+✔ API config changes feed dashboard, tools and agent trace from the same settings (5020.4878ms)
+✔ changed config blocks publication; defaults never silently narrow region permissions (650.6699ms)
+✔ HTTP protects the unified business source and rejects removed external workflow inputs (109.3314ms)
+✔ order facts reconcile independent source SQL, preserve historical lateness, and distinguish shipment from signing (1284.2795ms)
+✔ supply details reconcile stock query for each warehouse and keep reserved stock out of free stock (444.1437ms)
+✔ multi-order query preserves partial misses; permissions, invalid dates, and tool switches remain authoritative (30.4877ms)
+✔ fixed supply entry never drops unknown conditions or unsupported scope (255.5718ms)
+✔ order Tool, analysis Tool, and dashboard HTTP all honor the configured warehouse instead of the default cache (9033.0648ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13555.108

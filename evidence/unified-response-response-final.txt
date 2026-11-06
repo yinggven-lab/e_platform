@@ -1,0 +1,15 @@
+✔ unified composition groups complete scoped facts once without rewriting values or adding prose (13.6395ms)
+✔ omitted outcomes, duplicate facts, invented references, free prose and old protocol fail closed (1.7022ms)
+✔ fact summary binds object, period, cost and comparison period together (0.4372ms)
+✔ failed and dependent queries remain mandatory business limitations without diagnostic leakage (0.2029ms)
+✔ attribution limitations cannot be omitted by the reply composer (0.1168ms)
+✔ query drafts reject mixed Skill responsibilities and mismatched metric domains before execution (3.9294ms)
+✔ Skill replies preserve actual SQL, parameters, metric definitions, source excerpts and data date outside Trace (308.5041ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 680.1618

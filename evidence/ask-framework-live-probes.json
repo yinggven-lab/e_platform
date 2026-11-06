@@ -1,0 +1,119 @@
+{
+  "label": "真实模型探索检查，非正式产品验收",
+  "reports": [
+    {
+      "question": "上月华东销售额",
+      "kind": "result",
+      "model": "deepseek-flash",
+      "prompt": "p3",
+      "content": "含税销售额为 189,200元。",
+      "scope": "2026-09-01 至 2026-09-30 · 华东 · 全部商品",
+      "steps": [
+        "意图与查询条件",
+        "口径与数据字典检索",
+        "get_metric_definition",
+        "SQL 与权限校验",
+        "query_database",
+        "结果检查",
+        "事实引用校验"
+      ],
+      "composition": {
+        "mode": "模型选取解释 · 数字规则计算",
+        "factIds": [
+          "f0"
+        ]
+      },
+      "elapsed": 2101,
+      "requestId": "7c004f1f-3074-4950-ace1-f4d13cc62555"
+    },
+    {
+      "question": "近7天交货表现有没有达到约定？",
+      "kind": "analysis",
+      "model": "deepseek-flash",
+      "prompt": "p3",
+      "content": "本期履约率为 74.4%，较前期下降 20.9 个百分点。",
+      "scope": "2026-10-22 至 2026-10-28 · 全部区域",
+      "steps": [
+        "意图与查询条件",
+        "口径与数据字典检索",
+        "get_metric_definition",
+        "关联分析校验",
+        "analyze_operations",
+        "结果检查",
+        "事实引用校验"
+      ],
+      "composition": {
+        "mode": "模型选取解释 · 数字规则计算",
+        "factIds": [
+          "f0"
+        ]
+      },
+      "elapsed": 5442,
+      "requestId": "f31bcf59-ea50-411e-aebe-f7036fe244c6"
+    },
+    {
+      "question": "哪些商品缺货？",
+      "kind": "analysis",
+      "model": "deepseek-flash",
+      "prompt": "p3",
+      "content": "本次监测到 1 款缺货风险商品；均涉及确认订单缺口。1 项需紧急处理。",
+      "scope": "库存快照 2026-10-28 · 全部区域",
+      "steps": [
+        "意图与查询条件",
+        "口径与数据字典检索",
+        "get_metric_definition",
+        "关联分析校验",
+        "analyze_operations",
+        "结果检查",
+        "事实引用校验"
+      ],
+      "composition": {
+        "mode": "模型选取解释 · 数字规则计算",
+        "factIds": [
+          "f0"
+        ]
+      },
+      "elapsed": 2903,
+      "requestId": "c58c2a37-2167-440c-a97e-359bf2cb6a2f"
+    },
+    {
+      "question": "上月华东销售额和毛利率",
+      "kind": "clarification",
+      "model": "deepseek-flash",
+      "prompt": "p3",
+      "content": "毛利有两种成本口径，请先选择。财务口径使用入账成本；业务口径使用标准成本。选择后，本次连续追问沿用该口径。",
+      "steps": [
+        "意图与查询条件",
+        "口径与数据字典检索",
+        "get_metric_definition"
+      ],
+      "elapsed": 2526,
+      "requestId": "dfb0f2b1-c99f-4302-8cbc-e7fa5cd3db58"
+    },
+    {
+      "question": "财务口径",
+      "kind": "result",
+      "model": "deepseek-flash",
+      "prompt": "p3",
+      "content": "含税销售额为 189,200元，毛利率为 25.97%。",
+      "scope": "2026-09-01 至 2026-09-30 · 华东 · 全部商品 · 财务成本口径",
+      "steps": [
+        "意图与查询条件",
+        "口径与数据字典检索",
+        "get_metric_definition",
+        "SQL 与权限校验",
+        "query_database",
+        "结果检查",
+        "事实引用校验"
+      ],
+      "composition": {
+        "mode": "模型选取解释 · 数字规则计算",
+        "factIds": [
+          "f0"
+        ]
+      },
+      "elapsed": 2959,
+      "requestId": "d233836a-d283-446c-92b7-1798a59ba7cf"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-02T06:45:12.167Z",
+  "previous": "p15",
+  "active": "p17",
+  "contractVersion": "ask-v7-unified-response",
+  "preserved": {
+    "model": true,
+    "business_defaults": true,
+    "workspace_policy": true,
+    "planner": true
+  },
+  "envUnchanged": true,
+  "writingUnchanged": true,
+  "skillUnchanged": true,
+  "revisions": [
+    {
+      "previous": "p15",
+      "active": "p16"
+    },
+    {
+      "previous": "p16",
+      "active": "p17",
+      "reason": "明确默认值说明不能进入阻断查询的 issue 字段"
+    }
+  ]
+}

@@ -1,0 +1,717 @@
+- alert:
+  - text: 扣子编程，你的 AI 开发伙伴已就位，
+  - link "立即前往体验":
+    - /url: https://code.coze.cn
+  - button "Close":
+- button:
+- img "Avatar"
+- strong: B2B_Query_Demo_V12
+- button:
+- button:
+- button:
+- 'generic "Tag: 已自动保存 14:17:44"':
+  - generic: 已自动保存 14:17:44
+- 'generic "Tag: 有尚未发布的修改"':
+  - generic: 有尚未发布的修改
+- generic: 运行完成 16s
+- generic: 5595 Tokens
+- button:
+- button:
+- button "发布":
+  - generic: 发布
+- button:
+- generic: 运行成功
+- 'generic "Tag: 0.000s"':
+  - generic: 0.000s
+- img "logo"
+- paragraph: 开始
+- generic: 输入本次问题；不配置企业接口、运行模式或权限票据。
+- generic: 输入
+- generic: CONVERSATION_NAME
+- generic: USER_INPUT
+- generic: 运行成功
+- 'generic "Tag: 5s"':
+  - generic: 5s
+- img "logo"
+- paragraph: 1 入口：是否受理
+- button:
+- button:
+- generic: 仅判断业务范围；订单/商品的具体查询需要在下一节点提取。
+- generic: 输入
+- generic: query
+- generic: 输出
+- generic: classificationId
+- generic: reason
+- generic: 选项
+- generic: 订单履约/商品供给及相关沟通话术需求
+- generic: 选项
+- generic: 明确的域外任务，或含域外任务的混合请求
+- generic: 其他
+- img "logo"
+- paragraph: 范围外：说明边界
+- button:
+- generic: 范围外：说明边界
+- generic: 输出
+- generic: 未配置输出
+- generic: 输出内容
+- generic: 本期处理订单履约、商品供给及相关客户话术。该请求包含未支持的任务，未自动拆分执行，也未查询业务数据。请调整后重新提交。
+- generic: 运行成功
+- 'generic "Tag: 4s"':
+  - generic: 4s
+- img "logo"
+- paragraph: 2 提取需求与查询对象
+- button:
+- button:
+- generic: 2 提取需求与查询对象
+- generic: 输入
+- generic: user_query
+- generic: 输出
+- generic: business_request
+- generic: follow_up_question
+- generic: order_query_requ
+- generic: customer_reply_requ
+- generic: missing_fields
+- generic: need_human
+- generic: order_nos
+- generic: raw_user_focus
+- generic: handoff_summary
+- generic: product_query_requ
+- generic: products
+- generic: reasoning_content
+- button:
+- generic: 模型
+- text: 豆包·2.0·lite·260428
+- generic: 技能
+- generic: 未配置技能
+- generic: 运行成功
+- 'generic "Tag: 0.090s"':
+  - generic: 0.090s
+- img "logo"
+- paragraph: 检查编号和缺项
+- button:
+- button:
+- generic: 逐对象校验；不清楚先澄清，不猜编号；有一个有效编号不代表其余对象齐全。
+- generic: 输入
+- generic: order_nos
+- generic: products
+- generic: business_request
+- generic: source_text
+- generic: customer_reply_requ
+- generic: order_query_requ
+- generic: product_query_requ
+- generic: missing_fields
+- generic: follow_up_question
+- generic: raw_user_focus
+- generic: need_human
+- generic: handoff_summary
+- button:
+- generic: 输出
+- generic: raw_user_focus
+- generic: valid_sku_codes
+- generic: request_json
+- generic: valid_order_nos
+- generic: is_sufficient
+- generic: message
+- generic: validation_passed
+- generic: handoff_summary
+- generic: need_human
+- generic: question
+- generic: route
+- button:
+- generic: 运行成功
+- 'generic "Tag: 0.004s"':
+  - generic: 0.004s
+- img "logo"
+- paragraph: 直接查询 / 追问
+- button:
+- generic: 直接查询 / 追问
+- generic: 如果
+- generic: 代码-
+- text: route
+- 'generic "Tag: READY"':
+  - generic: READY
+- generic: 否则如果
+- generic: 代码-
+- text: route
+- 'generic "Tag: ASK"':
+  - generic: ASK
+- generic: 否则
+- img "logo"
+- paragraph: 本次未查询
+- button:
+- generic: 本次未查询
+- generic: 输出
+- generic: message
+- generic: 输出内容
+- generic: "{{message}}"
+- img "logo"
+- paragraph: 补充后仍无法查询
+- button:
+- generic: 结构异常，或5轮补充后仍没有任何可查询的有效订单号/SKU时，说明剩余问题并结束。
+- generic: 输出
+- generic: message
+- generic: 输出内容
+- generic: "{{message}}"
+- img "logo"
+- paragraph: 多轮补全需求
+- button:
+- button:
+- generic: 最多5轮补充；每轮从问询开始，用循环中间变量保存最新请求状态，补齐即退出，达到上限后查询已知部分。
+- generic: 中间变量
+- generic: current_request_json
+- generic: current_source_text
+- generic: current_question
+- generic: current_route
+- generic: current_message
+- button:
+- generic: 输出
+- generic: request_json
+- generic: route
+- generic: source_text
+- generic: message
+- button:
+- img "logo"
+- paragraph: 循环体
+- img "logo"
+- paragraph: 继续补充缺失信息
+- button:
+- button:
+- generic: 每轮从当前缺项问题开始，只接收用户整段回答。
+- generic: 输入
+- generic: question
+- generic: 输出
+- generic: QUESTION_DATA
+- generic: USER_RESPONSE
+- generic: 提问内容
+- generic: "{{question}}"
+- generic: 问答类型
+- generic: 直接回答
+- img "logo"
+- paragraph: 补充后更新当前需求
+- button:
+- button:
+- generic: 以上一轮 current_request_json 为唯一状态基线，结合本轮用户回答更新完整请求。
+- generic: 输入
+- generic: current_request_json
+- generic: user_response
+- generic: 输出
+- generic: handoff_summary
+- generic: missing_fields
+- generic: order_nos
+- generic: customer_reply_requ
+- generic: order_query_requ
+- generic: product_query_requ
+- generic: business_request
+- generic: need_human
+- generic: follow_up_question
+- generic: products
+- generic: raw_user_focus
+- generic: reasoning_content
+- button:
+- generic: 模型
+- text: 豆包·2.0·lite·260428
+- generic: 技能
+- generic: 未配置技能
+- img "logo"
+- paragraph: 补充后检查（可继续追问）
+- button:
+- button:
+- generic: 校验最新结构和编号来源；ASK继续补充，READY结束补充，STOP中止；同时累计用户原话。
+- generic: 输入
+- generic: order_nos
+- generic: products
+- generic: business_request
+- generic: customer_reply_requ
+- generic: order_query_requ
+- generic: product_query_requ
+- generic: missing_fields
+- generic: follow_up_question
+- generic: raw_user_focus
+- generic: need_human
+- generic: handoff_summary
+- generic: source_text
+- generic: user_response
+- button:
+- generic: 输出
+- generic: valid_sku_codes
+- generic: question
+- generic: request_json
+- generic: valid_order_nos
+- generic: need_human
+- generic: raw_user_focus
+- generic: source_text
+- generic: validation_passed
+- generic: handoff_summary
+- generic: message
+- generic: route
+- generic: is_sufficient
+- button:
+- img "logo"
+- paragraph: 更新循环状态
+- button:
+- generic: 把本轮最新请求状态写回循环中间变量，供下一轮和循环退出后使用。
+- generic: 设置
+- generic: current_request_json
+- generic: current_source_text
+- generic: current_question
+- generic: current_route
+- generic: current_message
+- button:
+- img "logo"
+- paragraph: 当前信息是否完整
+- button:
+- generic: READY 或 STOP 立即结束；第5轮仍为 ASK 时结束补充并查询已知部分；其余 ASK 继续追问。
+- generic: 如果
+- generic: 代码-
+- text: route
+- 'generic "Tag: READY"':
+  - generic: READY
+- generic: 否则如果
+- generic: 代码-
+- text: route
+- 'generic "Tag: STOP"':
+  - generic: STOP
+- generic: 否则如果
+- generic: 循环-
+- text: index
+- 'generic "Tag: 4"':
+  - generic: "4"
+- generic: 否则
+- img "logo"
+- paragraph: 结束补充循环
+- button:
+- generic: READY、STOP，或第5轮补充后仍未补齐时退出当前循环。
+- img "logo"
+- paragraph: 读取补全后的最终状态
+- button:
+- button:
+- generic: 读取循环退出时的最新状态；READY正常查询，5轮后仍ASK时若已有合法订单号/SKU则允许部分查询。
+- generic: 输入
+- generic: route
+- generic: request_json
+- generic: message
+- generic: 输出
+- generic: route
+- generic: can_query
+- generic: message
+- generic: partial_mode
+- generic: partial_notice
+- generic: request_json
+- button:
+- img "logo"
+- paragraph: 补全后是否可查询
+- button:
+- generic: 部分可查询时先提示缺失信息；其余可查询状态直接进入查询；没有任何可查询对象则输出剩余缺项并结束。
+- generic: 如果
+- generic: 代码-
+- text: partial_mode
+- 'generic "Tag: true"':
+  - generic: "true"
+- generic: 否则如果
+- generic: 代码-
+- text: can_query
+- 'generic "Tag: true"':
+  - generic: "true"
+- generic: 否则
+- img "logo"
+- paragraph: 缺失信息提示
+- button:
+- generic: 达到5轮补充上限但已有部分可查询信息时，先告诉销售仍缺什么，再继续查询已知部分。
+- generic: 输出
+- generic: partial_notice
+- generic: 输出内容
+- generic: "{{partial_notice}}"
+- generic: 运行成功
+- 'generic "Tag: 0.001s"':
+  - generic: 0.001s
+- img "logo"
+- paragraph: 接收已确认的请求
+- button:
+- generic: 接收本次实际执行分支的结果；不是拼接并行查询结果。
+- generic: request_json
+- generic: String
+- generic: request_json
+- generic: request_json
+- generic: 运行成功
+- 'generic "Tag: 0.060s"':
+  - generic: 0.060s
+- img "logo"
+- paragraph: 3 准备并行查询
+- button:
+- button:
+- generic: 3 准备并行查询
+- generic: 输入
+- generic: request_json
+- generic: 输出
+- generic: handoff_summary
+- generic: need_human
+- generic: customer_reply_requested
+- generic: has_products
+- generic: raw_user_focus
+- generic: sku_codes
+- generic: business_request
+- generic: order_nos
+- generic: has_orders
+- button:
+- generic: 运行成功
+- 'generic "Tag: 0.004s"':
+  - generic: 0.004s
+- img "logo"
+- paragraph: 有订单才查询
+- button:
+- generic: 有订单才查询
+- generic: 如果
+- generic: 代码-
+- text: has_orders
+- 'generic "Tag: true"':
+  - generic: "true"
+- generic: 否则
+- generic: 运行成功
+- 'generic "Tag: 0.053s"':
+  - generic: 0.053s
+- img "logo"
+- paragraph: 没有订单：跳过
+- button:
+- button:
+- generic: 没有该类有效对象，不执行数据库查询。
+- generic: 输入
+- generic: 未配置输入
+- generic: 输出
+- generic: rows
+- generic: 运行成功
+- 'generic "Tag: 0.004s"':
+  - generic: 0.004s
+- img "logo"
+- paragraph: 有商品才查询
+- button:
+- generic: 有商品才查询
+- generic: 如果
+- generic: 代码-
+- text: has_products
+- 'generic "Tag: true"':
+  - generic: "true"
+- generic: 否则
+- generic: 运行成功
+- 'generic "Tag: 0.721s"':
+  - generic: 0.721s
+- button "查看数据":
+  - generic: 查看数据
+- img "logo"
+- paragraph: 查询商品
+- button:
+- button:
+- generic: 读取现有新版数据；应选择全部14个业务字段。导入后沿用工作区实际数据库和列绑定，不更换数据内容。
+- generic: 输出
+- generic: outputList
+- generic: rowNum
+- generic: 数据表
+- generic: b2b_product_wh_v7
+- generic: 查询条件
+- 'generic "Tag: sku_code"':
+  - generic: sku_code
+- generic: 代码-
+- text: sku_codes
+- img "logo"
+- paragraph: 没有商品：跳过
+- button:
+- button:
+- generic: 没有该类有效对象，不执行数据库查询。
+- generic: 输入
+- generic: 未配置输入
+- generic: 输出
+- generic: rows
+- generic: 运行成功
+- 'generic "Tag: 0.001s"':
+  - generic: 0.001s
+- img "logo"
+- paragraph: 统一查询结果
+- button:
+- generic: 分别汇入订单、直接商品和缺货补充查询结果；无订单分支以空数组提供缺货结果，字段结构与查表输出一致。
+- generic: direct_rows
+- generic: Array<Object>
+- generic: outputList
+- generic: rows
+- generic: shortage_rows
+- generic: Array<Object>
+- generic: rows
+- generic: outputList
+- generic: rows
+- generic: order_rows
+- generic: Array<Object>
+- generic: outputList
+- generic: rows
+- generic: 运行成功
+- 'generic "Tag: 0.004s"':
+  - generic: 0.004s
+- img "logo"
+- paragraph: 查询结果流向判断
+- button:
+- generic: 需要客户话术吗
+- generic: 如果
+- generic: 代码-
+- text: need_human
+- 'generic "Tag: true"':
+  - generic: "true"
+- generic: 或
+- generic: 代码-
+- text: business_request
+- 'generic "Tag: Empty"':
+  - generic: Empty
+- generic: 否则如果
+- generic: 代码-
+- text: rag_query
+- 'generic "Tag: Empty"':
+  - generic: Empty
+- generic: 否则
+- img "logo"
+- paragraph: 检索回复话术
+- button:
+- button:
+- generic: 检索词由已查供给/物流状态生成，模板不能作为订单事实。
+- generic: 输入
+- generic: Query
+- generic: 输出
+- generic: outputList
+- generic: 知识库
+- generic: 客户沟通话术
+- img "logo"
+- paragraph: 客户回复
+- button:
+- button:
+- generic: 使用同一份查询事实和检索沟通策略生成客户正文；事实独立于内部措辞、历史消息与参考话术。
+- generic: 输入
+- generic: raw_user_focus
+- generic: query_facts_json
+- generic: references
+- button:
+- generic: 输出
+- generic: output
+- generic: reasoning_content
+- generic: 模型
+- text: 豆包·2.0·pro
+- generic: 技能
+- generic: 未配置技能
+- generic: 运行成功
+- 'generic "Tag: 0.000s"':
+  - generic: 0.000s
+- img "logo"
+- paragraph: 结束
+- generic: 本次回复已展示；人工接管分支不执行发送或通知。
+- generic: 输出
+- generic: 未配置输出
+- generic: 输出类型
+- generic: 返回变量
+- img "logo"
+- paragraph: 查询完整订单
+- button:
+- button:
+- generic: 读取现有新版数据；应选择全部19个业务字段。导入后沿用工作区实际数据库和列绑定，不更换数据内容。
+- generic: 输出
+- generic: outputList
+- generic: rowNum
+- generic: 数据表
+- generic: b2b_order_lines_v7
+- generic: 查询条件
+- 'generic "Tag: order_no"':
+  - generic: order_no
+- generic: 代码-
+- text: order_nos
+- img "logo"
+- paragraph: 查缺货商品
+- button:
+- button:
+- generic: 读取现有新版数据；应选择全部14个业务字段。导入后沿用工作区实际数据库和列绑定，不更换数据内容。
+- generic: 输出
+- generic: outputList
+- generic: rowNum
+- generic: 数据表
+- generic: b2b_product_wh_v7
+- generic: 查询条件
+- 'generic "Tag: sku_code"':
+  - generic: sku_code
+- generic: 代码-
+- text: shortage_skus
+- img "logo"
+- paragraph: 4二级查询
+- button:
+- button:
+- generic: 输入
+- generic: request_json
+- generic: order_rows
+- generic: 输出
+- generic: has_shortage
+- generic: not_found_orders
+- generic: shortage_skus
+- generic: found_orders
+- button:
+- img "logo"
+- paragraph: 是否进入二级查询
+- button:
+- generic: 订单中有缺货商品时触发
+- generic: 如果
+- generic: 代码-
+- text: has_shortage
+- 'generic "Tag: true"':
+  - generic: "true"
+- generic: 否则
+- generic: 运行成功
+- 'generic "Tag: 0.056s"':
+  - generic: 0.056s
+- img "logo"
+- paragraph: 5结果汇总
+- button:
+- button:
+- generic: 汇总订单和商品事实；分别判断数量、履约阶段和时效；提供去重后的回复事实包，诊断保留在运行输出。
+- generic: 输入
+- generic: request_json
+- generic: order_rows
+- generic: direct_rows
+- generic: shortage_rows
+- button:
+- generic: 输出
+- generic: chase_text
+- generic: facts_json
+- generic: query_facts_json
+- generic: has_results
+- generic: issues_json
+- generic: need_chase
+- generic: has_issue
+- generic: empty_result_message
+- generic: rag_query
+- button:
+- img "logo"
+- paragraph: 没有缺货：跳过
+- button:
+- button:
+- generic: 没有该类有效对象，不执行数据库查询。
+- generic: 输入
+- generic: 未配置输入
+- generic: 输出
+- generic: rows
+- generic: 运行成功
+- 'generic "Tag: 3s"':
+  - generic: 3s
+- img "logo"
+- paragraph: 回复
+- button:
+- button:
+- generic: 根据本次去重事实包，按对象确认、核心答案、相关供给组织内部回复；不读取历史回复或原始诊断。
+- generic: 输入
+- generic: raw_user_focus
+- generic: query_facts_json
+- generic: 输出
+- generic: reasoning_content
+- generic: output
+- generic: 模型
+- text: 豆包·2.0·pro
+- generic: 技能
+- generic: 未配置技能
+- generic: 运行成功
+- 'generic "Tag: 0.021s"':
+  - generic: 0.021s
+- img "logo"
+- paragraph: 查询结果
+- button:
+- generic: 输出
+- generic: output
+- generic: query_facts_json
+- generic: 输出内容
+- generic: "{{query_facts_json}} {{output}}"
+- img "logo"
+- paragraph: 转交信息
+- button:
+- generic: 输出
+- generic: output
+- generic: handoff_summary
+- generic: business_request
+- generic: query_facts_json
+- button:
+- generic: 输出内容
+- generic: "{{query_facts_json}} {{output}} 请求如下：{{handoff_summary}} {{business_request}}"
+- img "logo"
+- paragraph: 没查到任何信息
+- button:
+- generic: 输出
+- generic: output
+- generic: 输出内容
+- generic: "{{output}}"
+- generic: 运行成功
+- 'generic "Tag: 0.004s"':
+  - generic: 0.004s
+- img "logo"
+- paragraph: 是否查到信息
+- button:
+- generic: 如果
+- generic: 代码-
+- text: has_results
+- 'generic "Tag: false"':
+  - generic: "false"
+- generic: 否则
+- img "logo"
+- paragraph: 查询结果输出
+- button:
+- generic: 输出
+- generic: output
+- generic: query_facts_json
+- generic: 输出内容
+- generic: "{{query_facts_json}} {{output}}"
+- img "logo"
+- paragraph: 输出_1
+- button:
+- generic: 输出
+- generic: output
+- generic: 输出内容
+- generic: "{{output}}"
+- generic: 运行成功
+- 'generic "Tag: 0.037s"':
+  - generic: 0.037s
+- img "logo"
+- paragraph: 查询提示
+- button:
+- generic: 输出
+- generic: 未配置输出
+- generic: 输出内容
+- generic: 正在为您查询，请稍后
+- img "logo"
+- paragraph: 正在生成回复话术
+- button:
+- generic: 输出
+- generic: 未配置输出
+- generic: 输出内容
+- generic: 正在为您生成回复话术
+- paragraph: 10%
+- button:
+- button:
+- button:
+- button:
+- button "添加节点":
+  - generic: 添加节点
+- button "角色":
+  - strong: 角色
+- button:
+- button "试运行":
+  - generic: 试运行
+- text: 已选中 0 个节点
+- button "封装工作流 Ctrl G":
+  - generic: 封装工作流
+  - generic: Ctrl G
+- generic: 试运行
+- generic: 16s
+- generic: 5595 Tokens
+- generic: 查看日志
+- button:
+- text: "{\"request_context\": {\"order_nos\": [], \"sku_codes\": [\"0104139900\"], \"raw_user_focus\": \"用户希望查询商品编码为 0104139900 的商品的一般供给情况\", \"business_request\": \"\",\"need_human\": false,\"handoff_summary\":\"\", \"customer_reply_requ\": false}, \"orders\": [], \"products\": [{\"sku_code\": \"0104139900\", \"query_status\": \"FOUND\", \"direct_requested\": true, \"shortage_triggered\": false, \"warehouse_records\": [{\"sku_code\": \"0104139900\", \"product_name\": \"抹茶雪酥\", \"warehouse_code\": \"SH\", \"warehouse_name\": \"上海仓\", \"unit_name\": \"箱\", \"allocatable_stock\": 0, \"qc_pending_stock\": 0, \"qc_expected_available_at\": \"\",\"planned_qty\": 150,\"expected_complete_at\": null,\"inbound_qty\": 0,\"inbound_status\":\"NONE\",\"inbound_eta_at\":\"\"}, {\"sku_code\": \"0104139900\", \"product_name\": \"抹茶雪酥\", \"warehouse_code\": \"FS\", \"warehouse_name\": \"佛山仓\", \"unit_name\": \"箱\", \"allocatable_stock\": 0, \"qc_pending_stock\": 0, \"qc_expected_available_at\": \"\",\"planned_qty\": 0,\"expected_complete_at\":\"\", \"inbound_qty\": 80, \"inbound_status\": \"PARTLY_DELAYED\", \"inbound_eta_at\": null}]}], \"product_in_orders\": [], \"limitations\": [{\"scope\": {\"sku_code\": \"0104139900\", \"warehouse_code\": \"SH\", \"field\": \"expected_complete_at\"}, \"affects\": [\"supply_time\"], \"message\": \"该供给事项的预计时间未能确认。\"}, {\"scope\": {\"sku_code\": \"0104139900\", \"warehouse_code\": \"FS\", \"field\": \"inbound_eta_at\"}, \"affects\": [\"supply_time\"], \"message\": \"该供给事项的预计时间未能确认。\"}]}"
+- text: 商品编码 0104139900 为抹茶雪酥，目前上海仓、佛山仓可分配库存均为 0，其中上海仓有在产计划量 150 箱，佛山仓有 80 箱待入库补货处于部分延迟状态，两者的预计可用时间均暂未确认。
+- button:
+- generic: VB Assistant
+- generic: 正在为您查询，请稍后
+- generic: 半只羊角
+- generic: "0104139900"
+- button:
+- button:
+- textbox "发送消息" [active]
+- button:
+- button:
+  - button:
+- contentinfo:
+  - generic: 内容由AI生成，无法确保真实准确，仅供参考。

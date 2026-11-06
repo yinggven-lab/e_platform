@@ -1,0 +1,323 @@
+{
+  "kind": "工程探索",
+  "scenarios": [
+    {
+      "workspace": "local",
+      "conversationId": "4ef40044-6bce-4959-9457-83869e1680be",
+      "turns": [
+        {
+          "question": "查询订单 HRXC0000031579",
+          "id": "45bfec9d-8f4e-40d8-8c08-183339198b59",
+          "events": [
+            "run",
+            "final",
+            "done"
+          ],
+          "provider": "openai-compatible",
+          "model": "deepseek-flash",
+          "prompt": "p18",
+          "status": "SUCCESS",
+          "reply": "HRXC0000031579 待出库；已出库 0 箱，待发 36.5 箱。",
+          "tools": [
+            "query_orders",
+            "risk-check"
+          ],
+          "action": "new_task",
+          "refs": [],
+          "choices": [
+            {
+              "label": "查询 0104151018 供给",
+              "question": "查询商品 0104151018 供给，截至 2026-10-28"
+            },
+            {
+              "label": "查询 0104111056 供给",
+              "question": "查询商品 0104111056 供给，截至 2026-10-28"
+            },
+            {
+              "label": "查询 0104111032 供给",
+              "question": "查询商品 0104111032 供给，截至 2026-10-28"
+            },
+            {
+              "label": "查询 0104111002 供给",
+              "question": "查询商品 0104111002 供给，截至 2026-10-28"
+            }
+          ],
+          "error": null
+        },
+        {
+          "question": "这单里的商品在该订单仓库还有多少库存？",
+          "id": "1099a856-9d32-455a-b33c-6918acd8fc1f",
+          "events": [
+            "run",
+            "final",
+            "done"
+          ],
+          "provider": "openai-compatible",
+          "model": "deepseek-flash",
+          "prompt": "p18",
+          "status": "SUCCESS",
+          "reply": "香草 香草卡仕达酱 18型：合格库存 22.5 箱，其中订单占用 0 箱；确认在途 72 箱。\n\n浓香 节庆栗蓉馅 56型：合格库存 112.5 箱，其中订单占用 0 箱；确认在途 177 箱。\n\n莓果 轻盈裱花奶油 32型：合格库存 33 箱，其中订单占用 0 箱；确认在途 62 箱。\n\n轻盈裱花奶油：合格库存 138.5 箱，其中订单占用 0 箱；确认在途 0 箱。",
+          "tools": [
+            "query_product_supply",
+            "risk-check"
+          ],
+          "action": "new_task",
+          "refs": [
+            {
+              "runId": "45bfec9d-8f4e-40d8-8c08-183339198b59",
+              "taskId": "t1",
+              "field": "calls.0.input.skuCodes",
+              "path": "orders.*.rows.*.sku",
+              "value": [
+                "0104151018",
+                "0104111056",
+                "0104111032",
+                "0104111002"
+              ]
+            },
+            {
+              "runId": "45bfec9d-8f4e-40d8-8c08-183339198b59",
+              "taskId": "t1",
+              "field": "calls.0.input.warehouseId",
+              "path": "orders.*.warehouseId",
+              "value": "E"
+            }
+          ],
+          "choices": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "workspace": "coze",
+      "conversationId": "65b0c0d8-b850-4e6c-b29c-352977d16744",
+      "turns": [
+        {
+          "question": "我想查订单",
+          "id": "f9e39f80-7abe-42b4-916d-ae4b09a87b48",
+          "events": [
+            "run",
+            "final",
+            "done"
+          ],
+          "provider": "coze",
+          "model": null,
+          "status": "NEEDS_INPUT",
+          "reply": "请补充需要查询的完整销售订单号。",
+          "tools": [
+            "coze-run"
+          ],
+          "choices": [],
+          "cards": 0,
+          "source": [
+            "Coze 云端工作流"
+          ],
+          "error": null
+        },
+        {
+          "question": "HRXC994885983",
+          "id": "a8fc9471-b194-4f47-a304-57eee5c02272",
+          "events": [
+            "run",
+            "final",
+            "done"
+          ],
+          "provider": "coze",
+          "model": null,
+          "status": "SUCCESS",
+          "reply": "您的订单HRXC994885983目前处于仓库备货阶段，已超过分配后24小时的正常发货时效。该订单要求整单发货，当前暂无商品发出。",
+          "tools": [
+            "coze-resume"
+          ],
+          "choices": [],
+          "cards": 1,
+          "source": [
+            "Coze 云端工作流"
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "workspace": "local",
+      "conversationId": "a075a880-1ff4-4a7f-a8c6-5afca47f4977",
+      "turns": [
+        {
+          "question": "上月华东销售额，同时本月华南毛利率",
+          "id": "bfe1f0ed-5f27-4f16-9dda-58b97b1c9f90",
+          "events": [
+            "run",
+            "final",
+            "done"
+          ],
+          "provider": "openai-compatible",
+          "model": "deepseek-flash",
+          "prompt": "p18",
+          "status": "SUCCESS",
+          "reply": "全部商品（华东）2026-09-01 至 2026-09-30，含税销售额为 2,493,742.66元。全部商品（华南）2026-10-01 至 2026-10-28，实际成本，毛利率为 27.36%。",
+          "tools": [
+            "query",
+            "retrieve_metrics",
+            "query_database",
+            "query",
+            "retrieve_metrics",
+            "query_database",
+            "compose-response",
+            "risk-check"
+          ],
+          "action": "new_task",
+          "refs": [],
+          "choices": [],
+          "source": [
+            "含税销售额",
+            "毛利率"
+          ],
+          "error": null
+        },
+        {
+          "question": "改为华北",
+          "id": "9dd29d42-4410-430a-b854-dd966b516807",
+          "events": [
+            "run",
+            "final",
+            "done"
+          ],
+          "provider": "openai-compatible",
+          "model": "deepseek-flash",
+          "prompt": "p18",
+          "status": "NEEDS_INPUT",
+          "reply": "你想继续看哪一项？",
+          "tools": [
+            "risk-check"
+          ],
+          "action": "select_task",
+          "refs": [],
+          "choices": [
+            {
+              "label": "上月华东销售额",
+              "question": "改为华北",
+              "context": {
+                "kind": "agent",
+                "runId": "bfe1f0ed-5f27-4f16-9dda-58b97b1c9f90",
+                "taskId": "t1"
+              }
+            },
+            {
+              "label": "本月华南毛利率",
+              "question": "改为华北",
+              "context": {
+                "kind": "agent",
+                "runId": "bfe1f0ed-5f27-4f16-9dda-58b97b1c9f90",
+                "taskId": "t2"
+              }
+            }
+          ],
+          "error": null
+        },
+        {
+          "question": "改为华北",
+          "id": "be8f52d4-81c9-413d-b44a-2d848cfed5f8",
+          "events": [
+            "run",
+            "final",
+            "done"
+          ],
+          "provider": "openai-compatible",
+          "model": "deepseek-flash",
+          "prompt": "p18",
+          "status": "NEEDS_INPUT",
+          "reply": "任务描述不是本轮原文，请明确需要执行的问题。",
+          "tools": [
+            "risk-check"
+          ],
+          "action": "continue_task",
+          "refs": [],
+          "choices": [],
+          "error": null
+        }
+      ]
+    }
+  ],
+  "afterValidationFix": {
+    "question": "改为华北",
+    "id": "e169080a-d96d-4cab-9c6e-dfd11b7c8ad7",
+    "status": "SUCCESS",
+    "error": null,
+    "reply": "全部商品（华北）2026-09-01 至 2026-09-30，含税销售额为 2,686,001.36元。",
+    "action": "continue_task",
+    "scope": {
+      "domain": "sales",
+      "metrics": [
+        "sales_amount"
+      ],
+      "dimensions": [],
+      "filters": {
+        "region": "华北",
+        "product": null,
+        "warehouse": null,
+        "product_line": null
+      },
+      "time": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "methods": {},
+      "intent": "query",
+      "issue": "",
+      "confidence": 0.95,
+      "analysis": null
+    },
+    "events": [
+      "run",
+      "final",
+      "done"
+    ],
+    "sql": true,
+    "date": "2026-10-28",
+    "references": 3
+  },
+  "additionalQueries": [
+    {
+      "question": "查询商品 0104151018 供给，截至 2026-10-28",
+      "id": "cb531cc2-2617-4f6c-b092-fbe7f10c0584",
+      "workspace": "local",
+      "provider": "openai-compatible",
+      "status": "SUCCESS",
+      "events": [
+        "run",
+        "final",
+        "done"
+      ],
+      "error": null,
+      "reply": "香草 香草卡仕达酱 18型：合格库存 697 箱，其中订单占用 0 箱；确认在途 199 箱。",
+      "tools": [
+        "planner",
+        "plan-validator",
+        "query_product_supply",
+        "risk-check"
+      ],
+      "sql": false,
+      "asOf": "2026-10-28"
+    },
+    {
+      "question": "查询商品 0104139900 的供给情况",
+      "id": "61607e34-705d-4d15-8f69-6d467ad79d73",
+      "workspace": "coze",
+      "provider": "coze",
+      "status": "SUCCESS",
+      "events": [
+        "run",
+        "final",
+        "done"
+      ],
+      "error": null,
+      "reply": "商品0104139900（抹茶雪酥）目前上海仓、佛山仓当前可分配库存均为0，上海仓有在产计划150箱，佛山仓有待入库补货80箱且部分延迟，两处的预计可用时间暂未能确认。",
+      "tools": [
+        "coze-run",
+        "risk-check"
+      ],
+      "sql": false,
+      "referenceCount": 2
+    }
+  ]
+}

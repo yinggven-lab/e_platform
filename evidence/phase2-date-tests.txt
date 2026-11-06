@@ -1,0 +1,87 @@
+✔ plan validator rejects fake IDs, disabled capability, omitted declaration/call, wrong workflow and risk bypass (128.9152ms)
+✔ turning off a required skill in the admin file blocks the conversation and persists validation issues (201.2182ms)
+ℹ {"case":"disabled-required-skill","status":"DEGRADED","errors":["DISABLED:business-overview","PLANNER_NOT_ALLOWED:business-overview"]}
+✔ fixed dimensional query really executes SQL and persists a complete trace; retry, annotation, explanation and human flag survive a new SQLite connection (1826.9108ms)
+✔ real registered query tool fails on a warehouse version error; never publishes an answer or a successful tool step (186.2922ms)
+ℹ {"case":"warehouse-version-mismatch","status":"ERROR","tool":"query_database","step":"s05","error":"工具数据读取或计算失败，请核对数据源后重试。"}
+✔ unparseable Planner JSON after repair gives a safe, recorded handoff (87.1388ms)
+✔ unsafe model output is withheld; timed out Skill reports its name and ERROR; disabled final risk tool blocks all publication (274.7071ms)
+✔ single order uses the shared entry; scam input with an order ID cannot read business data (1309.5977ms)
+✔ a Skill disabled while the model plans cannot initiate any data retrieval (98.709ms)
+✔ the retired public paths cannot bypass validation; cancellation itself is checked and leaves no pending state (69.0022ms)
+✔ an unsupported numeric claim or invented evidence reference cannot be published (0.7177ms)
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (800.4217ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (2821.9081ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (141.7154ms)
+✔ unresolved conditions and independent tasks cannot produce a partial answer (78.5288ms)
+✔ continuation uses server-owned task and cannot cross conversations or trust client plans (101.836ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (48.5623ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (13.3688ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.1851ms)
+✔ default values are verified and versioned by code even when the model omits metadata (36.0275ms)
+✖ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (13.0387ms)
+✔ gross margin defaults to actual shipment batch cost without a selection round (790.4308ms)
+✔ follow-up retains scope and defaults; unrelated metrics drop calculation selections (3456.8428ms)
+✔ ambiguous question supports iterative clarification without losing explicit time (656.5128ms)
+✔ inventory uses separate preaggregations, even with multiple lots AND inbound plans (406.9597ms)
+✔ expense ratio uses sums and reconciles finance revenue to sales, never mean of row ratios (419.0972ms)
+✔ missing data, missing dates, and unsupported entities are not interpreted as zero or whole-company results (742.019ms)
+✔ zero revenue produces null ratios, not misleading zero percent (641.8001ms)
+✔ sensitive requests, raw SQL and forged query fields never execute (100.6272ms)
+✔ retrieved excerpts come from documents and carry content fingerprints (20.0289ms)
+✔ real model path uses server credential, repairs structure once, and does not silently mock on failure (37.7277ms)
+✔ ask events preserve conversation identity and survive saved conversation reload (627.1143ms)
+✔ operational monitor questions share dashboard calculation and explicit scope (5190.9148ms)
+✔ every dashboard metric can ask for its grouped detail; sensitive unit costs remain blocked (21224.8407ms)
+✔ HTTP endpoint streams actual steps, checks origin, and never discloses credentials (846.0902ms)
+✔ client refuses incomplete streams and surfaces safe provider errors (1.5772ms)
+✔ unresolved and multi-entity filters are not silently discarded on the next turn (757.2876ms)
+✔ omitted calculation methods resolve from shared defaults after the only planning call (12.9211ms)
+✔ defaults persist with snapshots; invalid values and stale saves leave current version intact (75.0232ms)
+✔ time defaults distinguish sales, fulfillment, snapshots and monthly finance; explicit dates win (8.8563ms)
+✔ model input receives config and unset values resolve server-side with versioned evidence (71.414ms)
+✔ API config changes feed dashboard, tools and agent trace from the same settings (6613.7193ms)
+✔ changed config blocks publication; defaults never silently narrow region permissions (824.4242ms)
+✔ configured sales period enables retrieval; explicit follow-up changes the period and retains region (1520.8434ms)
+✔ all registered metrics have source documents; multiple required documents cannot crowd each other out (346.734ms)
+✔ SQL reconciliation detects wrong totals, ratios, group values and duplicate rows (99.7369ms)
+✔ business checks detect broken attribution, supply balance and fulfillment ratio (3569.3114ms)
+✔ workspace restrictions apply to followups and never silently broaden or narrow a query (694.0443ms)
+✔ a policy change during model composition blocks publication (676.8372ms)
+✔ HTTP rejects forged access and enforces the same scope for dashboard, detail and ask (11676.2791ms)
+✔ each registered tool reads data, validates results and never writes business data (6190.5592ms)
+✔ configuration persists, rejects stale writes and changes the evaluation environment (855.7056ms)
+✔ disabled tools block direct execution and the unified Agent, including changes during composition (775.6023ms)
+✔ schema, unresolved conditions, permissions, coverage and sensitive inputs are enforced at the tool boundary (4.6916ms)
+✔ query tool and catalog reflect changed persisted records, with consistent regional totals and snapshot grain (8476.1173ms)
+✔ catalog hides forbidden domains, restricts all rows and avoids costs, raw JSON and internal descriptions (13594.6582ms)
+✔ HTTP controls enforce config and scope, return safe errors and record tool test outcomes (7021.7129ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 55
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38102.3161
+
+✖ failing tests:
+
+test at server\agent\unified-planning.test.js:91:1
+✖ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (13.0387ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'clarify'
+  - 'execute'
+  
+      at TestContext.<anonymous> (file:///D:/demo/e_platform/server/agent/unified-planning.test.js:96:84)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'clarify',
+    expected: 'execute',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,53 @@
+{
+  "previousPrompt": "p12",
+  "activePrompt": "p14",
+  "contractVersion": "ask-v5-planning-v2",
+  "preserved": [
+    {
+      "name": "settings",
+      "unchanged": true
+    },
+    {
+      "name": "env",
+      "unchanged": true
+    },
+    {
+      "name": "skills",
+      "unchanged": true
+    },
+    {
+      "name": "sharedPrompts",
+      "unchanged": true
+    }
+  ],
+  "modules": [
+    "writing",
+    "planner",
+    "answer",
+    "skill"
+  ],
+  "at": "2026-11-02T01:56:42.715Z",
+  "followUp": {
+    "previousPrompt": "p13",
+    "activePrompt": "p14",
+    "at": "2026-11-02T02:11:01.974Z",
+    "preserved": [
+      {
+        "name": "settings",
+        "unchanged": true
+      },
+      {
+        "name": "env",
+        "unchanged": true
+      },
+      {
+        "name": "skills",
+        "unchanged": true
+      },
+      {
+        "name": "sharedPrompts",
+        "unchanged": true
+      }
+    ]
+  }
+}

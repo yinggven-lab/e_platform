@@ -1,0 +1,24 @@
+✔ evaluation plan preserves a shared product and independent stock/financial dates, with computed comparison but no invented attribution (3741.5042ms)
+✔ evaluation with unavailable comparison preserves the missing-period boundary instead of asserting improvement (441.4279ms)
+✔ unified composition groups complete scoped facts once without rewriting values or adding prose (14.3262ms)
+✔ omitted outcomes, duplicate facts, invented references, free prose and old protocol fail closed (1.9942ms)
+✔ fact summary binds object, period, cost and comparison period together (0.5418ms)
+✔ failed and dependent queries remain mandatory business limitations without diagnostic leakage (0.2222ms)
+✔ one Planner preserves full warehouse/date/grouping input through Validator and real Tool (580.0598ms)
+✔ multiple identifiers stay arrays in a single business task, with only one model call (1636.8007ms)
+✔ Validator rejects invented quotes, default versions/values, missing IDs and omitted explicit scope (81.6666ms)
+✔ independent tasks execute in full and unresolved conditions cannot be silently dropped (595.1766ms)
+✔ continuation uses server-owned task and cannot cross conversations or trust client plans (57.6607ms)
+✔ out-of-coverage and unknown records return no_data without fabricated zero values (25.2125ms)
+✔ configured execution uses draft defaults only after Validator stamps current version (9.6244ms)
+✔ publication checks nested text and credentials without treating decimal values as phones (0.2586ms)
+✔ default values are verified and versioned by code even when the model omits metadata (24.8372ms)
+✔ explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence (66.5501ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4568.3598

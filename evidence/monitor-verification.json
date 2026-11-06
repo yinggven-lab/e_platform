@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-30",
+  "unitTests": 59,
+  "browserChecks": 50,
+  "browserErrors": [],
+  "liveAsk": {
+    "status": 200,
+    "kind": "result",
+    "scope": "2026-10-22 至 2026-10-28 · 全部地区 · 全部商品 · 财务成本口径",
+    "totals": {
+      "gross_margin": 21.065214701150847,
+      "net_revenue": 50506.25
+    },
+    "dataVersion": "demo-2026-10-28-v2",
+    "semanticVersion": "semantic-v2",
+    "finished": true
+  },
+  "protectedFiles": [
+    {
+      "Path": "D:\\demo\\e_platform\\server\\coze.js",
+      "Unchanged": true
+    },
+    {
+      "Path": "D:\\demo\\e_platform\\server\\order-cards.js",
+      "Unchanged": true
+    },
+    {
+      "Path": "D:\\demo\\e_platform\\shared\\events.js",
+      "Unchanged": true
+    },
+    {
+      "Path": "D:\\demo\\e_platform\\src\\OrderCard.jsx",
+      "Unchanged": true
+    },
+    {
+      "Path": "D:\\demo\\e_platform\\src\\chat.js",
+      "Unchanged": true
+    },
+    {
+      "Path": "D:\\demo\\e_platform\\coze\\workflow.yaml",
+      "Unchanged": true
+    }
+  ]
+}

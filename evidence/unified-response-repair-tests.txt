@@ -1,0 +1,24 @@
+✔ unified composition groups complete scoped facts once without rewriting values or adding prose (13.8168ms)
+✔ omitted outcomes, duplicate facts, invented references, free prose and old protocol fail closed (1.8277ms)
+✔ fact summary binds object, period, cost and comparison period together (0.4852ms)
+✔ failed and dependent queries remain mandatory business limitations without diagnostic leakage (0.2169ms)
+✔ attribution limitations cannot be omitted by the reply composer (0.1411ms)
+✔ query drafts reject mixed Skill responsibilities and mismatched metric domains before execution (3.6991ms)
+✔ semantic model can route a non-keyword question into analysis; every analysis passes interpreter and grounded composition (3937.1747ms)
+✔ low model certainty and invalid capability combinations stop before calculations (36.3901ms)
+✔ a metric in the wrong domain uses one structural repair and never reaches calculations (15.2315ms)
+✔ explicit periods and multiple named regions cannot be silently broadened by a model (37.1043ms)
+✔ partial clarification is loaded from the same conversation server record on the next planning call (33.6499ms)
+✔ unsupported explanation references repair once then stop without publishing invented text (632.566ms)
+✔ saved Prompt versions activate for every session while prior revisions remain immutable (13.3671ms)
+✔ provider config is server-only and invalid base URLs cannot hide keys in URLs (1.5187ms)
+✔ feedback and execution evidence persist and can be reviewed through HTTP without exposing model secrets (810.8856ms)
+✔ exploratory evaluator really runs all four categories and stores per-case evidence; not a product acceptance score (33666.284ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39817.3858

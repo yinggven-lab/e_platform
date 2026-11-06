@@ -1,0 +1,168 @@
+[
+  {
+    "caseId": "R04",
+    "turn": 3,
+    "parentTurn": 2,
+    "instruction": "点击第 2 轮候选“醇香淡奶油 1L（0104011001）”。",
+    "recorded": {
+      "turn": 3,
+      "label": "醇香淡奶油 1L（0104011001）",
+      "question": "0104011001",
+      "parentTurn": 2,
+      "parentRunId": "7591e463-7ba9-47e6-ad2b-fdd0589f9f37",
+      "context": {
+        "kind": "agent",
+        "runId": "7591e463-7ba9-47e6-ad2b-fdd0589f9f37",
+        "taskId": "t1"
+      },
+      "independent": null
+    }
+  },
+  {
+    "caseId": "R09",
+    "turn": 2,
+    "parentTurn": 1,
+    "instruction": "从第 1 轮回复点击“含税销售额和前期相比有什么变化？”",
+    "recorded": {
+      "turn": 2,
+      "label": "含税销售额和前期相比有什么变化？",
+      "question": "沿用上月、华北的范围，含税销售额和前期相比有什么变化？",
+      "parentTurn": 1,
+      "parentRunId": "fa6e1851-ae3e-4c30-a5ca-648de2babe67",
+      "context": {
+        "kind": "agent",
+        "runId": "fa6e1851-ae3e-4c30-a5ca-648de2babe67",
+        "taskId": "t1",
+        "followUp": "compare"
+      },
+      "independent": null
+    }
+  },
+  {
+    "caseId": "R09",
+    "turn": 3,
+    "parentTurn": 2,
+    "instruction": "从第 2 轮回复点击“含税销售额为什么下降？”",
+    "recorded": {
+      "turn": 3,
+      "label": "含税销售额为什么下降？",
+      "question": "沿用上月、华北的范围，含税销售额为什么下降？",
+      "parentTurn": 2,
+      "parentRunId": "eea77180-b9c5-4138-8226-1a1d21bda2a2",
+      "context": {
+        "kind": "agent",
+        "runId": "eea77180-b9c5-4138-8226-1a1d21bda2a2",
+        "taskId": "t1",
+        "followUp": "drivers"
+      },
+      "independent": null
+    }
+  },
+  {
+    "caseId": "R09",
+    "turn": 4,
+    "parentTurn": 3,
+    "instruction": "从第 3 轮原因回复点击“按类目看含税销售额”。",
+    "recorded": {
+      "turn": 4,
+      "label": "按类目看含税销售额",
+      "question": "沿用上月、华北的范围，按类目看含税销售额",
+      "parentTurn": 3,
+      "parentRunId": "240ae124-fe7e-4dfa-b4b2-2e2d9aa8c16d",
+      "context": {
+        "kind": "agent",
+        "runId": "240ae124-fe7e-4dfa-b4b2-2e2d9aa8c16d",
+        "taskId": "t1",
+        "followUp": "breakdown"
+      },
+      "independent": null
+    }
+  },
+  {
+    "caseId": "R10",
+    "turn": 3,
+    "parentTurn": 1,
+    "instruction": "回到第 1 轮的回复，点击表示“本期毛利额是多少？”的按钮。",
+    "recorded": null
+  },
+  {
+    "caseId": "R11",
+    "turn": 2,
+    "parentTurn": 1,
+    "instruction": "从第 1 轮回复点击“哪些订单没能按时发货？”",
+    "recorded": {
+      "turn": 2,
+      "label": "哪些订单没能按时发货？",
+      "question": "沿用近 7 天的范围，哪些订单没能按时发货？",
+      "parentTurn": 1,
+      "parentRunId": "c1ab6537-40a8-4952-b3b0-e791e716dcee",
+      "context": {
+        "kind": "agent",
+        "runId": "c1ab6537-40a8-4952-b3b0-e791e716dcee",
+        "taskId": "t1",
+        "followUp": "exceptions"
+      },
+      "independent": null
+    }
+  },
+  {
+    "caseId": "R11",
+    "turn": 3,
+    "parentTurn": 1,
+    "instruction": "回到第 1 轮回复，点击“已完成订单的平均履约周期是几天？”。",
+    "recorded": {
+      "turn": 3,
+      "label": "已完成订单的平均履约周期是几天？",
+      "question": "沿用近 7 天的范围，已完成订单的平均履约周期是几天？",
+      "parentTurn": 1,
+      "parentRunId": "c1ab6537-40a8-4952-b3b0-e791e716dcee",
+      "context": {
+        "kind": "agent",
+        "runId": "c1ab6537-40a8-4952-b3b0-e791e716dcee",
+        "taskId": "t1",
+        "followUp": "related"
+      },
+      "independent": null
+    }
+  },
+  {
+    "caseId": "R12",
+    "turn": 2,
+    "parentTurn": 1,
+    "instruction": "从第 1 轮原回复点属于“华北销量”的建议，优先选前期比较。",
+    "recorded": {
+      "turn": 2,
+      "label": "上月、华北 · 销量和前期相比有什么变化？",
+      "question": "沿用上月、华北的范围，销量和前期相比有什么变化？",
+      "parentTurn": 1,
+      "parentRunId": "a8ecbd99-8996-407b-b3f4-0ddf48c8710f",
+      "context": {
+        "kind": "agent",
+        "runId": "a8ecbd99-8996-407b-b3f4-0ddf48c8710f",
+        "taskId": "T1",
+        "followUp": "compare"
+      },
+      "independent": null
+    }
+  },
+  {
+    "caseId": "R12",
+    "turn": 3,
+    "parentTurn": 1,
+    "instruction": "回到第 1 轮同一原回复，点属于“华南毛利率”的建议，优先选按类目查看。",
+    "recorded": {
+      "turn": 3,
+      "label": "本月、华南 · 按类目看毛利率",
+      "question": "沿用本月、华南的范围，按类目看毛利率",
+      "parentTurn": 1,
+      "parentRunId": "a8ecbd99-8996-407b-b3f4-0ddf48c8710f",
+      "context": {
+        "kind": "agent",
+        "runId": "a8ecbd99-8996-407b-b3f4-0ddf48c8710f",
+        "taskId": "T2",
+        "followUp": "breakdown"
+      },
+      "independent": null
+    }
+  }
+]

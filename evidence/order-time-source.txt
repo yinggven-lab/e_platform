@@ -1,0 +1,29 @@
+运行成功
+0.059s
+输入
+direct_rows {0}
+order_rows {2}
+0 {20}
+allocated_at : "10/21/26 13:20"
+delivered_at : ""
+delivery_due_at : "10/26/26 18:00"
+exception_note : ""
+line_no : 1
+order_at : "10/21/26 12:23"
+order_no : "HRXC994885983"
+order_status : "ACTIVE"
+ordered_at : null
+ordered_qty : 100
+product_name : "70pro"
+reserved_qty : 100
+shipment_rule : "WHOLE_ORDER"
+shipment_status : "PREPARING"
+shipped_at : ""
+shipped_qty : 0
+shortage_qty : 0
+sku_code : "0104011234"
+unit_name : "箱"
+warehouse_code : "SH"
+1 {20}
+request_json : "{\"raw_user_focus\": \"用户希望查询订单HRXC994885983的发货时间\", \"order_nos\": [\"HRXC994885983\"], \"products\": [], \"business_request\": \"\", \"need_human\": false, \"handoff_summary\": \"\", \"customer_reply_requ\": false, \"order_query_requ\": true, \"product_query_requ\": false, \"missing_fields\": [], \"follow_up_question\": \"\"}"
+shortage_rows {0}
