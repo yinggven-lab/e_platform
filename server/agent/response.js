@@ -6,8 +6,13 @@ import { answerMetadata,withheld } from './task-executor.js';
 import { publishFollowUps } from './follow-ups.js';
 
 const sentence=s=>/[。！？]$/.test(s.trim())?s.trim():s.trim()+'。';
-const businessLabels={order_query:'订单情况',product_query:'商品供给',diagnosis:'经营分析',business_overview:'经营概况',off_topic:'题外话'};
-const answerSources=a=>[...(a?.sources||[]),...(a?.details||[]).flatMap(d=>answerSources(d.answer))];
+const businessLabels={rule_consultation:'规则与口径',order_query:'订单情况',product_query:'商品供给',diagnosis:'经营分析',business_overview:'经营概况',off_topic:'题外话'};
+function answerSources(answer,packagedOnly=false) {
+  // Rule citations are checked against the run's RAG snapshot at publication.
+  const own=packagedOnly&&answer?.kind==='rule'?[]:answer?.sources||[];
+  return [...own,...(answer?.details||[]).flatMap(d=>answerSources(d.answer,packagedOnly))];
+}
+export const hasBusinessOutcome=t=>t.status!=='ERROR'&&!t.noticeCode;
 export function resultLabel(t){
   const q=t.plan.draft.calls.find(c=>c.input.plan)?.input.plan;
   return q?.metrics.map(id=>metrics[id]?.label||id).join('、')||businessLabels[t.plan.draft.goal]||'查询结果';
@@ -22,12 +27,14 @@ function scopedText(t){
   }));
 }
 function unavailable(t,results){
+  if(t.plan.route==='rule-consultation'&&t.presentation?.answer?.ruleEvidence)return t.content;
+  if(t.plan.draft.supply?.issue||t.plan.draft.boundary==='no_capability')return t.content;
   const subject=resultLabel(t);
   const unsupportedScope=t.plan.draft.unresolved?.find(v=>v.quote&&t.request.includes(v.quote)&&/不支持|无法按|没有.{0,16}(?:字段|维度)|无.{0,15}(?:字段|维度)/u.test(v.reason+' '+t.content));
   if(unsupportedScope&&['NEEDS_INPUT','BLOCKED'].includes(t.status))
     return '目前无法按你说的条件单独查询“'+unsupportedScope.quote+'”。';
   if(t.plan.draft.goal==='unsupported'&&t.plan.disposition==='handoff')return t.content;
-  if(t.status==='ERROR'||t.status==='DEGRADED')return `${subject}暂时无法取得，请稍后重试。`;
+  if(t.status==='DEGRADED')return sentence(t.content);
   if(t.status==='BLOCKED'){
     const parents=t.plan.dependsOn.map(id=>results.find(x=>x.taskId===id)).filter(Boolean);
     return parents.length?`由于${[...new Set(parents.map(resultLabel))].join('、')}尚未取得完整信息，暂时无法确认${subject}。`:`当前工作区未开放这项${subject}查询。`;
@@ -41,6 +48,7 @@ function unavailable(t,results){
 export function responseFacts(results){
   const facts=[];
   for(const t of results){
+    if(!hasBusinessOutcome(t))continue;
     const valid=t.status==='SUCCESS'&&t.plan.route!=='off_topic',a=t.presentation?.answer;
     const scoped=valid||(t.status==='NO_DATA'&&a?.scope);
     const hasPreview=a?.kind==='clarification'&&a.queryEvidence?.length>0;
@@ -80,7 +88,8 @@ async function composeResults(scheduled,env){
   if(!results.length)return scheduled;
   if(results.length>1&&results.every(t=>t.plan.route==='off_topic'))return {...scheduled,answer:results[0].content,extra:results[0].presentation};
   const sources=results.flatMap(t=>answerSources(t.presentation?.answer));
-  if(!sourcesUnchanged(sources))throw new Error('依据文档已更新，请重新查询。');
+  const packaged=results.flatMap(t=>answerSources(t.presentation?.answer,true));
+  if(!sourcesUnchanged(packaged))throw new Error('依据文档已更新，请重新查询。');
   if(results.length===1&&!results[0].presentation?.answer?.requestId){
     const t=results[0];
     if(t.status==='SUCCESS'||t.plan.route==='safety')return scheduled;
@@ -91,7 +100,7 @@ async function composeResults(scheduled,env){
   const composed=await step('workflow','compose-response',{question:run.question,facts},()=>composeAnswer({question:run.question,facts,
     knowledge:sources.map(({doc,section,excerpt,hash})=>({doc,section,excerpt,hash})),config,prompt,signal:options.signal,fetchImpl:options.fetchImpl}),()=>withheld);
   stillAuthorized();
-  if(!sourcesUnchanged(sources))throw new Error('依据文档已更新，请重新查询。');
+  if(!sourcesUnchanged(packaged))throw new Error('依据文档已更新，请重新查询。');
   const composition=composed.composition;
   // The trace receives the composed candidate only after the existing publication gate.
   env.candidateSteps.push([run.steps.at(-1),composed]);

@@ -1,21 +1,21 @@
-# 统一对话契约 · 第四阶段
+# 统一对话契约
 
 流程名称固定为 **Planner → Validator → Executor**。
 
-当前运行契约为 `planning-v4`，查询契约为 `ask-v7-unified-response`，定义在 `shared/planning-contracts.ts` 与 `server/ask/catalog.js`。Agent 的 contracts.ts 直接复用。本机对话、后台预览和评测都走同一 Planner → Validator → Executor。已删除前端关键词路由、问数第二次理解与订单/供给文本解析器。规则识别仅供显式 mock 模式使用，真实模型失败不回退规则。
+当前运行契约为 `planning-v6`，查询契约为 `ask-v7-unified-response`，定义在 `shared/planning-contracts.ts` 与 `server/ask/catalog.js`。Agent 的 contracts.ts 直接复用。本机对话、后台预览和评测都走同一 Planner → Validator → Executor。已删除前端关键词路由、问数第二次理解与订单/供给文本解析器。规则识别仅供显式 mock 模式使用，真实模型失败不回退规则。
 
 ## 各层责任
 
 | 层 | 输入 | 输出及边界 |
 |---|---|---|
-| Planner | 本次提问、有效会话、实体目录、启用能力、默认取值与权限摘要 | 一次 LLM 调用输出 `PlanDraft`，包含 `Understanding`。负责意图、信息抽取、是否追问/换题、识别置信度与能力选择，不计算业务数值、不执行工具。 |
+| Planner | 本次提问、有效会话、实体目录、启用能力、默认取值与权限摘要 | 一次语义规划输出 `PlannerProposal`，包含 `Understanding`。负责意图、信息抽取、是否追问/换题、识别置信度与能力选择，不计算业务数值、不执行工具。 |
 | Validator | PlanDraft、真实目录、工作区权限、当前配置 | 用代码核验实体和原文证据，补齐适用默认值、依赖与配置版本，输出正式 `Plan`。决定 execute / clarify / cancel / refuse / handoff / no_data，不能删掉条件后扩大范围查询。不是另一个 Planner。 |
 | Executor | 校验通过的 Plan | 按依赖顺序逐个执行任务，共用原工作流、Tool、Skill；记录输入、输出、耗时和错误。结果引用解析后重新完整校验该任务；澄清任务不启动业务查询。执行后将已核验事实交给统一回复组织，再经过统一发布风险检查。 |
 
 ## 已接入的契约
 
-- **Understanding**：本轮 action、confidence、risk 和 tasks 数组（最多 8 项）。每个任务包含 taskId、goal、原请求 request、calls、skills、dependsOn、bindings、条件 evidence 和 unresolved。request 必须来自本轮原文；多个编号保留在对应任务的数组中，不能共享一个全局订单号或 SKU。
-- **PlanDraft**：版本、Understanding 和一句用于后台核对的 reasoning。Planner 提供完整工具参数，不决定前端路由、最终步骤或权限；reasoning 不在前台对话显示。
+- **Understanding**：本轮 action、confidence、risk 和 tasks 数组（最多 8 项）。所有业务任务使用 operation、arguments、原话和条件来源，由服务端编译。未匹配项用 operation:null 区分目标待确认、未开放能力及无关问题。request 必须来自本轮原文；多个编号保留在对应任务的数组中，不能共享一个全局订单号或 SKU。
+- **PlannerProposal**：版本、Understanding 和一句后台可核对的 reasoning。服务端把业务操作编译为私有 PlanDraft（含 calls、skills 和结果路径）；模型不能提交执行草案。共享目录及映射见[阶段 3](business-planning-stage3.md)。
 - **Plan**：Validator 校验结构、实体、条件来源、覆盖、权限和能力，再补默认值、生成步骤及 execute / clarify / cancel / refuse / handoff / no_data 决定。Plan 保存 tasks 和拓扑 order；每个 TaskPlan 保存自己的 scope、完整 QueryPlan、配置版本与执行决定，根 Plan 不保存全局 scope。Executor 不重读问题选工具。
 - **当前追问引用**：单任务可提交 `{kind:"agent",runId}`，统一回答中的业务追问按钮携带 `{kind:"agent",runId,taskId}`，沿用所选事实对应的任务范围，不在按钮上暴露任务编号。服务端只读取同一 conversationId、同一权限及当前契约版本内可继续的任务。多任务引用未指定 taskId 时需澄清；跨会话和失效引用不取数。浏览器普通发送不提交上次上下文。服务端 SQLite 按对话保存当前任务集合，从发布过的 RunRecord 核对所引用的参数和实际输出。`select_task` 保留各分支；选中一个只更新该分支。取消或新主题分别清空或替换当前集合。
 
@@ -29,16 +29,15 @@
 
 ```json
 {
-  "field": "calls.0.input.skuCodes",
+  "field": "products",
   "taskId": "t1",
-  "callIndex": 0,
-  "path": "orders.*.rows.*.sku",
+  "output": "products",
   "mode": "many",
   "quote": "这笔订单所有商品"
 }
 ```
 
-- `field` 是本任务实际输入字段，引用前必须为 null 或空数组。同轮来源放进 dependsOn；跨轮来源额外填写真实 runId，不在本轮重查上游，也不加入本轮 dependsOn。`taskId`、`callIndex`、`path` 指向上游 Tool 的结构化输出；quote 必须出现在本轮问题中。完整可引用路径由 `dependencies.js` 的 `referenceFields` 提供给 Planner。
+- `field` 是目标业务参数；同轮来源列入 dependsOn，跨轮使用有效 runId。`output` 是来源操作公开的命名输出；服务端将其映射为具体调用和已登记的投影路径，模型不能填写 callIndex 或 path。
 - 只接受开放的日期、区域、仓库、订单号与商品编号路径，不解析模型散文，不执行任意表达式。循环、自引用、不存在的上游、无效路径或重复写入同一字段会在业务查询前阻止执行。
 - `many` 收集并去重订单号 / SKU；`one` 必须只有一个不同值。多个仓库等歧义需澄清，不取第一项，不自动做笛卡尔展开。空结果、截断结果或部分编号未找到均不能变成全范围查询。
 - 解析后由执行器写入 `source:"result"` 及上游 taskId，保存具体引用值与 sourceStepId，再执行完整的 Tool 参数、实体、原文条件与权限校验。Planner 不能伪造 result 来源。
@@ -75,7 +74,7 @@
 - 取值日期：按数据最新日期向前取最近天数，包含当天；结果显示真实起止日期。示例数据更新到 2026-10-28 时，最近七天为 10-22 至 10-28，最近三十天为 09-29 至 10-28。
 - 库存日期：最新库存；用户明确历史日期则查该日。明确要求“上月库存”不能默认为月末，需确认快照日期。多日库存不相加。
 - 费用期间：需要选择月份。费用数据按月，不能套用销售最近三十天。
-- 变化比较：显示“较前期”，与紧接本期的等长期间比较，同时展示两段日期。当前不冒充自然月环比、同比；明确要求但工具不支持时说明限制。前期覆盖不完整不计算变化。
+- 变化比较：完整自然月取紧邻的相同月数，其他日级区间取紧邻的相同天数。库存快照取前一日；月度费用的非整月累计只展示本期。两期使用相同范围与方法，并展示实际日期。显式指定的比较基准必须单独校验。
 - 查询范围：默认全部区域。若工作区仅开放部分区域且未选区域，先请求选择，不悄悄缩小范围。商品不明确不能自动改成全部商品。
 - 缺失数据：不得以零代缺失，不用部分日期冒充完整期间。
 

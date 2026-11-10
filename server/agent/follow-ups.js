@@ -2,8 +2,12 @@ import {allowedDimensions,emptyPlan,metrics,products,warehouses} from '../ask/ca
 import {methodsForMetrics} from '../../shared/calculation-methods.js';
 import {PLANNING_CONTRACT_VERSION} from '../../shared/planning-contracts.ts';
 import {validateConfiguredPlan} from './planning-service.js';
+import {compileProposal,taskFromExecution} from './business-tasks.js';
+import {operationCatalog} from './operation-catalog.js';
+import {plannerCatalog} from './planner-config.js';
 import {inputRisk} from './planner.js';
 import {businessPeriod} from './business-scope.js';
+import {supplyOverview} from '../../shared/supply-quantities.js';
 
 const finite=Number.isFinite;
 const goalFor={query_database:'metric_query',analyze_operations:'metric_query',query_product_supply:'product_query',query_orders:'order_query'};
@@ -147,7 +151,7 @@ function answeredQueries(t){
   }
   return keys;
 }
-function bind(t,proposal){
+function bind(t,proposal,runId){
   const call=structuredClone(proposal.call),p=call.input.plan;
   const range=p?.time,origin=t.plan.marginQuestion||t.request;
   const when=range?businessPeriod(range,{question:origin,metricIds:p.metrics}):'';
@@ -160,7 +164,13 @@ function bind(t,proposal){
     ...Object.fromEntries(Object.entries(p.methods).map(([k,v])=>['plan.methods.'+k,v]))}:call.input;
   const task={taskId:t.taskId,request:question,goal:goalFor[call.tool],calls:[call],skills:[],dependsOn:[],bindings:[],unresolved:[],
     evidence:Object.keys(fields).filter(k=>fields[k]!=null).map(k=>({field:'calls.0.input.'+k,source:'conversation',taskId:t.taskId}))};
-  return {direction:proposal.direction,label:proposal.label,scope,task};
+  if(call.tool==='query_product_supply'){
+    const sourceTask={runId,taskId:t.taskId};
+    const {skuCodes,warehouseId,region,asOf}=call.input;
+    task.supply={sourceTask,task:{taskId:t.taskId,request:question,operation:'product_supply',sourceTask,
+      arguments:{products:skuCodes,warehouse:warehouses.find(w=>w.id===warehouseId).name,region,asOf,quantities:supplyOverview}}};
+  }
+  return {direction:proposal.direction,label:proposal.label,scope,task:taskFromExecution(task,{runId,taskId:t.taskId})};
 }
 export function canOffer(t,a,env){
   const {settings,skills,tools,defaults,policy}=env,question=a.task.request,risk=inputRisk(question);
@@ -168,10 +178,14 @@ export function canOffer(t,a,env){
   const previous={runId:env.run.id,task:t.plan.draft,question:t.request,status:t.status,marginFocus:t.plan.marginFocus};
   const action=a.action||'continue_task';
   const input=action==='new_task'?{question}:{question,previous,candidates:[previous],followUp:a};
-  const decision={inputRisk:risk,draft:{contractVersion:PLANNING_CONTRACT_VERSION,reasoning:'核对推荐问题能否执行。',understanding:{action,confidence:1,risk,tasks:[a.task]}}};
+  const proposal={contractVersion:PLANNING_CONTRACT_VERSION,reasoning:'核对推荐问题能否执行。',understanding:{action,confidence:1,risk,tasks:[a.task]}};
+  const allowed=plannerCatalog(settings,skills,tools);
+  if(!operationCatalog(allowed.skills,allowed.tools,policy,env.ragConfig).validate(proposal))return false;
+  let draft;try{draft=compileProposal(proposal,input,policy,env.ragConfig);}catch(e){if(e.code==='INVALID_PLAN')return false;throw e;}
+  if(draft.understanding.tasks.some(v=>v.supply?.errors?.length))return false;
+  const decision={inputRisk:risk,proposal,draft};
   const issues=validateConfiguredPlan(decision,settings,skills,tools,{defaults,policy,input});
-  if(issues.length||decision.plan.disposition!=='execute'&&!(action==='new_task'&&a.task.goal==='order_query'&&decision.plan.clarifications.some(c=>c.fields.includes('orderIds'))))return false;
-  a.task=decision.plan.tasks[0].draft;
+  if(issues.length||decision.plan.disposition!=='execute'&&!(action==='new_task'&&a.task.operation==='lookup_orders'&&decision.plan.clarifications.some(c=>c.fields.includes('orderIds'))))return false;
   return true;
 }
 // Pick at most one per analytical direction across the whole answer. Preserve
@@ -192,9 +206,9 @@ export function publishFollowUps(results,env){
       while(options.length){
         const proposal=options.shift(),detail=proposal.label.endsWith('明细');
         if(directions.has(proposal.direction)||used.has(signature(proposal.call,detail)))continue;
-        const a=bind(t,proposal);
+        const a=bind(t,proposal,env.run.id);
         if(!canOffer(t,a,env))continue;
-        const target=signature(a.task.calls[0],detail);
+        const target=signature(proposal.call,detail);
         if(used.has(target))continue;
         (t.followUps??=[]).push(a);directions.add(a.direction);used.add(target);
         const context={kind:'agent',runId:env.run.id,taskId:t.taskId,followUp:a.direction};

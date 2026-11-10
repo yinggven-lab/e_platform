@@ -7,6 +7,13 @@ export const AS_OF = DATA_PROFILE.asOf;
 export const MIN_SHELF_DAYS = 14;
 
 export const dayCount = ({start,end}) => Math.round((Date.parse(end) - Date.parse(start)) / DAY) + 1;
+export function wholeMonthCount({ start, end }) {
+  const next = dateAt(1, end);
+  if (!start.endsWith('-01') || !next.endsWith('-01')) return 0;
+  const [year, month] = start.split('-').map(Number);
+  const [nextYear, nextMonth] = next.split('-').map(Number);
+  return (nextYear - year) * 12 + nextMonth - month;
+}
 function dateName(date, asOf, showYear = false) {
   const [year,month,day] = date.split('-').map(Number);
   return (showYear || year !== Number(asOf.slice(0,4)) ? year+'年' : '')+month+'月'+day+'日';

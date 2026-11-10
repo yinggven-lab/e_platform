@@ -1,7 +1,7 @@
-import { emptyPlan, AS_OF, metrics, warehouses } from './catalog.js';
+import { emptyPlan, metrics, warehouses } from './catalog.js';
 import { rulePlan, parsedTime } from './plan.js';
 import { safeDashboardContext, isAnalysisQuestion, analysisScopeIssue, resolveAnalysisContext } from '../analytics/answer.js';
-import { DEFAULT_FILTERS, metricTopic } from '../analytics/dashboard.js';
+import { DEFAULT_FILTERS, metricTopic, dashboardMetricPeriod } from '../../shared/dashboard-config.js';
 import { explicitAnswerIntent } from '../../shared/answer-presentation.js';
 import { resolveMethods, methodsForMetrics } from '../../shared/calculation-methods.js';
 import { INITIAL_DEFAULTS, timeDefault } from '../../shared/business-defaults.js';
@@ -9,10 +9,9 @@ import { INITIAL_DEFAULTS, timeDefault } from '../../shared/business-defaults.js
 export function contextPlan(context) {
   const d = safeDashboardContext(context);
   if (!d) return null;
-  const snapshot = metricTopic(d.metric) === 'inventory' && d.metric !== 'turnover_days';
   return { ...emptyPlan(), domain: metrics[d.metric].domain, metrics: [d.metric],
     analysis: { metric: d.metric, focus: 'result', subject: 'standard' }, methods: resolveMethods([d.metric], d.methods),
-    time: snapshot ? { start: d.snapshotDate || AS_OF, end: d.snapshotDate || AS_OF } : { start: d.filters.start, end: d.filters.end },
+    time: dashboardMetricPeriod(d),
     filters: { region: d.filters.region === '全部区域' ? null : d.filters.region, product: d.sku || null, warehouse: d.warehouseId || null, product_line: d.category || null },
   };
 }

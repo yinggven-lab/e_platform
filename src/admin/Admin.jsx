@@ -15,6 +15,7 @@ export default function Admin() {
     <Route path="/ops" element={<OpsPage/>}/>
     <Route path="/admin/pipeline" element={<PipelinePage/>}/>
     <Route path="/admin/config/prompts" element={<ConfigCenter/>}/>
+    <Route path="/admin/config/rag" element={<ConfigCenter page="rag"/>}/>
     <Route path="/skills" element={<ConfigCenter page="skills"/>}/>
     <Route path="/tools" element={<ConfigCenter page="tools"/>}/>
     <Route path="/planner" element={<ConfigCenter page="planner"/>}/>

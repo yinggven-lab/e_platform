@@ -1,0 +1,13 @@
+.git
+.env*
+.local-backups
+outputs
+evidence
+interview
+public
+preview.png
+data/runtime
+data/warehouse
+*.log
+node_modules
+dist

@@ -53,7 +53,7 @@ export function evidenceSelectionIssue(value,facts) {
 export const grounded=(value,facts)=>evidenceSelectionIssue(value,facts)===null;
 export async function runSkill({loaded,question,plan,facts,prior,config,signal,fetchImpl,prompt}){
   const {skill,modelSettings}=loaded;
-  if(config.provider!=='openai-compatible')throw new Error('Skill 需要真实模型连接，本次未生成经营结论。');
+  if(config.provider!=='openai-compatible')throw Object.assign(new Error('Skill 需要真实模型连接，本次未生成经营结论。'),{code:'MODEL_UNAVAILABLE'});
   const safety=skill.id==='risk-response';
   const input=skillInput({id:skill.id,question,scope:plan.scope,facts,prior,risk:plan.risk});
   const messages=promptMessages('skill',prompt,{input,skill:skillPromptContext(skill)});

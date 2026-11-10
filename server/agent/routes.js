@@ -18,7 +18,7 @@ export function registerAgentRoutes(app,options={}){
   // A previous process cannot finish its pending runs after restart.
   for(const {body} of store.db.prepare("SELECT body FROM records WHERE kind=? AND json_extract(body,'$.status')='RUNNING'").all(RUNS)){
     const r=JSON.parse(body);if(r.ownerPid){try{process.kill(r.ownerPid,0);continue;}catch(e){if(e.code!=='ESRCH')continue;}}
-    r.status='ERROR';r.errorCode='SERVICE_RESTART';r.error='服务重启，原运行已中断。';r.finalReply='上次运行中断，请重试或转人工。';
+    r.status='ERROR';r.errorCode='SERVICE_RESTART';r.error='服务重启，原运行已中断。';r.finalReply='';r.noticeCodes=['DISCONNECTED'];
     r.riskResult={allowed:false,level:r.plan?.risk.level||'unknown',reason:'中断前未发布结果。'};for(const s of r.steps)if(s.status==='RUNNING'){s.status='ERROR';s.error=r.error;}
     store.put(RUNS,r.id,r);
   }
@@ -34,12 +34,12 @@ export function registerAgentRoutes(app,options={}){
   const stream=async(req,res,input,parent)=>{
     const state=parent?null:beginTurn(store,input.conversationId,input.workspace,workspacePolicy(store).version);
     let delivery,stopReason;
-    const measured=!parent&&['workbench','dashboard'].includes(input.source);
+    const measured=!options.continuation&&!parent&&['workbench','dashboard'].includes(input.source);
     const c=new AbortController();
     const interrupt=reason=>{
       stopReason||=reason;
       if(delivery && reason==='disconnected')receipt(store,delivery.id,delivery.token,'disconnected');
-      c.abort();
+      if(reason==='timeout')c.abort(new DOMException('查询超时','TimeoutError'));else c.abort();
     };
     const timer=setTimeout(()=>interrupt('timeout'),options.agentTimeoutMs||180000);
     res.on('close',()=>{if(!res.writableFinished)interrupt('disconnected');});res.set({'Content-Type':'text/event-stream; charset=utf-8','X-Accel-Buffering':'no'});res.flushHeaders();
@@ -53,7 +53,7 @@ export function registerAgentRoutes(app,options={}){
         data={...data,deliveryToken:delivery.token};
       }
       if(!parent&&input.source!=='api'){
-        if(!['run','final','done'].includes(event))return;
+        if(!['run','notice','final','done'].includes(event))return;
         if(event==='final')data={id:data.id,finalReply:data.finalReply,presentation:{answer:data.presentation?.answer,cards:data.presentation?.cards}};
         if(event==='done')data={id:data.id};
       }
@@ -72,7 +72,10 @@ export function registerAgentRoutes(app,options={}){
       }
       finishDelivery(store,delivery,run,state,stopReason);
       if(state){released=endTurn(store,state,update);if(!released)return;}
-      for(const [event,data] of terminal)write(event,data);
+      for(const [event,data] of terminal){
+        if(event==='done'&&options.continuation)data.continuation=options.continuation(store,input.conversationId);
+        write(event,data);
+      }
     }finally{
       if(delivery)interruptUnfinishedDelivery(store,delivery.id,stopReason||'serverError');
       if(state&&!released)endTurn(store,state);
@@ -109,7 +112,8 @@ export function registerAgentRoutes(app,options={}){
     }
     if(Object.keys(b).some(k=>!['question','conversationId','source','context','workspace'].includes(k))||b.workspace!==undefined&&!['local','coze'].includes(b.workspace)||typeof b.question!=='string'||!b.question.trim()||b.question.length>7900||b.conversationId!=null&&!key(b.conversationId)||b.source!=null&&!['workbench','api','dashboard'].includes(b.source)||b.context!=null&&(typeof b.context!=='object'||Array.isArray(b.context)||!['agent','dashboard'].includes(b.context.kind)))throw problem(400,'问题、会话或上下文参数无效。');
     if(b.workspace==='coze'&&(!key(b.conversationId)||b.source==='dashboard'||b.context!==undefined))throw problem(400,'Coze 查询需要独立会话，不能使用本机查询条件。');
-    if(b.context?.kind==='agent'&&(!key(b.context.runId)||b.context.taskId!=null&&!key(b.context.taskId)||b.context.followUp!==undefined&&(!key(b.context.taskId)||!key(b.context.followUp))||Object.keys(b.context).some(k=>!['kind','runId','taskId','followUp'].includes(k))))throw problem(400,'任务上下文只能引用已发布的运行、任务或追问。');
+    if(b.context?.kind==='agent'&&(!key(b.context.runId)||b.context.taskId!=null&&!key(b.context.taskId)||b.context.followUp!==undefined&&(!key(b.context.taskId)||!key(b.context.followUp))||
+      b.context.supplyField!==undefined&&(!key(b.context.taskId)||b.context.followUp!==undefined||!key(b.context.supplyField))||Object.keys(b.context).some(k=>!['kind','runId','taskId','followUp','supplyField'].includes(k))))throw problem(400,'任务上下文只能引用已发布的运行、任务或追问。');
     if(b.context?.kind==='dashboard'&&(Object.keys(b.context).some(k=>!['kind','metric','filters','methods','sku','warehouseId','snapshotDate'].includes(k))||!safeDashboardContext(b.context)))throw problem(400,'看板范围无效或包含未开放的条件。');
     await stream(req,res,{workspace:b.workspace||'local',question:b.question.trim(),source:b.source||'api',conversationId:b.conversationId||randomUUID(),context:b.context});
   }));
@@ -129,7 +133,7 @@ export function registerAgentRoutes(app,options={}){
   app.post('/api/run/retry',handle(async(req,res)=>{
     const r=ended(get(req.body?.runId));if(r.retryOf||r.retriedBy)throw problem(409,'本次运行已经重试过一次。');
     if(r.workspace==='coze')throw problem(409,'请回到 Coze 查询工作区继续对话或重新提问。');
-    if(r.plan?.contractVersion!==PLANNING_CONTRACT_VERSION)throw problem(409,'这条历史运行使用已移除的规划契约，请发起新查询。');
+    if(r.planningContractVersion!==PLANNING_CONTRACT_VERSION)throw problem(409,'这条历史运行使用已移除的规划契约，请发起新查询。');
     await stream(req,res,{...r.request,question:r.request?.question||r.question,conversationId:r.conversationId,source:r.source,retryOf:r.id},r);
   }));
   app.post('/api/runs/:id/handoff',handle((req,res)=>{

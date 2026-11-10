@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RuntimeStore } from '../ask/runtime-store.js';
 import { ruleInterpret } from '../ask/intent.js';
-import { mockDraft } from './planner.js';
+import { mockExecutionDraft as mockDraft } from './planner.js';
 import { planned, queryDraft, response } from './test-helpers.js';
 import { requestCoverageIssues } from './request-coverage.js';
 import { explicitAnswerIntent } from '../../shared/answer-presentation.js';

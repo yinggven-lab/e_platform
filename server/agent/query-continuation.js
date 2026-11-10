@@ -6,10 +6,10 @@ import {literalScope} from './request-coverage.js';
 // a transport format; leaving a field blank is not an instruction to reset it.
 export function inheritQueryConditions(task,previous) {
   const prior=previous?.task;
-  if(!['SUCCESS','NO_DATA'].includes(previous?.status)||task.goal!=='metric_query'||
+  if(!['SUCCESS','NO_DATA','NEEDS_INPUT'].includes(previous?.status)||task.goal!=='metric_query'||
     prior?.goal!==task.goal||prior.taskId!==task.taskId||task.bindings.length)return;
   const plan=task.calls[0]?.input.plan,old=prior.calls[0]?.input.plan;
-  if(!validPlan(plan)||!validPlan(old)||!old.domain||plan.domain!==old.domain)return;
+  if(!validPlan(plan)||!validPlan(old)||old.domain&&plan.domain!==old.domain)return;
   const text=task.request,scope=literalScope(text),root='calls.0.input.plan.';
   const reset=/(?:恢复|还原|回到|改回|重置|采用|按|用)(?:系统)?默认/u.test(text);
   const resetTime=reset&&/(?:日期|时间|期间)/u.test(text);

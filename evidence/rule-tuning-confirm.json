@@ -1,0 +1,513 @@
+{
+  "selectionId": "bddab9ae981065fba5e7a55a6652b696cedbfc6ae65482b5d9f204e31339075e",
+  "selected": {
+    "size": 400,
+    "overlap": 60,
+    "topK": 4
+  },
+  "caseSetSha256": "a5e65960fef39f5ebc7d72656eac20dfbdcb8accf7a223677af5231d4fe973d9",
+  "corpusSha256": "58146044f33c270bba070ad9ed43fb52d865ee44f935e81175cf5ee473385347",
+  "anchorsSha256": "0266a697faf41fc00ff1635d07494922168725b1c39b9417a5b6d3496d6be6b0",
+  "answerModel": "deepseek-flash",
+  "baseline": {
+    "size": 400,
+    "overlap": 60,
+    "topK": 3
+  },
+  "retrievalP95Ms": {
+    "before": 13.19,
+    "after": 13.19
+  },
+  "summary": {
+    "confirmation": {
+      "before": {
+        "retrieval": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 8,
+          "totalAnchors": 8,
+          "meanContextChars": 305.4
+        },
+        "answer": {
+          "questions": 5,
+          "technicalErrors": 0,
+          "withEvidence": 4,
+          "answersWithAllAnchors": 3,
+          "verifiedClaims": 9,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 5,
+          "answerP95Ms": 1470.48
+        }
+      },
+      "after": {
+        "retrieval": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 8,
+          "totalAnchors": 8,
+          "meanContextChars": 404.6
+        },
+        "answer": {
+          "questions": 5,
+          "technicalErrors": 0,
+          "withEvidence": 4,
+          "answersWithAllAnchors": 3,
+          "verifiedClaims": 9,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 5,
+          "answerP95Ms": 1254.94
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "R25",
+      "question": "平均履约周期是否把未完成订单记作零天？",
+      "split": "confirmation",
+      "required": 1,
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R25",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 254,
+          "passages": [
+            "metric_operations.md#平均履约周期@0-101",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48"
+          ]
+        },
+        "after": {
+          "id": "R25",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 343,
+          "passages": [
+            "metric_operations.md#平均履约周期@0-101",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48",
+            "metric_operations.md#逾期待发订单@0-93"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "未完成订单不按零天处理，单独展示在逾期待发订单中；展示完成样本数。",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          },
+          {
+            "text": "平均履约周期 = 已完成订单从下单至整单发货的天数合计 ÷ 已完成订单数",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [
+          "截至期间末已完成整单发货的样本"
+        ],
+        "verifiedClaims": 2,
+        "durationMs": 1470.48,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 655,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "未完成订单不按零天处理，单独展示在逾期待发订单中；展示完成样本数。",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          },
+          {
+            "text": "平均履约周期 = 已完成订单从下单至整单发货的天数合计 ÷ 已完成订单数",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [
+          "截至期间末已完成整单发货的样本"
+        ],
+        "verifiedClaims": 2,
+        "durationMs": 1254.94,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 793,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R26",
+      "question": "只剩安全库存没达标，算不算实际需求缺口？",
+      "split": "confirmation",
+      "required": 1,
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R26",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 325,
+          "passages": [
+            "metric_operations.md#供给缺口商品@0-115",
+            "metric_operations.md#逾期待发订单@0-93",
+            "metric_operations.md#库存覆盖天数@0-129"
+          ]
+        },
+        "after": {
+          "id": "R26",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 393,
+          "passages": [
+            "metric_operations.md#供给缺口商品@0-115",
+            "metric_operations.md#逾期待发订单@0-93",
+            "metric_operations.md#库存覆盖天数@0-129",
+            "metric_operations.md#需求规则@0-68"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "最新库存快照不随期间筛选累加；未达到安全库存目标不等于实际需求缺口。",
+            "citations": [
+              "metric_operations.md#供给缺口商品@0-115"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 656.14,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 761,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "最新库存快照不随期间筛选累加；未达到安全库存目标不等于实际需求缺口。",
+            "citations": [
+              "metric_operations.md#供给缺口商品@0-115"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 750.96,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 853,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "R27",
+      "question": "当天已经卖掉的量，要等客户下单还是等发货才算销量？",
+      "split": "confirmation",
+      "required": 1,
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R27",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 305,
+          "passages": [
+            "metric_sales_amount.md#销量@0-79",
+            "metric_operations.md#订单缺口量@0-121",
+            "metric_operations.md#履约率@0-113"
+          ]
+        },
+        "after": {
+          "id": "R27",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 402,
+          "passages": [
+            "metric_sales_amount.md#销量@0-79",
+            "metric_operations.md#订单缺口量@0-121",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#平均履约周期@0-101"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "未发货订单不计入，只有金额的售后折让不改变箱数。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          },
+          {
+            "text": "销量按销售日期汇总 fact_sales.qty，单位为箱。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 873.9,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 760,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "未发货订单不计入，只有金额的售后折让不改变箱数。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          },
+          {
+            "text": "销量按销售日期汇总 fact_sales.qty，单位为箱。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 712.83,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 900,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R29",
+      "question": "冻结量能不能分给订单？可售量还要扣掉哪些已分配的数量？",
+      "split": "confirmation",
+      "required": 2,
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R29",
+          "split": "confirmation",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 294,
+          "passages": [
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_operations.md#分配规则@0-66"
+          ]
+        },
+        "after": {
+          "id": "R29",
+          "split": "confirmation",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 411,
+          "passages": [
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#订单缺口量@0-121"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "仅计入快照时满足最低剩余保质期 14 天的批次，并扣除冻结数量。",
+            "citations": [
+              "metric_inventory.md#合格现存库存@0-105"
+            ]
+          },
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "未占用合格库存 = 合格现存库存 − 订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "冻结量能不能分给订单"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 764.14,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 783,
+          "completionTokens": 29
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "仅计入快照时满足最低剩余保质期 14 天的批次，并扣除冻结数量。",
+            "citations": [
+              "metric_inventory.md#合格现存库存@0-105"
+            ]
+          },
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "未占用合格库存 = 合格现存库存 − 订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "冻结量能不能分给订单"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 929.35,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 958,
+          "completionTokens": 29
+        }
+      }
+    },
+    {
+      "id": "R30",
+      "question": "打折销售必须找哪位区域经理批准？",
+      "split": "confirmation",
+      "required": 0,
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R30",
+          "split": "confirmation",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 349,
+          "passages": [
+            "metric_operations.md#ABC 分类@0-75",
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180"
+          ]
+        },
+        "after": {
+          "id": "R30",
+          "split": "confirmation",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 474,
+          "passages": [
+            "metric_operations.md#ABC 分类@0-75",
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_gross_margin.md#约束@0-127"
+          ]
+        }
+      },
+      "before": {
+        "claims": [],
+        "uncovered": [
+          "打折销售必须找哪位区域经理批准？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 895.36,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 845,
+          "completionTokens": 20
+        }
+      },
+      "after": {
+        "claims": [],
+        "uncovered": [
+          "打折销售必须找哪位区域经理批准？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 1026.81,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 1078,
+          "completionTokens": 20
+        }
+      }
+    }
+  ]
+}

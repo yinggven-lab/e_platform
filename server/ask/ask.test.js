@@ -64,7 +64,10 @@ test('follow-up retains scope and defaults; unrelated metrics drop calculation s
   assert.deepEqual(planFor(answer.context).methods, {});
   ({ answer } = await ask('上季度', answer.context)); assert.equal(planFor(answer.context).time.start, '2026-07-01');
   ({ answer } = await ask('当前原料B的库存分布与在途量', answer.context));
-  assert.equal(planFor(answer.context).filters.region, null); assert.deepEqual(planFor(answer.context).methods, {}); assert.equal(answer.rows.length, 8);
+  const supply=store.get('agent_runs',answer.context.runId).tasks[0];
+  assert.deepEqual(supply.plan.draft.supply.task.arguments.quantities,['onHand','inTransit']);
+  assert.equal(supply.operationResult.region,null);assert.equal(supply.operationResult.warehouseId,null);
+  assert.equal(supply.plan.draft.supply.task.arguments.sales_cost,undefined);assert.equal(answer.rows.length,8);
 });
 
 test('ambiguous question supports iterative clarification without losing explicit time', async () => {
@@ -136,7 +139,7 @@ test('real model path uses server credential, repairs structure once, and does n
     return Response.json({ choices: [{ message: { content: ++count === 1 ? 'invalid-json' : JSON.stringify(queryDraft(rulePlan('上月销售额'),'上月销售额')) } }] });
   };
   assert.equal((await planned({question:'上月销售额'},{store,config:real,fetchImpl})).plan.understanding.tasks[0].calls[0].input.plan.domain, 'sales'); assert.equal(count, 2);
-  const failed=await planned({question:'上月销售额'},{store,config:real,fetchImpl:async()=>new Response('secret-upstream',{status:401})}); assert.match(failed.planningError,/密钥无效/); assert.equal(failed.plan.disposition,'handoff');
+  const failed=await planned({question:'上月销售额'},{store,config:real,fetchImpl:async()=>new Response('secret-upstream',{status:401})}); assert.match(failed.planningError,/密钥无效/); assert.equal(failed.plan,null);assert.equal(failed.planningErrorCode,'MODEL_UNAVAILABLE');
 });
 
 test('ask events preserve conversation identity and survive saved conversation reload', async () => {
@@ -200,6 +203,12 @@ test('client refuses incomplete streams without exposing internal provider error
   await assert.rejects(streamRun('/api/agent/run',{question:'上月销售额'},()=>{},undefined, async () => response('event: meta\ndata: {}\n\n') ), /连接已中断/);
   await assert.rejects(streamRun('/api/agent/run',{question:'上月销售额'},()=>{},undefined, async () => response('event: error\ndata: {"message":"模型请求被限流"}\n\n') ), /连接已中断/);
   await assert.rejects(streamRun('/api/agent/run',{question:'上月销售额'},()=>{},undefined, async () => { throw new TypeError('Failed to fetch'); } ), /服务连接失败/);
+  const delivered=[];
+  const ask=raw=>streamRun('/api/agent/run',{},(ev,d)=>delivered.push([ev,d]),undefined,async()=>response(raw));
+  await assert.rejects(ask('event: final\ndata: {"finalReply":"未完成"}\n\n'),{code:'DISCONNECTED'});
+  assert.deepEqual(delivered,[]);
+  await assert.rejects(ask('event: notice\ndata: not-json\n\n'),{code:'JSON_PARSE_FAILED'});
+  await assert.rejects(streamRun('/api/agent/run',{},()=>{},undefined,async()=>new Response('private stack',{status:500})),{code:'SERVICE_FAILED'});
 });
 
 test('unresolved and multi-entity filters are not silently discarded on the next turn', async () => {

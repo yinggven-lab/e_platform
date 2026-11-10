@@ -7,7 +7,7 @@ import {responseFacts} from './response.js';
 import {businessPeriod} from './business-scope.js';
 import {scopeText} from '../ask/query.js';
 import {validDraft} from './plan-schema.js';
-import {queryDraft} from './test-helpers.js';
+import {executionFixture as queryDraft} from './test-helpers.js';
 import {rulePlan} from '../ask/plan.js';
 import {RuntimeStore} from '../ask/runtime-store.js';
 import {executeRun} from './runner.js';
@@ -66,10 +66,11 @@ test('business periods honor the requested calendar window, historical dates and
  assert.equal(businessPeriod(current,{metricIds:['on_hand']}),'截至10月28日');
  assert.equal(businessPeriod({start:'2026-10-28',end:'2026-10-28'},{metricIds:['sales_amount']}),'10月28日');
 });
-test('failed and dependent queries remain mandatory business limitations without diagnostic leakage',()=>{
+test('a technical lapse and its dependants never become facts for the answer; a verified business limitation stays',()=>{
  const failed={taskId:'o',status:'ERROR',content:'query_orders secret internal failure',plan:{dependsOn:[],draft:{goal:'order_query',calls:[]}}};
- const blocked={taskId:'s',status:'BLOCKED',content:'上游任务 o BLOCKED',plan:{dependsOn:['o'],draft:{goal:'product_query',calls:[]}}};
- const result=responseFacts([failed,blocked]);assert(result.every(f=>f.required));assert.match(result[1].text,/订单情况.*商品供给/);assert.ok(!/query_orders|secret|上游任务|BLOCKED/.test(JSON.stringify(result)));
+ const blocked={taskId:'s',status:'BLOCKED',noticeCode:'SQL_QUERY_FAILED',content:'上游任务 o BLOCKED',plan:{dependsOn:['o'],draft:{goal:'product_query',calls:[]}}};
+ const noData={taskId:'other',status:'NO_DATA',content:'该商品没有匹配的库存记录。',plan:{dependsOn:[],draft:{goal:'product_query',calls:[]}}};
+ const result=responseFacts([failed,blocked,noData]);assert.deepEqual(result.map(f=>f.taskId),['other']);assert.ok(result[0].required);assert.match(result[0].text,/没有匹配/);
 });
 
 test('the answer retains a business limitation without promoting supporting method notes to prose',()=>{
@@ -92,10 +93,8 @@ test('Skill replies preserve actual SQL, parameters, metric definitions, source 
  const store=new RuntimeStore(':memory:');t.after(()=>store.close());let calls=0;
  const question='本月华东销售涨了，为什么毛利额降了？是促销还是采购涨价？';
  const plan={...rulePlan('本月华东销售额'),metrics:['sales_amount','net_revenue','gross_profit','gross_margin']};
- const draft=queryDraft(plan,question),task=draft.understanding.tasks[0];
- task.goal='diagnosis';task.skills=['margin-diagnosis'];
- task.calls.push({tool:'explain_margin_change',input:{scope:{...plan.time,region:'华东',product:null,product_line:null,sales_cost:null}}});
- task.evidence.push({field:'calls.1.input.scope',source:'user',quote:'本月华东'});
+ const draft=queryDraft(plan,question);
+ draft.understanding.tasks=[{taskId:'t1',request:question,operation:'diagnose_margin',arguments:{period:'本月',region:'华东'}}];
  const run=await executeRun({question,conversationId:'skill-evidence'},{store,config,fetchImpl:async(_url,init)=>{
   calls++;const input=JSON.parse(JSON.parse(init.body).messages[1].content);
   if(input.schema)return response(draft);

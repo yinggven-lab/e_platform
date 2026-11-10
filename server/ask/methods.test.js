@@ -1,6 +1,6 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { RuntimeStore } from './runtime-store.js';
+import { RuntimeStore,promptReleaseKey } from './runtime-store.js';
 import { rulePlan, clarifyPlan } from './plan.js';
 import { collectRun, queryDraft, planned, response } from '../agent/test-helpers.js';
 import { queryDatabase } from './query.js';
@@ -56,10 +56,10 @@ test('mentioning or negating a method never causes a second keyword-based select
 
 test('unsupported, ambiguous, conflicting or ungrounded methods stop before querying',async()=>{
  const q='本月华东毛利率，换个算法';
- for(const mutate of [d=>{d.understanding.tasks[0].calls[0].input.plan.methods={sales_cost:'replacement'};},d=>{d.understanding.tasks[0].unresolved=[{field:'methods',quote:'换个算法',reason:'需要明确成本口径'}];},d=>{d.understanding.tasks[0].evidence.find(e=>e.field.endsWith('sales_cost')).quote='invented';},d=>{d.understanding.tasks[0].calls[0].input.plan.methods={unknown:'actual'};},d=>{d.understanding.tasks[0].evidence.push({...d.understanding.tasks[0].evidence.at(-1)});}]){
+ for(const mutate of [d=>{d.understanding.tasks[0].arguments.sales_cost='replacement';},d=>{d.understanding.tasks[0].uncovered=['换个算法'];},d=>{d.understanding.tasks[0].evidence.find(e=>e.field.endsWith('sales_cost')).quote='invented';},d=>{d.understanding.tasks[0].arguments.unknown='actual';},d=>{d.understanding.tasks[0].evidence.push({...d.understanding.tasks[0].evidence.at(-1)});}]){
   const draft=queryDraft(base(),q);mutate(draft);
   const r=await collectRun(q,{store,config,fetchImpl:fetchDraft(draft)});
-  assert.equal(r.answer.kind,'clarification');assert.ok(!r.run.steps.some(s=>['query_database','analyze_operations'].includes(s.name)));
+  if(draft.understanding.tasks[0].uncovered)assert.equal(r.answer.kind,'clarification');else{assert.equal(r.run.errorCode,'INVALID_PLAN');assert.equal(r.answer,undefined);}assert.ok(!r.run.steps.some(s=>['query_database','analyze_operations'].includes(s.name)));
  }
 });
 
@@ -99,7 +99,7 @@ test('obsolete prompt contracts cannot execute; no automatic fallback or old-ver
     const row=local.db.prepare('INSERT INTO prompt_versions(body) VALUES (?)').run(JSON.stringify(old));
     const legacyId='p'+row.lastInsertRowid;
     assert.throws(()=>local.selectPrompt('',legacyId),/当前查询契约/);
-    local.put('settings','release',{active:legacyId});
+    local.put('settings',promptReleaseKey,{active:legacyId});
     assert.throws(()=>local.selectPrompt(),/当前查询契约/);
     const saved=local.savePrompt({...local.prompt('p1'),note:'重新保存有效模板'});
     assert.equal(local.selectPrompt().id,saved.id);

@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, Database, FileText, X} from 'lucide-react';
 import {knowledgeTitles, SEMANTIC_VERSION} from '../../shared/metrics.js';
 import {DATA_PROFILE} from '../../shared/data-profile.js';
+import {publicDemo} from '../public-demo.js';
 import {reasonLabels} from '../../shared/diagnostic-findings.js';
 import {answerProvenance} from '../../shared/answer-provenance.js';
 import {answerQueries, answerSections, dataDateText, groupReferences, parameterText, sourceName, tableNames} from './answer-display.js';
@@ -28,8 +29,26 @@ function ReferenceReader({document}) {
         <p>{lines.join('\n').trim() || '这条记录没有保存该段正文。'}</p></section>;
     })}
     <footer className="evd-footnote">{document.doc}{document.hash && ' · 引用版本 ' + document.hash}</footer>
-    {current && <a className="evd-link" href={'/admin/data-management/knowledge?' + new URLSearchParams({item:document.doc})} target="_blank" rel="noreferrer">打开当前完整文档 <ArrowUpRight size={14}/></a>}
+    {!publicDemo && current && !document.snapshotOnly && <a className="evd-link" href={'/admin/data-management/knowledge?' + new URLSearchParams({item:document.doc})} target="_blank" rel="noreferrer">打开当前完整文档 <ArrowUpRight size={14}/></a>}
   </>;
+}
+
+function RuleCitations({evidence,onRead}) {
+  const sources=new Map(evidence.sources.map(source=>[source.id,source]));
+  return <section><h4 className="evd-section-title">结论与引用条款</h4>
+    {evidence.claims.map((claim,index)=><section className="evd-definition" key={index}>
+      <p>{claim.statement}</p>
+      {claim.sourceIds.map(id=>{
+        const source=sources.get(id);
+        if(!source)return null;
+        if(source.kind!=='document')return <details key={id}><summary>{source.kind==='workspace_setting'?'工作区配置':'口径目录'} · {source.locator}</summary>
+          <p>{source.excerpt}</p><small>引用版本 {source.revision}</small></details>;
+        const [doc,section]=source.locator.split('#');
+        return <button key={id} className="evd-doc" onClick={()=>onRead({doc,hash:source.revision,snapshotOnly:true,sections:[{section,excerpt:source.excerpt}]})}>
+          <FileText size={16}/><span>{sourceName(doc)} · {section}</span><ChevronRight size={15}/></button>;
+      })}
+    </section>)}
+  </section>;
 }
 
 function SourceOverview({entries, documents, onRead}) {
@@ -52,7 +71,7 @@ function SourceOverview({entries, documents, onRead}) {
     {[...databases].map(([file,{warehouse,tables}])=><section className="evd-source" key={file}>
       <Database size={19}/><div><h3>{warehouse?.label || '本次使用的业务记录'}</h3>
       <div className="evd-table-links">{[...tables.values()].map(t=>{
-        if(!t.catalogId)return <span key={t.id}>{t.label}</span>;
+        if(publicDemo || !t.catalogId)return <span key={t.id}>{t.label}</span>;
         const areas=new Set(datasets.filter(e=>(e.provenance.warehouse?.file || '')===file && e.provenance.tables.some(table=>table.id===t.id))
           .map(e=>DATA_PROFILE.regions.find(region=>e.provenance.scope.split(' · ').includes(region)) || ''));
         const params=new URLSearchParams({type:t.catalogId});
@@ -61,8 +80,9 @@ function SourceOverview({entries, documents, onRead}) {
       })}</div>
       <small>{file || '这份记录保留了数据表，未保存对应库名。'}</small></div>
     </section>)}
+    {entries.filter(e=>e.answer.ruleEvidence?.claims.length).map((e,i)=><RuleCitations key={i} evidence={e.answer.ruleEvidence} onRead={onRead}/>)}
     {sourceNotes.map(s=><p key={s}>{s}</p>)}
-    {(!databases.size && !documents.length && !sourceNotes.length && !scopes.length && !dates.length && !confirmed.length) &&
+    {(!databases.size && !documents.length && !sourceNotes.length && !scopes.length && !dates.length && !confirmed.length && !entries.some(e=>e.answer.ruleEvidence?.sources.length)) &&
       <p>这份回答没有保存数据来源信息。</p>}
     <dl className="evd-facts">
       {dates.length > 0 && <><dt>更新日期</dt><dd>{dates.map(d => <div key={d}>{d.replace(/^数据更新至 |^数据截至 /,'')}</div>)}</dd></>}
@@ -136,7 +156,7 @@ function EvidenceDialog({answer,onClose}) {
   useEffect(() => { const el=dialog.current; el.showModal(); return () => el.close(); }, []);
   useEffect(() => { body.current.scrollTop=0; if(doc)back.current?.focus(); },[page,doc]);
   const entries = entriesOf(answer);
-  const documents = groupReferences(entries.flatMap(e => e.answer.sources || []));
+  const documents = groupReferences(entries.filter(e=>!e.answer.ruleEvidence).flatMap(e => e.answer.sources || []));
   const queries = unique(entries.flatMap(e => answerQueries(e.answer).map(query => ({
     query, provenance:e.provenance, label:distinct([e.label,query.label.replace(/\s*SQL$/i,'')]).join(' · ') || '本次查询',
   }))), q => JSON.stringify([q.query.sql,q.query.parameterSets,q.provenance.scope]));

@@ -1,12 +1,22 @@
 # 配置中心
 
-入口：侧栏「配置中心」，默认打开 /admin/config/prompts。四个页签地址为 /tools、/skills、/planner、/admin/config/prompts，沿用同一后台布局和固定操作栏。旧的 /admin/config/tools 与 /admin/config/skills 路由已移除，内部链接同步更新。模型连接仍有独立入口。
+侧栏「配置中心」默认打开 Prompt，同时提供 Tool、Skill、Planner 和 RAG 页签。模型连接有独立入口。
+
+## RAG 知识与试问
+
+进入「配置中心 → RAG」可查看工作台规则问答正在使用的文档。默认知识库包含 5 份文档、35 个业务章节。编辑器支持增删文档和章节，修改条款、别名、权限、关联指标或规则，以及从正文摘录的资料边界。改动先进入本页草稿。
+
+「切片与检索策略」管理窗口、目标重叠、关键词与向量各自的召回段数、RRF 常数、回答的基础段数和条件补充。每个章节按同一个切片函数即时展示原文位置及实际重叠。「数据管理」保留随项目提供的语义底稿，数值问数的 SQL 计算口径仍由语义层管理。
+
+「问题对比预览」自动配对。有草稿时比较当前生效与草稿，保存后比较上次与当前。首用时两侧配置相同，一次执行供两侧查看。展开各栏的文档数量可核对配置和条款差异。输入一个问题后，两侧各自展示关键词与向量名次、融合排序、上下文片段、最终引用、原文版本和实际回复。这里直接试跑规则检索与证据回答，工作台的自由提问还会经过 Planner。试问不写对话、运行、评测、用量或运营记录。
+
+「保存并生效」先准备完整索引，再一起切换知识和参数。「一键回退」恢复上次生效配置，「恢复默认」恢复当前可管理范围内的内置知识与策略，生效后的恢复操作也可回退。页面自动配对版本。两个页面同时编辑时，过期的页面会提示重新载入。
 
 ## Prompt 模块与运行时
 
 | 模块 | 实际使用位置 |
 | --- | --- |
-| [Planner 规划](http://127.0.0.1:5173/admin/config/prompts?module=planner) | 自由提问使用[规划指令](../configs/agent-planner.md)。User 消息是原问题、服务端任务状态、权限、指标/商品/工具目录及 JSON 契约；只返回 planning-v4 草案，Validator 检查后才执行。有效按钮已绑定原任务，不再让模型重猜意图。 |
+| [Planner 规划](http://127.0.0.1:5173/admin/config/prompts?module=planner) | 自由提问使用[规划指令](../configs/agent-planner.md)。User 消息是原问题、服务端任务状态、权限、指标、商品及已授权业务操作目录及 JSON 契约；只返回 planning-v6 草案，Validator 检查后才执行。有效按钮已绑定原任务，不再让模型重猜意图。 |
 | [统一回复](http://127.0.0.1:5173/admin/config/prompts?module=answer) | [回答指令](../configs/ask-answer.md)只看 question、facts、knowledge；返回 paragraphs 中的事实 ID，由服务端使用原文组成正文。不能调用工具、更改范围、新算数字或生成按钮。 |
 | Skill 回复 | 将所选 Skill 的业务职责与它的输出契约一同展开。经营 Skill 收到 question、scope、facts、prior，只选择 summaryIds；安全回应收到 question、risk，只返回 reply。 |
 | 共用写作规范 | 提供自然期间、数值单位和证据边界等表达规则，供回答与 Skill 引用，不接收独立的模型请求。 |
@@ -41,7 +51,7 @@
 
 ## 模型连接与验证
 
-Planner 页管理可选 Skill / Tool 和 mandatoryCapabilities，并查看当前 Planner System / User 模板；模板正文仍在 Prompt 页编辑。预览复用正式 makePlan 和 Plan Validator，仅规划，不执行 Skill 或业务 Tool。配置版本与 Prompt 版本分别记录，正式 RunRecord 同时保存 plannerVersion / plannerSnapshot 和 promptVersion / promptSnapshot。必要风险检查不可移除；额外必要能力与工作流冲突时明确阻断。
+Planner 页管理可选 Skill / Tool 和 mandatoryCapabilities，并查看当前 Planner System / User 模板；模板正文仍在 Prompt 页编辑。预览使用与正式运行相同的业务目录、Schema、编译器与 Validator，展示业务提案和工具步骤，不执行 Skill 或业务 Tool。运行记录同时保存 planningContractVersion。配置版本与 Prompt 版本分别记录，正式 RunRecord 同时保存 plannerVersion / plannerSnapshot 和 promptVersion / promptSnapshot。必要风险检查不可移除；额外必要能力与工作流冲突时明确阻断。
 
 Prompt 保存不再连带启用模型草稿。连接页仍先保存草稿并测试；「启用连接草稿」只接受与测试一致的真实连接，规则模式可单独确认启用。密钥不出现在公开接口或审计中。
 

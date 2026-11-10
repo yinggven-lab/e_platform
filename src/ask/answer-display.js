@@ -38,6 +38,7 @@ export function comparisonText(answer) {
 }
 
 export function hasEvidence(a) {
+  if(a.kind==='rule')return Boolean(a.ruleEvidence?.sources.length);
   return a.scope || a.warehouse || a.definitions?.length || a.rules?.length || a.tables?.length || a.sources?.length ||
     answerQueries(a).length || a.reasonFindings?.length || a.detailNotes?.length || answerSections(a).length ||
     a.rowsPurpose === 'evidence' || a.verification?.warnings?.length || a.comparisonPeriod || a.clarification?.confirmed?.length ||

@@ -1,0 +1,246 @@
+{
+  "selectionId": "bddab9ae981065fba5e7a55a6652b696cedbfc6ae65482b5d9f204e31339075e",
+  "selected": {
+    "size": 400,
+    "overlap": 60,
+    "topK": 4
+  },
+  "baseline": {
+    "size": 400,
+    "overlap": 60,
+    "topK": 3
+  },
+  "caseSetSha256": "a5e65960fef39f5ebc7d72656eac20dfbdcb8accf7a223677af5231d4fe973d9",
+  "corpusSha256": "58146044f33c270bba070ad9ed43fb52d865ee44f935e81175cf5ee473385347",
+  "answerModel": "deepseek-flash",
+  "id": "R23",
+  "question": "定了到货日期，就能拿那个日子承诺发货吗？",
+  "trials": [
+    {
+      "before": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 726.24,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 690,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 610.35,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 830,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "after": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [
+          "定了到货日期，就能拿那个日子承诺发货吗？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 1213.31,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 830,
+          "completionTokens": 30
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 975.49,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 690,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "before": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 676.98,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 690,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [
+          "定了到货日期，就能拿那个日子承诺发货吗？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 863.79,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 830,
+          "completionTokens": 30
+        }
+      }
+    },
+    {
+      "after": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [
+          "定了到货日期，就能拿那个日子承诺发货吗？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 942.87,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 830,
+          "completionTokens": 30
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 1008.51,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 690,
+          "completionTokens": 16
+        }
+      }
+    }
+  ],
+  "summary": {
+    "before": {
+      "trials": 4,
+      "withGap": 0,
+      "errors": 0
+    },
+    "after": {
+      "trials": 4,
+      "withGap": 3,
+      "errors": 0
+    }
+  }
+}

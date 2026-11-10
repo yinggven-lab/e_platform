@@ -3,6 +3,7 @@
 import {SESSION_IDLE_MS} from '../../shared/session-window.js';
 const pending=new Map();
 export const awaitsDisplay=id=>pending.has(id);
+export const forgetDelivery=id=>pending.delete(id);
 export function trackDelivery(runId,token,conversationId){
   const now=Date.now();
   for(const [id,sample] of pending)if(now-sample.at>=SESSION_IDLE_MS)pending.delete(id);

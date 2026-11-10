@@ -2,7 +2,7 @@ import { AS_OF, DATA_START, products, warehouses, metrics, emptyPlan } from '../
 import { validPlan, parsedTime } from '../ask/plan.js';
 import { clarifyQuery } from '../ask/clarification.js';
 import { coverageIssue } from '../ask/query.js';
-import { authorizePlan, checkAccess, DEFAULT_POLICY } from '../ask/policy.js';
+import { authorizePlan, DEFAULT_POLICY } from '../ask/policy.js';
 import { resolveMethods } from '../../shared/calculation-methods.js';
 import { timeDefault } from '../../shared/business-defaults.js';
 import { validateToolInput } from '../tools/index.js';
@@ -13,6 +13,7 @@ import { evidenceRequirements } from './validator.ts';
 import { dependencyGraph } from './dependencies.js';
 import {marginIntent,pendingMargin,resolveMarginSlots} from './margin-choice.js';
 import {inheritQueryConditions} from './query-continuation.js';
+import {normalizeSupply} from './product-supply.js';
 import { isDeepStrictEqual } from 'node:util';
 
 const unique = a => [...new Set(a)];
@@ -33,7 +34,6 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
     plan.response={kind:['handoff','refuse'].includes(kind)?'refused':kind==='clarify'?'clarification':kind,content,choices};
     if(kind==='clarify')plan.clarifications.push({taskId:task?.taskId||'',fields,reason:content,question:content,choices});
   }
-  if(decision.planningError)stop('handoff',decision.planningError);
   if(new Set(u.tasks.map(t=>t.taskId)).size!==u.tasks.length)invalidPlan('INVALID_PLAN','任务标识重复，不能可靠执行。');
   if(u.action==='cancel') {
     if(u.tasks.length)invalidPlan('INVALID_PLAN','取消请求不能携带业务执行任务。');
@@ -42,6 +42,23 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
   }
   if(!task){stop('clarify','请说明要查询的订单、商品或指标。');return plan;}
   if(input.contextIssue&&task.goal!=='safety'){stop('clarify',input.contextIssue);return plan;}
+  if(task.boundary==='unclear_goal'){stop('clarify',task.unresolved[0]?.reason||'想查什么业务问题？',['operation']);return plan;}
+  if(task.supply){
+    if(!task.request.trim()||!input.question.includes(task.request))invalidPlan('INVALID_PLAN','商品供给请求必须引用本轮原文。');
+    return normalizeSupply(plan,task,{defaults,policy,resolved});
+  }
+  if(task.goal==='rule_consultation'){
+    const call=task.calls[0];
+    plan.route='rule-consultation';
+    if(!input.question.includes(task.request)||call.input.question!==task.request||validateToolInput('retrieve_rules',call.input).length){
+      invalidPlan('INVALID_PLAN','规则咨询须保留原问题并使用有效的业务口径引用。');
+      return plan;
+    }
+    plan.selectedTools.push('retrieve_rules');
+    plan.mandatoryCapabilities=unique([...plan.mandatoryCapabilities,...plan.selectedTools]);
+    plan.steps.push({stepId:task.taskId+':p1',taskId:task.taskId,type:'tool',capabilityId:'retrieve_rules',input:call.input,dependsOn:[]});
+    return plan;
+  }
   resolveMarginSlots(task);
   const deferred=task.bindings.length>0&&!resolved;
   if(!task.request.trim()||!input.question.includes(task.request))invalidPlan('INVALID_PLAN','任务描述不是本轮原文。',['request']);
@@ -89,9 +106,9 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
     if(e.source==='user') {
       if(!e.quote?.trim()||!input.question.toUpperCase().includes(e.quote.toUpperCase())){invalidPlan('INVALID_PLAN','条件引用不在本轮原文中。',[field]);return;}
       if(field.endsWith('.time')){const t=parsedTime(e.quote);if(t&&!equal(t,value))invalidPlan('INVALID_PLAN','计划日期与引用原文不一致。',[field]);}
-      if(field.endsWith('orderIds')||field.endsWith('skuCodes')){
-        const key=field.endsWith('orderIds')?'orderIds':'skuCodes',quoted=businessIdentifiers(e.quote||'')[key],whole=businessIdentifiers(input.question)[key];
-        const anchored=id=>quoted.includes(id)&&whole.includes(id)&&literalIds[key].includes(id)||key==='skuCodes'&&mayUse(id,e.quote);
+      if(field.endsWith('orderIds')){
+        const quoted=businessIdentifiers(e.quote||'').orderIds,whole=businessIdentifiers(input.question).orderIds;
+        const anchored=id=>quoted.includes(id)&&whole.includes(id)&&literalIds.orderIds.includes(id);
         if(!Array.isArray(value)||!value.every(anchored))invalidPlan('INVALID_PLAN','计划中的查询编号没有对应的完整原文。',[field]);
       }
       if(/\.(product|warehouse|warehouseId|region|product_line)$/.test(field)) {
@@ -101,7 +118,7 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
         if(!ok)invalidPlan('INVALID_PLAN','计划中的筛选条件没有对应的名称或编号原文。',[field]);
       }
     }else if(e.source==='conversation') {
-      const inherited=get(offered||prior,field),scopeSlot=field.endsWith('.scope')&&value?.product&&task.evidence.some(v=>v.field===field+'.product'&&v.source==='user'&&mayUse(value.product,v.quote));
+      const inherited=get(offered?task:prior,field),scopeSlot=field.endsWith('.scope')&&value?.product&&task.evidence.some(v=>v.field===field+'.product'&&v.source==='user'&&mayUse(value.product,v.quote));
       if(!continuing||e.taskId!==prior?.taskId||!equal(scopeSlot?{...value,product:inherited?.product}:value,inherited))invalidPlan('INVALID_PLAN','计划中的继承条件与有效任务不一致。',[field]);
     }else if(e.source==='dashboard') {
       const p=input.dashboard?.plan, q=field.split('.input.plan.')[1];
@@ -194,32 +211,18 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
       if(c.input.question!==undefined)c.input.question=task.request;
       if(c.tool==='query_database'&&p.analysis||c.tool==='analyze_operations'&&!p.analysis)invalidPlan('INVALID_PLAN','所选工具与查询类型不一致。');
       if(i===0)plan.scope={start:p.time.start||AS_OF,end:p.time.end||AS_OF,region:p.filters.region,product:p.filters.product,product_line:p.filters.product_line,sales_cost:p.methods.sales_cost||defaults.values.salesCost};
-    }else if(['query_orders','query_product_supply'].includes(c.tool)) {
-      const key=c.tool==='query_orders'?'orderIds':'skuCodes';
-      if(!Array.isArray(c.input[key])||!c.input[key].length){if(!(key==='skuCodes'&&productPending))stop('clarify',key==='orderIds'?'请提供订单号，可同时查询多笔订单。':'请提供商品编码或商品名称。',[key]);}
+    }else if(c.tool==='query_orders') {
+      const key='orderIds';
+      if(!Array.isArray(c.input[key])||!c.input[key].length)stop('clarify','请提供订单号，可同时查询多笔订单。',[key]);
       else evidence(root+'.'+key,c.input[key]);
-      if(!c.input.asOf){const t=declaredTime(root+'.asOf');if(t&&t.start===t.end)c.input.asOf=t.end;else if(t)stop('clarify','订单状态与商品供给按时点查询，请明确一个快照日期。',['asOf']);}
+      if(!c.input.asOf){const t=declaredTime(root+'.asOf');if(t&&t.start===t.end)c.input.asOf=t.end;else if(t)stop('clarify','订单状态按时点查询，请明确一个快照日期。',['asOf']);}
       const dateEvidence=task.evidence.find(e=>e.field===root+'.asOf');
       if(!c.input.asOf||c.input.asOf===AS_OF&&!parsedTime(input.constraintText||input.question)&&(!dateEvidence||dateEvidence.source==='default'&&!dateEvidence.version)) {c.input.asOf=AS_OF;defaulted(root+'.asOf');}
       else evidence(root+'.asOf',c.input.asOf);
-      const time=parsedTime(input.constraintText||input.question);if(time&&time.start!==time.end)stop('clarify','订单状态与商品供给按时点查询，请明确一个快照日期。',['asOf']);
+      const time=parsedTime(input.constraintText||input.question);if(time&&time.start!==time.end)stop('clarify','订单状态按时点查询，请明确一个快照日期。',['asOf']);
       if(!validDay(c.input.asOf))stop('clarify','请提供有效的快照日期。',['asOf']);
       else if(c.input.asOf<DATA_START||c.input.asOf>AS_OF)stop('no_data','这一天没有可查的记录，可以换一个日期。');
-      if(c.tool==='query_orders'&&!policy.groups.includes('fulfillment'))stop('refuse','当前工作区未开放订单履约查询。');
-      if(c.tool==='query_product_supply') {
-        for(const k of ['region','warehouseId'])if(c.input[k])evidence(root+'.'+k,c.input[k]);
-        if(c.input.region&&!warehouses.some(w=>w.region===c.input.region)){
-          if(task.evidence.find(e=>e.field===root+'.region')?.source==='user')stop('clarify','现有仓库目录不含“'+c.input.region+'”区域，请选择已登记的区域。',['region']);
-          else invalidPlan('INVALID_PLAN','计划引用的区域不在业务目录中。',[root+'.region']);
-        }
-        if(c.input.warehouseId&&!warehouses.some(w=>w.id===c.input.warehouseId)){
-          if(task.evidence.find(e=>e.field===root+'.warehouseId')?.source==='user')stop('clarify','仓库编号不在业务目录中，请明确要查询的仓库。',['warehouseId']);
-          else invalidPlan('INVALID_PLAN','计划引用的仓库编号不在业务目录中。',[root+'.warehouseId']);
-        }
-        const beyond=/(?:只(?:看|查|要)|仅(?:看|查|限)?|限定|指定|筛选|按)[^，,。；;！？!?]{0,18}(客户|渠道|供应商|批次)/u.exec(task.request);
-        if(beyond)stop('clarify','商品供给按商品、区域、仓库和快照日期查询，无法按'+beyond[1]+'筛选。请明确需要查询的供给范围。',[beyond[1]]);
-        try{checkAccess(policy,['on_hand'],c.input.region,c.input.warehouseId);}catch(e){stop(e.code==='region-required'?'clarify':'refuse',e.message,['region']);}
-      }
+      if(!policy.groups.includes('fulfillment'))stop('refuse','当前工作区未开放订单履约查询。');
     }else if(c.input.scope) {
       const s=c.input.scope;
       const anchored=task.evidence.filter(e=>Object.keys(s).some(k=>e.field===root+'.scope.'+k));
@@ -244,22 +247,24 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
       if(c.tool==='scan_business_signals'&&(s.product||s.product_line))stop('clarify','综合扫描不能忽略商品或产品线条件，请改用支持该范围的分析。');
       plan.scope={...s};
     }
-    try{if(validateToolInput(c.tool,c.input).some(err=>!(productPending&&c.tool==='query_product_supply'&&err.field==='/skuCodes'&&err.keyword==='minItems'))&&plan.disposition==='execute')invalidPlan('INVALID_PLAN','工具参数不符合 '+c.tool+' 的执行要求。');}catch(e){invalidPlan('INVALID_PLAN',e.message);}
+    try{if(validateToolInput(c.tool,c.input).length&&plan.disposition==='execute')invalidPlan('INVALID_PLAN','工具参数不符合 '+c.tool+' 的执行要求。');}catch(e){invalidPlan('INVALID_PLAN',e.message);}
   }
   // Literal entities are constraints: a planner cannot omit them and silently
   // broaden a query. This is validation, not a second intent classifier.
   if(!deferred&&!['safety','unsupported'].includes(task.goal)) {
   const constraintText=input.constraintText||input.question;
   const values=JSON.stringify(task.calls.map(c=>({orderIds:c.input.orderIds,skuCodes:c.input.skuCodes,region:c.input.region,warehouseId:c.input.warehouseId,filters:c.input.plan?.filters,scope:c.input.scope})));
+  const unhandled=task.unresolved.filter(v=>v.field==='uncovered').map(v=>v.quote);
+  const coveredLiteral=v=>unhandled.some(q=>q.includes(v));
   const explicitTime=parsedTime(constraintText);
   if(explicitTime)for(const c of task.calls) {
     const t=c.input.plan?.time||c.input.scope&&{start:c.input.scope.start,end:c.input.scope.end}||c.input.asOf&&{start:c.input.asOf,end:c.input.asOf};
     if(t&&!equal(explicitTime,t))invalidPlan('INVALID_PLAN','计划日期与本轮明确期间不一致。',['time']);
   }
-  for(const id of constraintText.toUpperCase().match(/\b(?:HRXC|OUBWJ)\d+\b|\b\d{10}\b/g)||[])if(!values.includes(id))invalidPlan('INVALID_PLAN','计划遗漏了原文中的编号 '+id+'。');
-  if(!productPending)for(const p of subjects.filter(m=>m.kind==='product').map(m=>m.candidates[0]))if(!values.includes(p.id))invalidPlan('INVALID_PLAN','计划遗漏了商品 '+p.name+'。');
-  for(const w of warehouses.filter(w=>constraintText.includes(w.name)))if(!task.calls.some(c=>c.input.plan?.filters.warehouse===w.id||c.input.warehouseId===w.id))invalidPlan('INVALID_PLAN','计划遗漏了仓库 '+w.name+'。');
-  for(const region of ['华东','华南','华北','西南','东北','西北','华中'].filter(x=>constraintText.includes(x)))if(!values.includes(region)&&!task.calls.some(c=>warehouses.some(w=>w.region===region&&(w.id===c.input.plan?.filters.warehouse||w.id===c.input.warehouseId))))invalidPlan('INVALID_PLAN','计划遗漏了区域 '+region+'。');
+  for(const id of constraintText.toUpperCase().match(/\b(?:HRXC|OUBWJ)\d+\b|\b\d{10}\b/g)||[])if(!values.includes(id)&&!coveredLiteral(id))invalidPlan('INVALID_PLAN','计划遗漏了原文中的编号 '+id+'。');
+  if(!productPending)for(const p of subjects.filter(m=>m.kind==='product').map(m=>m.candidates[0]))if(!values.includes(p.id)&&!coveredLiteral(p.name)&&!p.aliases.some(coveredLiteral))invalidPlan('INVALID_PLAN','计划遗漏了商品 '+p.name+'。');
+  for(const w of warehouses.filter(w=>constraintText.includes(w.name)))if(!coveredLiteral(w.name)&&!task.calls.some(c=>c.input.plan?.filters.warehouse===w.id||c.input.warehouseId===w.id))invalidPlan('INVALID_PLAN','计划遗漏了仓库 '+w.name+'。');
+  for(const region of ['华东','华南','华北','西南','东北','西北','华中'].filter(x=>constraintText.includes(x)))if(!values.includes(region)&&!coveredLiteral(region)&&!task.calls.some(c=>warehouses.some(w=>w.region===region&&(w.id===c.input.plan?.filters.warehouse||w.id===c.input.warehouseId))))invalidPlan('INVALID_PLAN','计划遗漏了区域 '+region+'。');
   }
   if(task.unresolved.length)stop('clarify',task.unresolved.map(v=>v.reason).join('；'),task.unresolved.map(v=>v.field));
   if(productPending&&plan.disposition==='execute'){
@@ -272,8 +277,8 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
     const c=task.calls[0];
     if(task.calls.length!==1||!['query_database','analyze_operations'].includes(c?.tool)||task.skills.length)invalidPlan('INVALID_PLAN','指标任务没有使用一份完整的查询计划。');
     else {plan.selectedTools.push('retrieve_metrics',c.tool);step('workflow','query',{question:task.request,plan:c.input.plan});}
-  }else if(['order_query','product_query'].includes(task.goal)) {
-    const expected=task.goal==='order_query'?'query_orders':'query_product_supply';
+  }else if(task.goal==='order_query') {
+    const expected='query_orders';
     if(task.calls.length!==1||task.calls[0]?.tool!==expected||task.skills.length)invalidPlan('INVALID_PLAN','业务查询的任务与工具不一致。');
     else {plan.selectedTools.push(expected);step('tool',expected,task.calls[0].input);}
   }else if(['diagnosis','business_overview','safety'].includes(task.goal)) {
@@ -322,7 +327,7 @@ export function normalizeDraft(decision,context) {
   if(!validDraft(decision.draft))throw Object.assign(new Error('Planner 草案结构无效。'),{code:'INVALID_PLAN'});
   const draft=structuredClone(decision.draft),u=draft.understanding;
   const {input}=context,candidates=input.candidates||[];
-  const continued=!decision.planningError&&!input.contextIssue&&decision.inputRisk?.level!=='high'&&u.risk.level!=='high'&&productContinuation(input);
+  const continued=!u.tasks.some(t=>t.supply||t.goal==='rule_consultation')&&!input.contextIssue&&decision.inputRisk?.level!=='high'&&u.risk.level!=='high'&&productContinuation(input);
   if(continued?.length){u.action='answer_clarification';u.tasks=continued;}
   const follows=['continue_task','answer_clarification'].includes(u.action);
   // A model-selected ID alone is not evidence that the user meant this branch.

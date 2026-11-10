@@ -2,6 +2,8 @@ import { collectFacts, runSkill, skillReply, skillSummaryFacts } from './evidenc
 import { loadSkill } from '../skills/registry.js';
 import { executeQuery } from '../ask/orchestrator.js';
 import { presentOrders, presentSupply } from '../data/business-messages.js';
+import { supplyResult } from '../data/supply-result.js';
+import { repository } from '../data/repository.js';
 import { environment } from '../ask/ops-context.js';
 import { digestText } from './record.ts';
 import { AS_OF,SEMANTIC_VERSION,DATA_VERSION,QUERY_CONTRACT_VERSION } from '../ask/catalog.js';
@@ -10,6 +12,7 @@ import { scopeText } from '../ask/query.js';
 import {diagnosticReply,relevantFindings} from './diagnostic-reply.js';
 import {clarifyMarginWithSales} from './margin-choice.js';
 import {mergeQueryEvidence} from '../data/query-evidence.js';
+import {answerRule,presentRule} from './rule-answer.js';
 import {executeRedirect} from './business-redirect.js';
 
 export const withheld={withheld:true,reason:'候选回复不对外发布'};
@@ -17,6 +20,10 @@ export const answerMetadata=({defaults,policy,prompt,config})=>({semanticVersion
 export function stoppedTask(plan,context,metadata,status){
   const content=plan.response?.content||plan.reasoning||'本任务未执行。';
   const answer={...metadata,kind:plan.response?.kind||'clarification',content,choices:plan.response?.choices||[],rows:[],columns:[],totals:{},context};
+  if(context&&plan.draft.supply?.issue&&answer.kind==='clarification'){
+    const supplyField=plan.draft.supply.issue.field;
+    answer.choices=answer.choices.map(c=>({...c,context:{...context,supplyField}}));
+  }
   return {status:status||(answer.kind==='no_data'?'NO_DATA':answer.kind==='clarification'?'NEEDS_INPUT':'BLOCKED'),content,presentation:{answer,context,clearContext:!context},outputs:[],outputSteps:[],candidates:[]};
 }
 export async function executeTask(plan,env){
@@ -38,9 +45,22 @@ export async function executeTask(plan,env){
     if(index>=0){outputs[index]=output;outputSteps[index]=run.steps.at(-1).stepId;}
     return output;
   }
-  let content,presentation={},queryRecord,status='SUCCESS';
+  let content,presentation={},queryRecord,operationResult,status='SUCCESS';
   try{
-    if(plan.route==='skills'||plan.route==='safety'){
+    if(plan.route==='rule-consultation'){
+      const args=plan.steps[0].input;
+      const retrieved=await tool('retrieve_rules',args);
+      operationResult=await step('workflow','select-rule-evidence',{question:args.question,
+        candidates:retrieved.passages.map(p=>p.id),authorities:retrieved.authorities.map(s=>s.id)},()=>
+        bounded(options.skillTimeoutMs||45000,options.signal,signal=>answerRule({
+          ...args,retrieved,config,signal,fetchImpl:options.fetchImpl,uncovered:plan.draft.businessTask.uncovered,
+        }),'核对规则依据'),()=>withheld);
+      candidates.push([run.steps.at(-1),operationResult]);
+      const a=presentRule(operationResult,retrieved.passages);
+      a.context=context;
+      content=a.content;presentation={answer:a,context};
+      if(operationResult.uncovered.length)status=operationResult.claims.length?'PARTIAL':'DEGRADED';
+    }else if(plan.route==='skills'||plan.route==='safety'){
       const facts=[],prior=[];
       for(const q of plan.steps.filter(s=>s.type==='tool'))collectFacts(q.capabilityId,await tool(q.capabilityId,q.input),q.input,plan.scope,facts,questionContext);
       let result;
@@ -76,7 +96,9 @@ export async function executeTask(plan,env){
       }
       if(result.status&&result.status!=='complete')status='DEGRADED';
     }else if(['demo-order','product-supply'].includes(plan.route)){
-      const q=plan.steps[0],facts=await tool(q.capabilityId,q.input),a=plan.route==='demo-order'?presentOrders(facts):presentSupply(facts);
+      const q=plan.steps[0],facts=await tool(q.capabilityId,q.input);
+      if(plan.route==='product-supply')operationResult=supplyResult(facts,q.input,repository(options.database).warehouses);
+      const a=plan.route==='demo-order'?presentOrders(facts):presentSupply(facts,plan.draft.supply?.task.arguments.quantities);
       a.context=context;content=a.content;presentation={answer:a,context};
     }else{
       const confirmed=plan.steps.find(s=>s.type==='workflow')?.input;
@@ -101,6 +123,10 @@ export async function executeTask(plan,env){
     if(presentation.answer){presentation.answer={...metadata,...presentation.answer};if(presentation.answer.kind==='no_data')status='NO_DATA';if(presentation.answer.kind==='clarification')status='NEEDS_INPUT';if(presentation.answer.kind==='refused')status='BLOCKED';}
     if(!content?.trim())throw Object.assign(new Error('没有可发布的回复。'),{code:'INVALID_REPLY'});
     if(status==='SUCCESS')for(const id of plan.mandatoryCapabilities.filter(id=>id!=='risk-check'&&env.tools.some(t=>t.id===id)))if(!run.steps.some(s=>s.taskId===plan.taskId&&s.type==='tool'&&s.name===id&&s.status==='OK'))throw Object.assign(new Error('必要工具未完成：'+id),{code:'MISSING_EXECUTION'});
-    return {status,content,presentation,outputs,outputSteps,queryRecord,candidates};
-  }catch(e){e.queryRecord=queryRecord;throw e;}
+    return {status,content,presentation,outputs,outputSteps,queryRecord,candidates,...(operationResult?{operationResult}:{})};
+  }catch(e){
+    if(plan.route==='product-supply'&&e.code==='DATA_COVERAGE')
+      return stoppedTask({...plan,response:{kind:'no_data',content:e.message}},context,metadata,'NO_DATA');
+    e.queryRecord=queryRecord;throw e;
+  }
 }

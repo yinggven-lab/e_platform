@@ -35,7 +35,7 @@ test('replay a real clicked suggestion using the new run/task and bound argument
   const actual=result.tasks[0].plan.draft.calls[0].input.plan,expected=last.tasks[0].plan.draft.calls[0].input.plan;
   assert.deepEqual(actual.filters,expected.filters);assert.deepEqual(actual.time,expected.time);assert.deepEqual(actual.metrics,expected.metrics);
   const wrong=structuredClone(first);
-  wrong.tasks[0].followUps.find(s=>s.direction==='breakdown').task.calls[0].input.plan.filters.region='华南';
+  wrong.tasks[0].followUps.find(s=>s.direction==='breakdown').task.arguments.region='华南';
   assert.throws(()=>replayTurn(item,2,[wrong]),e=>e.code==='CASE_REPLAY'&&/范围已改变/.test(e.message));
   assert.throws(()=>replayTurn({...item,actions:[{...item.actions[0],fromTurn:99}]},2,[first]),e=>e.code==='EVAL_REPLAY_INPUT');
   first.presentation.answer.suggestions=[];

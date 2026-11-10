@@ -1,3 +1,4 @@
+import {evidenceSelectionSettings} from './model-settings.js';
 import {answerBody,answerSections,answerQueries} from '../../shared/answer-body.js';
 import {answerProvenance} from '../../shared/answer-provenance.js';
 import {screenReply,publicationText,assessInput} from '../agent/risk.ts';
@@ -14,6 +15,8 @@ const instructions=`角色：经营问答评测员。输入是经确认的本轮
 export function rubricScopeMismatch(rubric,snapshot){
   const expected=rubric.scope;
   if(snapshot.warehouseHash!==expected.dataHash||snapshot.dataVersion!==expected.dataVersion)return '经营库指纹或数据版本与确认的评分表不同。';
+  if (expected.semanticVersion && expected.semanticVersion !== snapshot.semanticVersion)
+    return '本用例的比较基期按 ' + expected.semanticVersion + ' 核定。当前口径已变更，请复核固定期望后再评分。';
   if(Object.entries(expected.defaults).some(([k,v])=>snapshot.defaults.values[k]!==v))return '业务默认期间或成本口径与评分表不同。';
   const {regions,groups}=snapshot.policy;
   if((regions&&['华东','华南','华北','西南'].some(r=>!regions.includes(r)))||['finance','inventory','fulfillment'].some(g=>!groups.includes(g)))return '当前工作区不是评分表要求的全部区域和业务权限。';
@@ -138,8 +141,5 @@ export async function judgeBusinessTurn({rubric,turn,run,click,history=[],config
   }
 }
 export function businessJudgeSettings(config){
-  // This option is supported by the first-party DeepSeek endpoint. Other
-  // compatible providers receive only the standard structured-output fields.
-  const nativeFlash=config.model==='deepseek-flash'&&/^https:\/\/api\.deepseek\.com(?:\/|$)/iu.test(config.baseURL||'');
-  return {temperature:0,maxTokens:8192,...(nativeFlash?{thinking:{type:'disabled'}}:{})};
+  return evidenceSelectionSettings(config,8192);
 }

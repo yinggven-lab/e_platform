@@ -123,10 +123,15 @@ test('published supply evidence replays the selected SKU, warehouses and snapsho
   assert.match(citations,/inbound_plans/);
   assert.ok(answer.sources.every(s => s.hash && s.section && s.doc === 'metric_inventory.md'));
   const rows = answer.products.find(p => p.sku === sku).warehouses;
-  const [balances, reserved, inbound] = answer.queryEvidence;
-  assert.equal(answer.queryEvidence.length, 3);
+  const [balances, reserved, inbound, catalog, coverage] = answer.queryEvidence;
+  assert.equal(answer.queryEvidence.length, 5);
+  assert.deepEqual(catalog.parameterSets,args.skuCodes.map(id=>[id,day]));
+  assert.deepEqual(db.prepare(catalog.sql).all(...catalog.parameterSets[1]),[]);
+  assert.deepEqual(coverage.parameterSets,rows.map(w=>[day,w.warehouseId]));
+  assert.ok(coverage.parameterSets.every(params=>db.prepare(coverage.sql).get(...params).present===1));
   for (const q of answer.queryEvidence) {
     assert.ok(q.tables.every(table => q.sql.includes(table) && answer.tables.includes(table)));
+    if(q===catalog||q===coverage)continue;
     assert.equal(q.parameterSets.length, rows.length);
     assert.deepEqual(q.parameterSets.map(params => params.slice(0,2)), rows.map(w => [sku,w.warehouseId]));
     assert.ok(q.parameterSets.every(params => params.slice(2).every(v => v.startsWith(day))));
@@ -137,7 +142,9 @@ test('published supply evidence replays the selected SKU, warehouses and snapsho
     assert.equal(db.prepare(inbound.sql).all(...inbound.parameterSets[i]).reduce((sum,p) => sum+p.qty,0),w.inTransit);
   }
   const missing = await executeTool('query_product_supply',{...args,skuCodes:['0104019999']},{store});
-  assert.deepEqual(missing.queryEvidence, []);
+  assert.equal(missing.queryEvidence.length,1);
+  assert.deepEqual(missing.queryEvidence[0].parameterSets,[['0104019999',day]]);
+  assert.deepEqual(db.prepare(missing.queryEvidence[0].sql).all('0104019999',day),[]);
 });
 
 test('fixed supply entry never drops unknown conditions or unsupported scope', async () => {
@@ -181,6 +188,13 @@ test('order Tool, analysis Tool, and dashboard HTTP all honor the configured war
     const final = events.find(e => e.event === 'final').data;
     assert.equal(final.status, 'SUCCESS'); assert.equal(final.presentation.answer.orders[0].dueAt, order.dueAt);
     assert.equal(final.presentation.answer.warehouse.file,'scoped-example.sqlite');
+    // Remove one complete warehouse/day only in the isolated fixture. Absence
+    // of that snapshot must not look like an observed inventory of zero.
+    const isolated=new DatabaseSync(database);
+    try{assert.ok(isolated.prepare('DELETE FROM inventory_lots WHERE snapshot_date=? AND warehouse_id=?').run('2026-10-24','E').changes>0);}finally{isolated.close();}
+    const missing=await collectRun('2026-10-24华东仓原料B的未占用库存',{store,database,config:{provider:'mock'}});
+    assert.equal(missing.run.tasks[0].status,'NO_DATA');assert.equal(missing.answer.kind,'no_data');
+    assert.match(missing.answer.content,/华东仓缺少库存快照/);assert.deepEqual(missing.answer.rows,[]);
   } finally {
     server.closeAllConnections(); await new Promise(r => server.close(r)); source.close(); store.close();
     assert.ok(resolve(root).startsWith(resolve(tmpdir()) + sep + 'zhiying-source-')); rmSync(root, { recursive: true, force: true });

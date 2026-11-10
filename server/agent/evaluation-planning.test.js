@@ -14,7 +14,7 @@ const formatted=value=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1}).
 const setup=t=>{const store=new RuntimeStore(':memory:');t.after(()=>store.close());return store;};
 async function selectRate(task,store) {
   assert.equal(task.disposition,'clarify');
-  const previous={task:task.draft,question:task.request,status:'NEEDS_INPUT',clarifications:task.clarifications,marginQuestion:task.marginQuestion};
+  const previous={runId:'published',task:task.draft,question:task.request,status:'NEEDS_INPUT',clarifications:task.clarifications,marginQuestion:task.marginQuestion};
   const decision=await planned({question:'毛利率',previous},{store});
   assert.deepEqual(decision.errors,[]);assert.equal(decision.plan.disposition,'execute');
   return decision.plan.tasks[0].draft.calls[0];

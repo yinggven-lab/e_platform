@@ -735,6 +735,7 @@
     },
     {
       "id": "R08",
+      "scope": { "semanticVersion": "semantic-v6-data-v5" },
       "name": "能拆出影响，缺少活动凭证",
       "category": "经营诊断",
       "turns": [
@@ -845,6 +846,7 @@
     },
     {
       "id": "R09",
+      "scope": { "semanticVersion": "semantic-v6-data-v5" },
       "name": "从查数点到原因和类目明细",
       "category": "多轮澄清与追问",
       "turns": [
@@ -1194,6 +1196,7 @@
     },
     {
       "id": "R12",
+      "scope": { "semanticVersion": "semantic-v6-data-v5" },
       "name": "同一条复合回复里的两个入口",
       "category": "多轮澄清与追问",
       "turns": [

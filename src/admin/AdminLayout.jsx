@@ -27,7 +27,7 @@ export function AdminActions({ children, label = '页面操作', notice }) {
 export default function AdminLayout({ children }) {
   const [target, setTarget] = useState(null), [feedback,setFeedback] = useState(null);
   const { pathname } = useLocation(), navigate = useNavigate();
-  const sectionPath = pathname==='/admin/config/prompts'||['/skills','/tools','/planner'].includes(pathname) ? '/admin/config/prompts'
+  const sectionPath = pathname.startsWith('/admin/config/')||['/skills','/tools','/planner'].includes(pathname) ? '/admin/config/prompts'
     : pathname.startsWith('/admin/data-management/') ? '/admin/data-management/catalog'
     : pathname.startsWith('/admin/evals') ? '/admin/evals'
     : /^\/runs(?:\/|$)/.test(pathname) ? '/ops' : pathname;

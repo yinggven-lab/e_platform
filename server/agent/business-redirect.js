@@ -1,7 +1,7 @@
 import {randomInt} from 'node:crypto';
 import {metricGroup} from '../ask/policy.js';
-import {emptyPlan,metrics,products} from '../ask/catalog.js';
-import {parsedTime} from '../ask/plan.js';
+import {supplyOverview} from '../../shared/supply-quantities.js';
+import {metrics,products} from '../ask/catalog.js';
 import {canOffer} from './follow-ups.js';
 
 // Rank question types, never quote another user's question, order or result.
@@ -25,20 +25,12 @@ function recentTypes(store,policy){
     FROM recent r, json_each(r.body,'$.tasks') t WHERE json_extract(t.value,'$.status')='SUCCESS'`).all(policy.version);
 }
 function starter(topic,region,origin){
-  const question=topic.question(region);let call,goal;
-  if(topic.metrics){
-    const metric=topic.metrics[0],p={...emptyPlan(),domain:metrics[metric].domain,metrics:[metric],time:parsedTime(question)};
-    p.filters.region=region||null;
-    if(p.domain==='operations')p.analysis={metric,focus:'result',subject:'standard'};
-    call={tool:p.analysis?'analyze_operations':'query_database',input:p.analysis?{plan:p,question}:{plan:p}};goal='metric_query';
-  }else if(topic.id==='orders'){
-    call={tool:'query_orders',input:{orderIds:[],asOf:null}};goal='order_query';
-  }else{
-    call={tool:'query_product_supply',input:{asOf:null,skuCodes:[products[0].id],region:region||null,warehouseId:null}};goal='product_query';
-  }
-  const fields=topic.metrics?['plan.metrics','plan.time',...(region?['plan.filters.region']:[])]:goal==='product_query'?['skuCodes',...(region?['region']:[])]:[];
-  const task={taskId:origin.taskId,goal,request:question,calls:[call],skills:[],dependsOn:[],bindings:[],unresolved:[],
-    evidence:fields.map(f=>({field:'calls.0.input.'+f,source:'user',quote:question}))};
+  const question=topic.question(region),metric=topic.metrics?.[0];
+  const scopes=region?{region}:{};
+  const operation=metric?(metrics[metric].domain==='operations'?'analyze_fulfillment':'summarize_metrics'):topic.id==='orders'?'lookup_orders':'product_supply';
+  const args=metric?{...(operation==='analyze_fulfillment'?{metric}:{metrics:[metric]}),period:question.match(/上月|近30天|近7天|当前/)[0],...scopes}:
+    operation==='lookup_orders'?{orderIds:[]}:{products:[products[0].id],quantities:supplyOverview,...scopes};
+  const task={taskId:origin.taskId,request:question,operation,arguments:args};
   return {label:'查这个问题',direction:'starter',action:'new_task',task};
 }
 export function businessRedirect(env,origin){

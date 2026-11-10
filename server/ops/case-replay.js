@@ -30,10 +30,9 @@ function offer(run,task,direction){
   const bindings=(task.followUps||[]).filter(a=>a.direction===direction&&a.task.request===shown[0].question);
   if(bindings.length!==1)fail('追问建议缺少唯一的执行绑定。');
   // Compare business arguments rather than the surface wording of a new suggestion.
-  const target=bindings[0].task.calls.map(({tool,input})=>{
-    const {question:_wording,...args}=input;
-    return {tool,args};
-  });
+  const bound=bindings[0].task;
+  if(!bound.operation||!bound.arguments)fail('这条历史追问使用已移除的规划契约，请重新确认范围。');
+  const target={operation:bound.operation,arguments:bound.arguments};
   return {question:shown[0].question,target};
 }
 function dashboard(context,reject=fail){

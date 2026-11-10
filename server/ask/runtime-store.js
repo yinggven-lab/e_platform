@@ -4,17 +4,22 @@ import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { validateModules } from '../../shared/prompt-templates.js';
 import { defaultModules } from '../prompts/defaults.js';
+import { PLANNING_CONTRACT_VERSION } from '../../shared/planning-contracts.ts';
 import { QUERY_CONTRACT_VERSION } from './catalog.js';
 import { saveFeedbackVote } from '../ops/reviews.js';
 
 import { runtimePath } from '../data/paths.js';
 export { runtimePath };
+// An active release belongs to its planning contract. An older running process
+// must never start receiving prompts from a newer, incompatible deployment.
+export const promptReleaseKey='prompt-release:'+PLANNING_CONTRACT_VERSION;
 const now = () => new Date().toISOString();
 const decode = row => row ? JSON.parse(row.body) : null;
 export function validatePrompt(value) {
+  if(value.planningContractVersion&&value.planningContractVersion!==PLANNING_CONTRACT_VERSION)throw new Error('此 Prompt 属于已移除的规划契约。');
   validateModules(value.modules);
   if(typeof value.note!=='string'||!value.note.trim()||value.note.length>300)throw new Error('请填写不超过 300 字的变更说明。');
-  return {modules:structuredClone(value.modules),note:value.note.trim(),author:typeof value.author==='string'?value.author.slice(0,80):'本机操作者',createdAt:now(),contractVersion:QUERY_CONTRACT_VERSION};
+  return {modules:structuredClone(value.modules),note:value.note.trim(),author:typeof value.author==='string'?value.author.slice(0,80):'本机操作者',createdAt:now(),contractVersion:QUERY_CONTRACT_VERSION,planningContractVersion:PLANNING_CONTRACT_VERSION};
 }
 export class RuntimeStore {
   constructor(path = runtimePath) {
@@ -39,19 +44,22 @@ export class RuntimeStore {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       const before=this.release();
-      if(expectedActive!==undefined&&before?.active!==expectedActive)throw new Error('Prompt 已被其他操作更新，请重新加载后保存。');
+      if(expectedActive!==undefined&&(before?.active??null)!==expectedActive)throw new Error('Prompt 已被其他操作更新，请重新加载后保存。');
+      const retired=this.db.prepare(`SELECT 1 FROM prompt_versions WHERE json_extract(body,'$.planningContractVersion') IS NOT ?
+        AND json_extract(body,'$.modules.planner.systemPrompt')=? AND json_extract(body,'$.modules.planner.userPrompt')=? LIMIT 1`);
+      if(retired.get(PLANNING_CONTRACT_VERSION,body.modules.planner.systemPrompt,body.modules.planner.userPrompt))throw new Error('此 Planner Prompt 属于已移除的规划契约，不能重新启用。');
       const result=this.db.prepare('INSERT INTO prompt_versions(body) VALUES (?)').run(JSON.stringify(body));
       const id='p'+result.lastInsertRowid;
-      this.put('settings','release',{active:id,previous:before?.active||null});
+      this.put('settings',promptReleaseKey,{active:id,previous:before?.active||null});
       this.audit('保存并启用 Prompt',{id,note:body.note,previous:before?.active||null});
       this.db.exec('COMMIT');
       return {...body,id};
     } catch(e) { this.db.exec('ROLLBACK'); throw e; }
   }
-  release() { return this.get('settings', 'release'); }
+  release() { return this.get('settings',promptReleaseKey); }
   selectPrompt(_sessionId = '', pinned) {
     const p=this.prompt(pinned||this.release()?.active);
-    if(!p||p.contractVersion!==QUERY_CONTRACT_VERSION)throw new Error('Prompt 配置不符合当前查询契约。');
+    if(!p||p.contractVersion!==QUERY_CONTRACT_VERSION||p.planningContractVersion!==PLANNING_CONTRACT_VERSION)throw new Error('Prompt 配置不符合当前查询契约或规划契约，请启用匹配的版本。');
     validateModules(p.modules);
     return p;
   }

@@ -1,4 +1,4 @@
-import {AS_OF,dateAt,dayCount,displayPeriod} from '../../shared/dates.js';
+import {AS_OF,dateAt,dayCount,displayPeriod,wholeMonthCount} from '../../shared/dates.js';
 import {metrics,products,warehouses} from '../ask/catalog.js';
 import {parsedTime} from '../ask/plan.js';
 
@@ -35,8 +35,13 @@ export function scopedConclusion(scope,content,options={}) {
   if(!scope?.start||!scope?.end)return content;
   const before=options.comparisonPeriod;
   let text=content.replace(/^(?:本期|截至期末|所选期间|该范围)(?:内)?/u,'');
-  if(before?.start&&before.end===dateAt(-1,scope.start)&&dayCount(before)===dayCount(scope)){
-    text=text.replaceAll('较前期','比前 '+dayCount(scope)+' 天');
+  if(before?.start&&before.end===dateAt(-1,scope.start)){
+    const months = wholeMonthCount(scope);
+    if (months && wholeMonthCount(before) === months) {
+      text = text.replaceAll('较前期', '比' + displayPeriod(before, {absolute:true}));
+    } else if (dayCount(before) === dayCount(scope)) {
+      text = text.replaceAll('较前期', '比前 '+dayCount(scope)+' 天');
+    }
   }
   return businessScope(scope,options)+text;
 }

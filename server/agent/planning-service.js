@@ -6,11 +6,12 @@ import { dependencyGraph } from './dependencies.js';
 import { requestCoverageIssues } from './request-coverage.js';
 
 export function validateConfiguredPlan(decision,settings,skills,tools,context){
+  if(decision.planningError)return [{code:decision.planningErrorCode,capability:'planner',severity:'error',message:decision.planningError}];
   decision.plan=normalizeDraft(decision,{...context,settings,skills});
   decision.required=decision.plan.mandatoryCapabilities;
   const errors=validateAgentPlan(decision.plan,decision.required,decision.inputRisk,skills,tools,context.input.historyResults);
   errors.push(...(decision.plan.validationErrors||[]));
-  if (!decision.planningError && !context.input.contextIssue && decision.plan.understanding.action!=='select_task') {
+  if (!context.input.contextIssue && decision.plan.understanding.action!=='select_task') {
     errors.push(...requestCoverageIssues(context.input.question,decision.draft));
   }
   for(const issue of dependencyGraph(decision.plan.understanding.tasks,context.input.question,context.input.historyResults).errors)if(!errors.some(e=>e.message===issue.message))errors.push(issue);

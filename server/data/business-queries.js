@@ -72,10 +72,17 @@ export function queryProductSupply({ skuCodes, asOf, region = null, warehouseId 
     const stock = reader('实物、合格与冻结库存', ['inventory_lots'], 'SELECT COALESCE(SUM(physical_balance),0) physical,COALESCE(SUM(balance),0) onHand,COALESCE(SUM(frozen),0) frozen FROM inventory_lots WHERE product_id=? AND warehouse_id=? AND snapshot_date=?', 'get');
     const reservations = reader('订单占用', ['allocations','order_lines','orders','shipments'], "SELECT COALESCE(SUM(a.qty),0) reserved FROM allocations a JOIN order_lines l ON l.id=a.order_line_id JOIN orders o ON o.id=a.order_id WHERE l.product_id=? AND o.warehouse_id=? AND a.at<=? AND NOT EXISTS(SELECT 1 FROM shipments s WHERE json_extract(s.body,'$.allocationId')=+a.id AND s.at<=?)", 'get');
     const plans = reader('确认待入库计划', ['inbound_plans'], 'SELECT id,qty,available_at availableAt FROM inbound_plans WHERE product_id=? AND warehouse_id=? AND snapshot_date=? ORDER BY available_at,id', 'all');
+    const productAt = reader('快照日商品目录', ['dim_product'], "SELECT id,name,json_extract(body,'$.unit') unit,json_extract(body,'$.specification') specification FROM dim_product WHERE id=? AND json_extract(body,'$.launchedAt')<=?", 'get');
+    const hasSnapshot = reader('仓库库存快照覆盖', ['inventory_lots'], 'SELECT 1 present FROM inventory_lots WHERE snapshot_date=? AND warehouse_id=? LIMIT 1', 'get');
+    const checkedWarehouses=new Set();
     const products = skuCodes.map(sku => {
-      const p = r.products.find(p => p.id === sku && p.launchedAt <= asOf);
+      const p = productAt(sku,asOf);
       if (!p) return { sku, status: 'not_found' };
       const warehouses = selected.map(w => {
+        if(!checkedWarehouses.has(w.id)){
+          if(!hasSnapshot(asOf,w.id))throw new ToolError('DATA_COVERAGE',asOf+' 的'+w.name+'缺少库存快照，无法核实所选范围的数量。');
+          checkedWarehouses.add(w.id);
+        }
         const balance = stock(sku, w.id, asOf), { reserved } = reservations(sku, w.id, stamp(asOf), stamp(asOf));
         if (reserved > balance.onHand) throw new ToolError('CHECK_FAILED', '订单占用超过合格库存，本次不发布供给数量。');
         const inbound = plans(sku, w.id, asOf).map(v => ({ ...v, status: v.availableAt <= stamp(asOf) ? 'overdue' : 'confirmed' }));

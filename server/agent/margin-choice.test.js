@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RuntimeStore} from '../ask/runtime-store.js';
 import {collectRun,planned,response} from './test-helpers.js';
-import {mockDraft} from './planner.js';
+import {normalizeDraft} from './normalize-plan.js';
+import {DEFAULT_POLICY} from '../ask/policy.js';
+import {businessDefaults} from '../ask/default-settings.js';
+import {listSkills} from '../skills/registry.js';
+import {mockExecutionDraft as mockDraft} from './planner.js';
 import {openWarehouse} from '../data/database.js';
 import {marginChoiceDraft} from './margin-choice.js';
 import {salesComparisonLead,salesMeasures} from './sales-premise.js';
@@ -10,14 +14,13 @@ import {metricComparison} from '../analytics/diagnosis.js';
 
 test('missing evidence about a proposed cause belongs in the diagnosis; real scope limitations remain pending',async t=>{
   const store=new RuntimeStore(':memory:');t.after(()=>store.close());
-  const config={provider:'openai-compatible',model:'fixture',baseURL:'https://fixture.invalid',key:'fixture'};
   const q='本月华东销售涨了，为什么毛利降了？是促销还是采购涨价？';
   const basis={field:'采购进价证据',quote:'采购涨价',reason:'缺少采购单价，采购涨价需核对采购凭证。'};
   async function plan(question,unresolved){
     const draft=mockDraft({question:q}),task=draft.understanding.tasks[0];
     task.request=question;task.unresolved=unresolved;
     for(const evidence of task.evidence)if(evidence.quote===q)evidence.quote=question;
-    return (await planned({question},{store,config,fetchImpl:async()=>response(draft)})).plan.tasks[0];
+    return normalizeDraft({draft},{input:{question},settings:{mandatoryCapabilities:['risk-check']},policy:DEFAULT_POLICY,skills:listSkills({store}),defaults:businessDefaults(store)}).tasks[0];
   }
   for(const missing of [basis,{...basis,field:'采购涨价证据',quote:'是促销还是采购涨价？'},
     {...basis,field:'promotion_evidence',quote:'促销'}, {field:'毛利指标',quote:'毛利',reason:'需确认毛利额或毛利率。'},
@@ -81,7 +84,7 @@ test('sales premise uses the measured directions and only the named metrics; una
   assert.deepEqual(salesMeasures('销量增加，毛利下降'),['sales_qty']);
   assert.deepEqual(salesMeasures('不含税销售额下降，毛利减少'),[]);
   assert.deepEqual(salesMeasures('采购价格变了吗，毛利为何下降'),[]);
-  const lead=(quantities,amounts,comparisonPeriod={start:'2026-08-02',end:'2026-08-31'})=>
+  const lead=(quantities,amounts,comparisonPeriod={start:'2026-08-01',end:'2026-08-31'})=>
     salesComparisonLead([quantities,amounts].map(([current,previous],i)=>metricComparison(ids[i],current,previous,scope,comparisonPeriod)),ids,'上月华南销售涨了，毛利降了吗');
   assert.match(lead([30,40],[300,200]),/涨的是含税销售额.*销量却下降/);
   assert.match(lead([30,30],[300,200]),/涨的是含税销售额.*销量持平/);

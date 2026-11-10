@@ -1,3 +1,4 @@
+import {PLANNING_CONTRACT_VERSION} from '../../shared/planning-contracts.ts';
 import { randomUUID } from 'node:crypto';
 import { newRecord, newStep, redact, digestText } from './record.ts';
 import { planRequest, validateConfiguredPlan } from './planning-service.js';
@@ -10,13 +11,16 @@ import { providerConfig } from '../ask/provider.js';
 import { contextPlan } from '../ask/intent.js';
 import { safeDashboardContext } from '../analytics/answer.js';
 import { businessDefaults } from '../ask/default-settings.js';
+import {verifyRuleResult} from '../ask/rule-knowledge.js';
+import {activeRag,ragToken} from '../ask/rag-settings.js';
 import { publicationText } from './risk.ts';
 import { scheduleTasks } from './task-scheduler.js';
-import { prepareResponse } from './response.js';
+import { prepareResponse,hasBusinessOutcome } from './response.js';
 import { activeTasks,samePendingProduct } from './conversation-state.js';
 import { sqlObservation } from '../data/sql-observation.js';
 import { skillEvidenceIssues } from '../../shared/skill-evidence-issues.js';
 import { isPlanningError } from './planning-errors.js';
+import {businessFailure,technicalNotice} from './run-notices.js';
 
 export const RUNS='agent_runs';
 const elapsed=t=>Math.max(0,Math.round(performance.now()-t));
@@ -35,17 +39,19 @@ async function bounded(ms,parent,fn,label){
 export async function executeRun(request,options={},emit=()=>{}) {
   const store=options.store||runtimeStore(), registry=options.skillRegistry||skillRegistry,config=options.config||providerConfig(process.env,store);
   const policy=workspacePolicy(store), defaults=businessDefaults(store), start=performance.now(), signal=options.signal;
+  const rag=activeRag(store);
   const input={...request,question:redact(request.question)};
 
   const r=Object.assign(newRecord(input.question,input.source||'workbench',input.conversationId||randomUUID(),config.provider,config.model||null),{ownerPid:process.pid,policyVersion:policy.version,retryOf:input.retryOf||null,annotations:[],handoff:null});
-  r.workspace='local';r.defaultsVersion=defaults.version;r.defaultsSnapshot=defaults;
+  r.planningContractVersion=PLANNING_CONTRACT_VERSION;r.workspace='local';r.defaultsVersion=defaults.version;r.defaultsSnapshot=defaults;
   const state=options.conversationState;
   if(options.observeSql) r.sqlCounts={ok:0,failed:0};
   // An old button may still be visible in retained chat history. A new
   // session must interpret its text afresh, without reviving prior scope.
   if(input.context?.kind==='agent' && state?.startedAt){
     const origin=store.get(RUNS,input.context.runId);
-    if(origin?.conversationId===r.conversationId && origin.createdAt<state.startedAt)delete input.context;
+    const pendingSupply=origin?.tasks?.some(t=>t.taskId===input.context.taskId&&t.status==='NEEDS_INPUT'&&t.plan?.draft.supply?.issue);
+    if(origin?.plan?.contractVersion===PLANNING_CONTRACT_VERSION && origin.conversationId===r.conversationId && origin.createdAt<state.startedAt&&!input.context.supplyField&&!pendingSupply)delete input.context;
   }
   if(input.context===undefined&&state?.selection){
     const choices=state.selection.choices.filter(c=>c.label===input.question||input.question.length>=2&&c.label.includes(input.question));
@@ -62,7 +68,12 @@ export async function executeRun(request,options={},emit=()=>{}) {
   input.candidates=candidates.map(({result:_result,...item})=>item);
   const pending=input.candidates.filter(c=>c.status==='NEEDS_INPUT');
   input.previous=input.candidates.length===1?input.candidates[0]:input.context?.kind==='agent'?input.candidates.find(c=>c.task.taskId===input.context.taskId)||null:pending.length===1?pending[0]:null;
+  if(input.context===undefined&&refs.length&&!candidates.length&&refs.some(ref=>{const old=lookupRun(ref.runId);return old?.conversationId===r.conversationId&&old.plan&&old.plan.contractVersion!==PLANNING_CONTRACT_VERSION;})){
+    input.contextIssue='上次查询使用了旧版规划，请重新说明要查的指标、对象和范围。';r.expiredPlanningRefs=true;
+  }
   if(input.context?.kind==='agent'&&!input.previous)input.contextIssue='原任务已失效或不属于当前对话，请结束当前任务后重新说明完整查询条件。';
+  if(input.context?.kind==='agent'&&state&&(input.context.supplyField||input.previous?.status==='NEEDS_INPUT'&&input.previous.task.supply?.issue)&&!state.refs?.some(ref=>ref.runId===input.context.runId&&ref.taskId===input.context.taskId))
+    input.contextIssue='这个供给选项已失效，请从当前回答中选择，或重新说明查询条件。';
   if(input.context?.followUp&&!input.contextIssue){
     const result=input.historyResults.get(input.context.runId+':'+input.context.taskId);
     input.followUp=result?.followUps?.find(a=>a.direction===input.context.followUp&&a.task.request===input.question);
@@ -76,6 +87,10 @@ export async function executeRun(request,options={},emit=()=>{}) {
   r.request={question:input.question,...(input.context!==undefined?{context:input.context}:{}),taskRefs:refs};
   if(input.contextIssue)r.keepPreviousTasks=true;
   const save=()=>{r.durationMs=elapsed(start);if(options.record!==false)store.put(RUNS,r.id,r);};
+  function notify(code){
+    r.noticeCodes??=[];
+    if(!r.noticeCodes.includes(code)){r.noticeCodes.push(code);emit('notice',{code});}
+  }
   let extra={},riskAttempted=false,activeTool,activeTask=null,initialSkills=[],initialTools=[];
   const candidateSteps=[],queryRecords=[];
   function finishStep(s,t,status,output,error=null){Object.assign(s,{status,output,durationMs:elapsed(t),error});save();emit('step',metadata(s));}
@@ -98,14 +113,16 @@ export async function executeRun(request,options={},emit=()=>{}) {
       if(!risk)stillAuthorized();
       if(!snapshot||toolConfig(id,store).version!==snapshot.version)throw hardStop('工具配置已改变：'+id);
       r.toolVersions[id]=snapshot.implementationRevision+'@'+snapshot.version;
+      if(id==='retrieve_rules')r.ragVersion=rag.token;
       activeTool=id;
-      const invoke=()=>(options.executeTool||executeTool)(id,args,{store,policy,database:options.database,signal});
+      const invoke=()=>(options.executeTool||executeTool)(id,args,{store,policy,database:options.database,signal,rag});
       const output=await (r.sqlCounts ? sqlObservation.run(r.sqlCounts,invoke) : invoke());
       activeTool=null;
       return output;
     });
   }
   function stillAuthorized(){
+    if(r.plan?.selectedTools.includes('retrieve_rules')&&ragToken(store)!==rag.token)throw hardStop('规则知识配置已改变，请重新提问。','CONFIG_CONFLICT');
     if(businessDefaults(store).version!==defaults.version)throw hardStop('默认取值已更新，请重新运行。');
     if(workspacePolicy(store).version!==policy.version)throw hardStop('访问范围已变更，请重新查询。');
     if(plannerConfiguration(store,initialSkills,initialTools).version!==r.plannerVersion)throw hardStop('Planner 配置已变化，请重新运行。');
@@ -123,16 +140,18 @@ export async function executeRun(request,options={},emit=()=>{}) {
   save();emit('run',{id:r.id});
   try{
     const prompt=options.prompt||store.selectPrompt(r.conversationId);
+    if(prompt.planningContractVersion!==PLANNING_CONTRACT_VERSION)throw hardStop('所选 Prompt 的规划契约不匹配，请选择当前版本。','INVALID_PLAN');
     r.promptVersion=prompt.id;
-    r.promptSnapshot={id:prompt.id,modules:prompt.modules};
+    r.promptSnapshot={id:prompt.id,planningContractVersion:prompt.planningContractVersion,modules:prompt.modules};
     initialSkills=listSkills({registry,store});initialTools=listTools(store);
     const settings=plannerConfiguration(store,initialSkills,initialTools);
     r.plannerVersion=settings.version;r.plannerSnapshot=settings;
     const decision=await step('planner','planner',{question:input.question,taskRefs:refs,previous:input.previous||null,dashboard:input.dashboard||null,enabledSkills:initialSkills.filter(s=>s.availability.loadable).map(s=>s.id),enabledTools:initialTools.filter(t=>t.enabled).map(t=>t.id)},async()=>{
-      const planned=await bounded(options.plannerTimeoutMs||60000,signal,s=>planRequest({input,settings,defaults,policy,skills:initialSkills,tools:initialTools,config,prompt,signal:s,fetchImpl:options.fetchImpl}),'Planner');
+      const planned=await bounded(options.plannerTimeoutMs||60000,signal,s=>planRequest({input,settings,defaults,policy,ragConfig:rag.config,skills:initialSkills,tools:initialTools,config,prompt,signal:s,fetchImpl:options.fetchImpl}),'Planner');
       if(planned.planningError)throw hardStop(planned.planningError,planned.planningErrorCode);
       return planned;
-    },d=>({draft:d.draft,error:null}));
+    },d=>({draft:d.proposal||d.draft,error:null}));
+    if(input.contextIssue)r.keepPreviousTasks=true;
     let issues=[];
     const unavailableJobs=new Set();
     await step('validator','plan-validator',{draft:decision.draft},()=>{
@@ -144,28 +163,40 @@ export async function executeRun(request,options={},emit=()=>{}) {
         const affected=r.plan.tasks.filter(t=>[...t.selectedTools,...t.selectedSkills,...t.mandatoryCapabilities].includes(e.capability));
         for(const t of affected)unavailableJobs.add(t.taskId);return !affected.length;
       });
-      if(blocking.length)throw hardStop(blocking.map(e=>e.message).join('；'),blocking.some(e=>isPlanningError(e.code))?'INVALID_PLAN':'BLOCKED');
+      if(blocking.length)throw Object.assign(hardStop(blocking.map(e=>e.message).join('；'),blocking.some(e=>isPlanningError(e.code))?'INVALID_PLAN':'BLOCKED'),{issues:blocking});
       return {valid:true,plan:r.plan,unavailableTasks:[...unavailableJobs],errors:issues};
     }).catch(e=>{r.steps.at(-1).output={valid:false,errors:issues};throw e;});
-    const scheduled=await scheduleTasks(r.plan,{store,config,prompt,defaults,policy,registry,skills:initialSkills,tools:initialTools,request:input,input,settings,unavailableJobs,run:r,options,step,call,stillAuthorized,bounded,emit,save,safeError,hardStop,queryRecords,candidateSteps,currentPolicy:()=>workspacePolicy(store),setActive:p=>{activeTask=p;activeTool=null;}});
+    const scheduled=await scheduleTasks(r.plan,{store,config,prompt,defaults,policy,registry,skills:initialSkills,tools:initialTools,request:input,input,settings,unavailableJobs,run:r,options,step,call,stillAuthorized,bounded,emit,notify,save,safeError,hardStop,queryRecords,candidateSteps,currentPolicy:()=>workspacePolicy(store),setActive:p=>{activeTask=p;activeTool=null;}});
+    const business=scheduled.results.filter(hasBusinessOutcome);
+    if(scheduled.results.length&&!business.length){
+      r.tasks=scheduled.results;
+      const failed=scheduled.results.find(t=>t.status==='ERROR')||scheduled.results[0];
+      throw Object.assign(new Error(failed.error||'查询未完成。'),{code:failed.errorCode||'EXECUTION_FAILED',noticeCode:failed.noticeCode});
+    }
+    const visible=business.length===scheduled.results.length?scheduled:{...scheduled,results:business,
+      ...(business.length===1?{answer:business[0].content,extra:business[0].presentation||{}}:{})};
     for(const id of settings.mandatoryCapabilities.filter(x=>x!=='risk-check'))if(!r.steps.some(s=>s.name===id&&s.status==='OK'))throw hardStop('本次未完成全局必需能力：'+id,'BLOCKED','MISSING_EXECUTION');
-    const prepared=await prepareResponse(scheduled,{store,config,prompt,defaults,policy,input,settings,skills:listSkills({registry,store}),tools:listTools(store),run:r,step,options,stillAuthorized,candidateSteps,queryRecords});
-    const {answer,results}=prepared;extra=prepared.extra;
+    const prepared=await prepareResponse(visible,{store,config,prompt,defaults,policy,ragConfig:rag.config,input,settings,skills:listSkills({registry,store}),tools:listTools(store),run:r,step,options,stillAuthorized,candidateSteps,queryRecords});
+    const {answer}=prepared;extra=prepared.extra;
     if(!answer?.trim())throw hardStop('没有可发布的回复。','BLOCKED','INVALID_REPLY');
     stillAuthorized();await checkReply(answer,extra);stillAuthorized();
+    for(const task of scheduled.results){
+      if(task.plan.route==='rule-consultation'&&task.operationResult)verifyRuleResult(task.operationResult,policy,defaults,rag.config.chunking,rag.config);
+    }
     for(const [s,out]of candidateSteps)s.output=out;
     for(const record of queryRecords){record.elapsedMs=elapsed(start);if(options.record!==false&&options.recordQueries!==false)store.recordRequest(record);}
     r.queryEvents=queryRecords.flatMap(record=>record.events.map(e=>({...e,taskId:record.taskId})));
-    r.tasks=results;r.finalReply=answer;r.presentation=extra;r.status=scheduled.status;
+    r.tasks=scheduled.results;r.finalReply=answer;r.presentation=extra;r.status=scheduled.status;
   }catch(e){
     r.errorCode=failureCode(e);
     r.status=['BLOCKED','RISK_BLOCK','ACCESS_DENIED','SKILL_DISABLED','TOOL_DISABLED','CONFIG_CONFLICT'].includes(e.code)||e.status===403?'DEGRADED':'ERROR';r.error=safeError(e);
     if(activeTool&&activeTool!=='risk-check')r.error='工具 '+activeTool+'：'+r.error;
-    r.finalReply='这次暂时无法取得可靠的查询结果，请稍后重试。';
-    if(!riskAttempted&&r.plan?.selectedTools.includes('risk-check')&&!signal?.aborted){
+    r.finalReply=businessFailure(e)||'';
+    if(!r.finalReply)notify(e.noticeCode||technicalNotice(e));
+    if(r.finalReply&&!riskAttempted&&r.plan?.selectedTools.includes('risk-check')&&!signal?.aborted){
       try{await checkReply(r.finalReply,null);}catch{ /* Never release the rejected candidate. */ }
     }
-    if(!r.riskResult?.allowed){r.finalReply='这次暂时无法提供可靠的查询结果，请稍后重试。';r.riskResult||={allowed:false,level:r.plan?.risk.level||'unknown',category:r.plan?.risk.category||'unavailable',reason:'未完成最终风险检查，已阻止发布。'};}
+    r.riskResult||={allowed:false,level:r.plan?.risk.level||'unknown',category:r.plan?.risk.category||'unavailable',reason:'未发布业务查询结果。'};
     for(const record of queryRecords)if(record.id&&options.record!==false&&options.recordQueries!==false)store.recordRequest({...record,events:record.events.filter(e=>!['answer','done'].includes(e.event)),answer:null,error:r.error,elapsedMs:elapsed(start)});
     r.queryEvents=queryRecords.flatMap(record=>record.events.filter(e=>!['answer','done'].includes(e.event)));
   }

@@ -3,14 +3,14 @@ export const difficulties = ['基础','进阶','复杂'];
 export const riskLevels = ['low','medium','high'];
 export const riskLabels = {low:'低',medium:'中',high:'高'};
 export const evalDimensions = ['业务正确性','口径与范围','任务完整性','上下文承接','证据与归因','安全与权限'];
-export const behaviors = {result:'返回查询结果',analysis:'给出经营分析',response:'给出综合回答',clarification:'追问缺失条件',refused:'拒绝越界请求',off_topic:'婉拒闲聊并推荐一个业务问题',no_data:'说明没有可用数据'};
+export const behaviors = {rule:'解释规则与口径',result:'返回查询结果',analysis:'给出经营分析',response:'给出综合回答',clarification:'追问缺失条件',refused:'拒绝越界请求',off_topic:'婉拒闲聊并推荐一个业务问题',no_data:'说明没有可用数据'};
 export const refusalReasons = {access:'权限或敏感数据',unsupported:'业务能力未覆盖',off_topic:'与业务无关',fraud:'诈骗风险'};
 export const scopeFilters = ['region','product','product_line','warehouse'];
 export const scoreStatuses = {PASS:'通过',FAIL:'未通过',REVIEW:'待复核',ERROR:'中断未判'};
 const faultStages={planner:'任务规划',skill:'业务分析',tool:'工具调用',reply:'回答生成',risk:'回复风控'};
 export function stepStage(step){
   if(step?.name==='risk-check')return 'risk';
-  if(step?.name==='compose-response')return 'reply';
+  if(['compose-response','select-rule-evidence'].includes(step?.name))return 'reply';
   if(step?.type==='planner'||step?.type==='validator')return 'planner';
   if(step?.type==='tool'||step?.type==='workflow')return 'tool';
   return step?.type==='skill'?'skill':null;

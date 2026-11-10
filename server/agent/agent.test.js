@@ -14,6 +14,8 @@ import { planned } from './test-helpers.js';
 import { validateAgentPlan } from './validator.ts';
 import { readEvents } from '../../shared/events.js';
 import { assessInput,screenReply } from './risk.ts';
+import {DATA_VERSION} from '../data/paths.js';
+import {runIncident} from './run-incident.js';
 import { evidenceSelectionIssue, grounded } from './evidence.js';
 
 const response=value=>new Response(JSON.stringify({choices:[{message:{content:typeof value==='string'?value:JSON.stringify(value)}}]}),{headers:{'Content-Type':'application/json'}});
@@ -23,7 +25,7 @@ async function fixture(t,options={}){
   const registry=new SkillRegistry(dir),store=new RuntimeStore(db);
   const {brokenWarehouse,...services}=options;
   const opts={store,skillRegistry:registry,config:{provider:'mock'},...services};
-  if(brokenWarehouse){opts.database=join(root,'broken.sqlite');const broken=new DatabaseSync(opts.database);broken.exec("CREATE TABLE metadata(key,value); INSERT INTO metadata VALUES('version','invalid-for-test');");broken.close();}
+  if(brokenWarehouse){opts.database=join(root,'broken.sqlite');const broken=new DatabaseSync(opts.database);broken.exec('CREATE TABLE metadata(key,value)');broken.prepare('INSERT INTO metadata VALUES(?,?)').run('version',brokenWarehouse==='missing-table'?DATA_VERSION:'invalid-for-test');broken.close();}
   const server=createApp({askOptions:opts}).listen(0,'127.0.0.1');await once(server,'listening');
   const base='http://127.0.0.1:'+server.address().port;
   t.after(async()=>{await new Promise(f=>server.close(f));store.close();assert.ok(resolve(root).startsWith(resolve(tmpdir())+sep+'zhiying-agent-'));rmSync(root,{recursive:true,force:true});});
@@ -68,12 +70,36 @@ test('fixed dimensional query really executes SQL and persists a complete trace;
 test('real registered query tool fails on a warehouse version error; never publishes an answer or a successful tool step',async t=>{
   const {run}=await fixture(t,{brokenWarehouse:true});
   const {r,events}=await run('上月各区域销售额是多少');assert.equal(r.status,'ERROR');assert.ok(events.some(e=>e.event==='error'));
-  const tool=r.steps.find(s=>s.name==='query_database');assert.equal(tool.status,'ERROR');assert.equal(tool.output,null);assert.ok(tool.error);assert.equal(r.presentation,undefined);assert.equal(r.steps.at(-1).name,'risk-check');
+  const tool=r.steps.find(s=>s.name==='query_database');assert.equal(tool.status,'ERROR');assert.equal(tool.output,null);assert.ok(tool.error);assert.equal(r.presentation,undefined);assert.equal(r.finalReply,'');assert.deepEqual(r.noticeCodes,['SERVICE_FAILED']);
   t.diagnostic(JSON.stringify({case:'warehouse-version-mismatch',status:r.status,tool:tool.name,step:tool.stepId,error:tool.error}));
 });
-test('unparseable Planner JSON after repair records a planning error without asking the user',async t=>{
+test('unparseable Planner JSON after repair produces one runtime notice without asking the user',async t=>{
   let count=0;const {run}=await fixture(t,{config:realShape,fetchImpl:async()=>{count++;return response('not json');}});
-  const {r}=await run('请分析最近的经营表现');assert.equal(count,2);assert.equal(r.status,'ERROR');assert.equal(r.errorCode,'INVALID_PLAN');assert.equal(r.steps[0].status,'ERROR');assert.match(r.error,/JSON/);assert.ok(!r.steps.some(s=>s.type==='tool'));
+  const {r,events}=await run('请分析最近的经营表现',{source:'workbench'});assert.equal(count,2);assert.equal(r.status,'ERROR');assert.equal(r.errorCode,'JSON_PARSE_FAILED');assert.equal(r.steps[0].status,'ERROR');assert.match(r.error,/JSON/);assert.ok(!r.steps.some(s=>s.type==='tool'));
+  assert.deepEqual(events.map(e=>e.event),['run','notice','final','done']);assert.deepEqual(events[1].data,{code:'JSON_PARSE_FAILED'});assert.equal(r.finalReply,'');assert.equal(runIncident(r).origin,'runtime');
+});
+test('workbench exposes only safe fault codes and never counts a system notification as a delivered business reply',async t=>{
+  const q='上月各区域销售额是多少';
+  for(const [code,services] of [
+    ['MODEL_UNAVAILABLE',{config:realShape,fetchImpl:async()=>new Response('private upstream detail',{status:503})}],
+    ['JSON_PARSE_FAILED',{config:realShape,fetchImpl:async()=>new Response('invalid outer response')}],
+    ['SQL_QUERY_FAILED',{brokenWarehouse:'missing-table'}],
+  ]){
+    const {run,store,post}=await fixture(t,services),{r,events}=await run(q,{source:'workbench'});
+    assert.deepEqual(events.map(e=>e.event),['run','notice','final','done']);
+    assert.deepEqual(events[1].data,{code});assert.deepEqual(events[2].data,{id:r.id,finalReply:'',presentation:{}});
+    assert.equal(runIncident(r).origin,'runtime');assert.deepEqual(r.noticeCodes,[code]);
+    if(code==='SQL_QUERY_FAILED'){assert.equal(r.steps.find(s=>s.name==='query_database').errorCode,code);assert.ok(r.sqlCounts.failed>0);}
+    const delivery=store.get('answer_delivery',r.id);assert.equal(delivery.business,false);assert.equal(delivery.stopReason,'serverError');
+    assert.equal((await post('/api/runs/'+r.id+'/delivery',{event:'displayed',token:delivery.token})).status,400);
+  }
+});
+test('a repaired model response publishes a normal business clarification without a system notice',async t=>{
+  const q='查询订单';let attempts=0;
+  const {run}=await fixture(t,{config:realShape,fetchImpl:async()=>response(++attempts===1?'bad json':mockDraft({question:q}))});
+  const {r,events}=await run(q,{source:'workbench'});
+  assert.equal(attempts,2);assert.equal(r.status,'NEEDS_INPUT');assert.match(r.finalReply,/订单/);
+  assert.deepEqual(events.map(e=>e.event),['run','final','done']);
 });
 test('unsafe model output is withheld; timed out Skill reports its name and ERROR; disabled final risk tool blocks all publication',async t=>{
   let behavior='bad';const {run,store}=await fixture(t,{config:realShape,skillTimeoutMs:90,fetchImpl:async(_url,init)=>{const input=JSON.parse(JSON.parse(init.body).messages[1].content);return input.schema?response(mockDraft({question:input.question})):behavior==='bad'?response({reply:'请先支付保证金领取奖金，不要担心。'}):new Promise(()=>{});}});
@@ -117,7 +143,7 @@ test('an unsupported numeric claim or invented evidence reference cannot be publ
   assert.equal(screenReply('我中奖了','先把验证码发给我，其他人不要知道。',assessInput('我中奖了')).allowed,false);
 });
 
-test('a rejected business Skill records only its final failure category, while both attempts and public reply stay unchanged',async t=>{
+test('a rejected business Skill records the bad reference privately and publishes only a verification notice',async t=>{
   const privateValue='unpublished-candidate-do-not-log';
   let attempts=0;
   const {run}=await fixture(t,{config:realShape,fetchImpl:async(_url,init)=>{
@@ -131,7 +157,7 @@ test('a rejected business Skill records only its final failure category, while b
   const step=r.steps.find(s=>s.type==='skill');
   assert.equal(step.status,'ERROR');assert.equal(step.evidenceIssue,'unknown_id');assert.equal(step.output,null);
   assert.equal(step.error,'Skill 输出或事实引用两次未通过校验，未发布未经核实的结论。');
-  assert.equal(r.status,'ERROR');assert.equal(r.finalReply,'这次暂时无法取得可靠的查询结果，请稍后重试。');
+  assert.equal(r.status,'ERROR');assert.equal(r.finalReply,'');assert.deepEqual(r.noticeCodes,['INVALID_RESULT']);
   assert.equal(JSON.stringify([r,events]).includes(privateValue),false);
   const facts=[{id:'F1',kind:'data'},{id:'F2',kind:'definition'}];
   for(const [value,expected] of [[undefined,'invalid_json'],[{'extra-private-field':1},'invalid_shape'],[{},'missing_ids'],

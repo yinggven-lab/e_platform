@@ -1,7 +1,9 @@
+import {dateAt} from '../../shared/dates.js';
 import { productMentions } from '../data/entities.js';
 import { INITIAL_DEFAULTS, timeDefault } from '../../shared/business-defaults.js';
 import Ajv from 'ajv';
 import { DATA_PROFILE } from '../../shared/data-profile.js';
+import { warehouseAnalysisIssue } from '../../shared/dashboard-config.js';
 import { AS_OF, products, warehouses, metrics, dimensions, allowedDimensions, emptyPlan } from './catalog.js';
 import { methodsSchema, methodsForMetrics, resolveMethods } from '../../shared/calculation-methods.js';
 import { explicitAnswerIntent } from '../../shared/answer-presentation.js';
@@ -27,7 +29,7 @@ export const planSchema = {
     analysis: { anyOf: [{ type: 'null' }, { type: 'object', additionalProperties: false, required: ['metric', 'focus', 'subject'], properties: {
       metric: { enum: ['net_revenue', 'gross_profit', 'gross_margin', 'fulfillment', 'average_cycle', 'overdue_orders', 'shortage_skus', 'turnover_days', 'half_life_cost', 'slow_stock_cost'] },
       focus: { enum: ['result', 'performance', 'attribution', 'method', 'action', 'orders', 'loss'], description:'result 只取值；performance 评价表现、方向或变化；attribution 核对并解释原因。' },
-      subject: { enum: ['standard', 'abc', 'coverage', 'arrival', 'priority'] },
+      subject: { enum: ['standard', 'abc', 'coverage', 'arrival', 'priority'], description: 'ABC 按区域内商品的净销售收入分类；可以查看其中的商品，单仓分类不在支持范围。' },
     } }] },
   },
 };
@@ -41,6 +43,14 @@ function monthRange(year, month) {
   return { start: `${year}-${String(month).padStart(2, '0')}-01`, end: new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10) };
 }
 export function parsedTime(q) {
+  if(!q)return null;
+  const days=[...q.matchAll(/(?:(20\d{2})年)?(\d{1,2})月(\d{1,2})[日号]/gu)].map(([,y,m,d])=>(y||AS_OF.slice(0,4))+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'));
+  if(days.length)return {start:days[0],end:days.at(-1)};
+  if(/前天|昨天|昨日/.test(q)){const day=dateAt(/前天/.test(q)?-2:-1,AS_OF);return {start:day,end:day};}
+  const period=parsePeriod(q);
+  return period&&/月末|月底|季末|最后一天/u.test(q)?{start:period.end,end:period.end}:period;
+}
+function parsePeriod(q){
   const dates = q.match(/\d{4}-\d{2}-\d{2}/g);
   if (dates?.length) return { start: dates[0], end: dates.at(-1) };
   const ym = q.match(/(20\d{2})[年-](\d{1,2})(?:月|\b)/);
@@ -177,7 +187,8 @@ function clarifyAnalysis(plan) {
   if (f.product && !products.some(p => p.id === f.product) || f.warehouse && !warehouses.some(w => w.id === f.warehouse)) return fail('商品或仓库未在数据字典中找到，请重新指定。');
   if (f.region && f.warehouse && warehouses.find(w => w.id === f.warehouse)?.region !== f.region) return fail('区域与仓库不属于同一范围，请重新选择。');
   const inventory = ['shortage_skus', 'half_life_cost', 'slow_stock_cost', 'turnover_days'].includes(a.metric);
-  if (f.warehouse && (!inventory || a.metric === 'turnover_days')) return fail('该分析尚不支持按仓库计算，请改为区域或商品范围。');
+  const warehouseIssue = warehouseAnalysisIssue(a.metric, a.subject, f.warehouse);
+  if (warehouseIssue) return { content: warehouseIssue, choices: [] };
   const validDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
   if (!validDate(plan.time.start) || !validDate(plan.time.end) || plan.time.start > plan.time.end) return fail('请选择有效的分析日期范围。');
   if (inventory && a.metric !== 'turnover_days' && plan.time.start !== plan.time.end) return { content: '库存风险按一个时点计算，请选择快照日期；不会累计多个日期的库存。', choices: [choice('当前'), choice('2026-10-24')] };

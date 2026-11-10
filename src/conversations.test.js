@@ -68,6 +68,7 @@ test('chat keeps the complete business reply and follow-up reference without exe
     ['progress',{message:'planner · RUNNING'}],
     ['risk',{allowed:true}],
     ['error',{message:'缺少必要工具：query_database'}],
+    ['notice',{code:'SQL_QUERY_FAILED'}],
   ];
   for(const [event,data]of diagnosticEvents)assert.equal(applyAgentEvent(session,'turn',event,data,at),session);
   assert.equal(session.messages.length,0);
@@ -76,7 +77,8 @@ test('chat keeps the complete business reply and follow-up reference without exe
   const content='库存快照与毛利期间分别保留。'.repeat(100);
   const context={kind:'agent',runId:'r1',taskId:'t2'};
   const answer={kind:'response',content,details:[],suggestions:[{label:'按月查看毛利率',question:'按月查看',context}]};
-  session=applyAgentEvent(session,'turn','final',{finalReply:content,presentation:{answer,context},status:'PARTIAL',route:'composite',validationErrors:[{message:'内部状态'}]},at);
+  assert.equal(applyAgentEvent(session,'turn','final',{id:'failed',finalReply:'',presentation:{}},at),session);
+  session=applyAgentEvent(session,'turn','final',{id:'r1',finalReply:content,presentation:{answer,context},status:'PARTIAL',route:'composite',validationErrors:[{message:'内部状态'}]},at);
   session=applyAgentEvent(session,'turn','done',{id:'r1',durationMs:123},at);
   const message=session.messages[0];
   assert.equal(message.content,content);

@@ -1,0 +1,78 @@
+{
+  "metric_inventory.md": {
+    "use": "business", "groups": ["inventory"],
+    "sections": [
+      {"section":"合格现存库存","metrics":["on_hand"],"aliases":["库里现货","冻结量","能分给订单","最低剩余效期"]},
+      {"section":"在途与关联","metrics":["in_transit"],"aliases":["在路上的货","来货","待入库","已到没收货"]},
+      {"section":"订单占用与未占用合格库存","metrics":["on_hand"],"rules":["inventory-reservation"],"aliases":["预留","留货","留的货","留给客户","锁货","转售","卖给别人","可售量","解除占用"],"scopeNotes":["解除占用或转售的授权需要相应的业务制度"]},
+      {"section":"数据时间","aliases":["库存快照","数据更新","实时库存"]},
+      {"section":"预警","metrics":["half_life_cost","turnover_days"],"aliases":["保质期预警","库存监测"],"groups":["inventory","finance"]}
+    ]
+  },
+  "metric_sales_amount.md": {
+    "use": "business", "groups": ["finance"],
+    "sections": [
+      {"section":"定义与公式","metrics":["sales_amount"],"aliases":["退货","销售额","打折","售后折让","确认收入"]},
+      {"section":"范围与来源","metrics":["sales_amount"],"aliases":["销售额来源","整数分","销售额覆盖"]},
+      {"section":"销量","metrics":["sales_qty"],"aliases":["销售数量","箱数"]}
+    ]
+  },
+  "metric_gross_margin.md": {
+    "use": "business", "groups": ["finance"],
+    "sections": [
+      {"section":"公式","metrics":["gross_margin","gross_profit","net_revenue"],"aliases":["分子","分母","怎么算","毛利公式"]},
+      {"section":"取值","metrics":["gross_margin","gross_profit","net_revenue"],"aliases":["计价方式","实际成本","标准成本","折让"]},
+      {"section":"期间比较","metrics":["gross_margin"],"aliases":["百分点","前期","毛利环比"]},
+      {"section":"约束","metrics":["gross_margin","gross_profit","net_revenue"],"aliases":["零收入","净收入为零","负收入","成本缺失","平均毛利率"]}
+    ]
+  },
+  "metric_expense_ratio.md": {
+    "use": "business", "groups": ["finance"],
+    "sections": [
+      {"section":"定义","metrics":["expense_ratio","expense","revenue"],"aliases":["经营费用","费用率分母","仓配费用"]},
+      {"section":"粒度与查询","metrics":["expense_ratio","expense","revenue"],"aliases":["费用分摊","单个商品","单日费用"]},
+      {"section":"期间比较","metrics":["expense_ratio","expense","revenue"],"aliases":["未满整月","月未结束","当月累计"]}
+    ]
+  },
+  "metric_operations.md": {
+    "use": "business", "groups": ["inventory"],
+    "sections": [
+      {"section":"履约率","metrics":["fulfillment"],"aliases":["按时率","迟发","历史履约"],"groups":["fulfillment"]},
+      {"section":"平均履约周期","metrics":["average_cycle"],"aliases":["平均发货天数"],"groups":["fulfillment"]},
+      {"section":"逾期待发订单","metrics":["overdue_orders"],"aliases":["积压","迟发补齐"],"groups":["fulfillment"]},
+      {"section":"供给缺口商品","metrics":["shortage_skus"],"aliases":["安全库存","缺货商品"]},
+      {"section":"订单缺口量","metrics":["order_gap_qty"],"aliases":["交货缺口"]},
+      {"section":"预计缺口量","metrics":["supply_gap_qty"],"aliases":["预测缺货","缺货概率"]},
+      {"section":"库存覆盖天数","metrics":["coverage_days"],"aliases":["库存撑几天","可用天数"]},
+      {"section":"去重风险库存成本","metrics":["risk_inventory_cost"],"aliases":["重叠库存","风险去重","估算损失"]},
+      {"section":"库存周转天数","metrics":["turnover_days"],"aliases":["库存周转"]},
+      {"section":"过半效期库存","metrics":["half_life_cost"],"aliases":["保质期过半"]},
+      {"section":"呆滞风险库存","metrics":["slow_stock_cost"],"aliases":["滞销","呆滞批次"]},
+      {"section":"预警范围","rules":["supply-window"],"aliases":["补货提前期"]},
+      {"section":"需求规则","rules":["supply-demand"],"aliases":["季节备货","需求基线"]},
+      {"section":"优先级规则","rules":["supply-priority"],"aliases":["处理先后","紧急"]},
+      {"section":"分配规则","rules":["supply-allocation"],"aliases":["分货","留货","留的货","先到期先用","承诺顺序","跨仓调拨"]},
+      {"section":"毛利预警","rules":["margin"],"aliases":["毛利率阈值"],"groups":["finance"]},
+      {"section":"履约预警","rules":["fulfillment"],"aliases":["履约率阈值"],"groups":["fulfillment"]},
+      {"section":"效期预警","rules":["half-life"],"aliases":["保质期预警"]},
+      {"section":"呆滞识别","rules":["slow-stock"],"aliases":["呆滞规则"]},
+      {"section":"ABC 分类","rules":["abc"],"aliases":["ABC类别","ABC分级"],"groups":["inventory","finance"]}
+    ]
+  },
+  "dict_tables.md": {
+    "use": "dictionary", "groups": ["finance","inventory","fulfillment"],
+    "sections": [
+      {"section":"销售与财务"},
+      {"section":"库存与补货"},
+      {"section":"关联约定"},
+      {"section":"共用事实"}
+    ]
+  },
+  "rule_sensitive.md": {
+    "use": "access_policy", "groups": [],
+    "sections": [
+      {"section":"允许"},
+      {"section":"拒绝与澄清"}
+    ]
+  }
+}

@@ -1,10 +1,7 @@
 // Explicit projections of structured business facts. No model text, arbitrary
 // JavaScript, guessed identifiers, Cartesian expansion, or first-item fallback.
-export const referenceFields = {
-  query_orders:['asOf','orders.*.orderId','orders.*.rows.*.sku','orders.*.warehouseId','orders.*.region'],
-  query_product_supply:['asOf','products.*.sku','products.*.warehouses.*.warehouseId','products.*.warehouses.*.region'],
-  query_database:['rows.*.region','rows.*.sku'],
-};
+import {recipes} from './operation-catalog.js';
+export const referenceFields=Object.fromEntries(Object.values(recipes).filter(r=>r.outputs).map(r=>[r.tools.at(-1),Object.values(r.outputs)]));
 const forbidden=new Set(['__proto__','prototype','constructor']);
 export const fieldValue=(root,path)=>path.split('.').reduce((v,k)=>v!=null&&!forbidden.has(k)&&Object.hasOwn(v,k)?v[k]:undefined,root);
 const targetKind=field=>/^calls\.\d+\.input\.(orderIds|skuCodes)$/.test(field)?'many':/^calls\.\d+\.input\.(asOf|region|warehouseId|plan\.filters\.(region|product|warehouse|product_line)|plan\.time\.(start|end)|scope\.(start|end|region|product|product_line))$/.test(field)?'one':null;

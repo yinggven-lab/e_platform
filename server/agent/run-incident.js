@@ -17,7 +17,7 @@ export function runIncident(run){
 
   const validator=failed.find(s=>s.type==='validator');
   const invalid=(validator?.output?.errors||run.validationErrors||[]).find(v=>isPlanningError(v.code)||v.code==='PLANNER_NOT_ALLOWED');
-  const brokenStep=failed.find(s=>productFaults.has(s.errorCode)||s.evidenceIssue);
+  const brokenStep=failed.find(s=>productFaults.has(s.errorCode)||(s.evidenceIssue&&s.errorCode!=='JSON_PARSE_FAILED'));
   if(validator&&invalid)return issue('agent',validator,invalid.message);
   if(brokenStep)return issue('agent',brokenStep,brokenStep.error||run.error);
   const brokenTask=run.tasks?.find(t=>t.status==='ERROR'&&productFaults.has(t.errorCode));

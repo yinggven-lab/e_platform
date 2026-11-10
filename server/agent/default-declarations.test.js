@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeDraft } from './normalize-plan.js';
-import { mockDraft } from './planner.js';
+import { mockExecutionDraft as mockDraft, mockDraft as businessDraft } from './planner.js';
+import {compileProposal} from './business-tasks.js';
 import { DEFAULT_POLICY } from '../ask/policy.js';
 import { AS_OF } from '../ask/catalog.js';
 import { INITIAL_DEFAULTS, timeDefault } from '../../shared/business-defaults.js';
@@ -32,8 +33,12 @@ test('default declarations on query periods, boundaries and snapshots use the sa
     assert.deepEqual(plan.tasks[0].draft.calls[0].input.plan.time,timeDefault([], 'sales',defaults.values));
   }
   for(const q of ['查询订单HRXC0000031579','查询商品供给0104011001']){
-    const draft=mockDraft({question:q}),task=draft.understanding.tasks[0];task.calls[0].input.asOf=null;task.evidence.push(declared('calls.0.input.asOf'));
-    const plan=normalize(draft,q);assert.equal(plan.disposition,'execute');assert.equal(plan.tasks[0].draft.calls[0].input.asOf,AS_OF);
+    const draft=mockDraft({question:q}),task=draft.understanding.tasks[0];
+    if(task.operation){assert.equal(task.arguments.asOf,undefined);}
+    else{task.calls[0].input.asOf=null;task.evidence.push(declared('calls.0.input.asOf'));}
+    const plan=normalize(task.operation?compileProposal(draft,{question:q}):draft,q);
+    assert.equal(plan.disposition,'execute');assert.equal(plan.tasks[0].draft.calls[0].input.asOf,AS_OF);
+    assert.ok(plan.tasks[0].draft.evidence.some(e=>e.field==='calls.0.input.asOf'&&e.version===defaults.version&&e.source==='default'));
   }
 });
 
@@ -74,7 +79,7 @@ test('quoted periods keep priority over absent defaults, and conflicting declara
 
 test('overview executes real query and signal tools with defaulted model scope',async t=>{
   const store=new RuntimeStore(':memory:');t.after(()=>store.close());
-  const draft=mockDraft({question});draft.understanding.tasks[0].evidence.push({field:'calls.1.input.scope',source:'default',version:'initial'});
+  const draft=businessDraft({question});
   const result=await collectRun(question,{store,config:{provider:'openai-compatible',model:'fixture',baseURL:'https://fixture.invalid',key:'fixture'},fetchImpl:async(_url,init)=>{
     const input=JSON.parse(JSON.parse(init.body).messages[1].content);
     return response(input.schema?draft:Object.hasOwn(input,'prior')?{summaryIds:input.facts.filter(f=>['data','comparison','headline'].includes(f.kind)).slice(0,3).map(f=>f.id)}:{paragraphs:[input.facts.filter(f=>f.required).map(f=>f.id)]});

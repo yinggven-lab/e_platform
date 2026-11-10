@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {RuntimeStore} from '../ask/runtime-store.js';
 import {executeRun} from './runner.js';
 import {localContinuation} from './conversation-state.js';
-import {planned,queryDraft,response} from './test-helpers.js';
+import {planned,queryDraft,executionFixture,response} from './test-helpers.js';
 import {rulePlan} from '../ask/plan.js';
 
 test('typed cost, region and date edits keep the published scope; unrelated questions start fresh',async t=>{
@@ -31,13 +31,13 @@ test('typed cost, region and date edits keep the published scope; unrelated ques
 test('a sparse Planner continuation is merged before business defaults; clearing a filter or starting over is explicit',async t=>{
   const store=new RuntimeStore(':memory:');t.after(()=>store.close());
   const q='上季度华东原料B销售额和毛利率',old=rulePlan(q);old.methods.sales_cost='standard';
-  const previous={task:queryDraft(old,q).understanding.tasks[0],status:'SUCCESS'};
+  const previous={runId:"earlier",task:executionFixture(old,q).understanding.tasks[0],status:'SUCCESS'};
   const config={provider:'openai-compatible',baseURL:'https://model.example/v1',model:'recorded-protocol',key:'test'};
   async function decide(question,action='continue_task'){
     const sparse=rulePlan('毛利率');
     sparse.time={start:null,end:null};sparse.methods={};sparse.filters.region='华南';
     const draft=queryDraft(sparse,question,{previous:previous.task,action});
-    draft.understanding.tasks[0].evidence=[{field:'calls.0.input.plan.filters.region',source:'user',quote:'华南'}];
+    draft.understanding.tasks[0].evidence=[{field:'region',source:'user',quote:'华南'}];
     const result=await planned({question,previous,candidates:[previous]},{store,config,fetchImpl:async()=>response(draft)});
     assert.equal(result.plan.disposition,'execute',result.plan.response?.content);assert.deepEqual(result.errors,[]);
     return result.plan.steps[0].input.plan;

@@ -1,0 +1,2077 @@
+{
+  "protocol": {
+    "caseSetSha256": "a5e65960fef39f5ebc7d72656eac20dfbdcb8accf7a223677af5231d4fe973d9",
+    "corpusSha256": "58146044f33c270bba070ad9ed43fb52d865ee44f935e81175cf5ee473385347",
+    "model": {
+      "model": "Xenova/bge-small-zh-v1.5",
+      "revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
+      "dtype": "int8",
+      "dimensions": 512
+    },
+    "channelK": 8,
+    "rrfConstant": 60,
+    "baseline": {
+      "size": 400,
+      "overlap": 60,
+      "topK": 3
+    },
+    "layouts": [
+      {
+        "size": 400,
+        "overlap": 60
+      },
+      {
+        "size": 160,
+        "overlap": 0
+      },
+      {
+        "size": 160,
+        "overlap": 24
+      },
+      {
+        "size": 100,
+        "overlap": 0
+      },
+      {
+        "size": 100,
+        "overlap": 15
+      }
+    ],
+    "cutoffs": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "calibration": [
+      "R21",
+      "R22",
+      "R23",
+      "R24",
+      "R28"
+    ],
+    "confirmation": [
+      "R25",
+      "R26",
+      "R27",
+      "R29",
+      "R30"
+    ],
+    "strategy": "Keep every tuning question fully covered by the baseline. Maximize fully covered questions, then covered anchors, then minimize K, indexed chunks and exposed source characters.",
+    "tuningAnchorsSha256": "da650c133d6330da519a62adaf94335ccdbedd9e7306cc75dce71fcf5acc6da8"
+  },
+  "selected": {
+    "size": 400,
+    "overlap": 60,
+    "topK": 4
+  },
+  "selectionId": "bddab9ae981065fba5e7a55a6652b696cedbfc6ae65482b5d9f204e31339075e",
+  "summary": {
+    "before": {
+      "development": {
+        "questions": 20,
+        "withEvidence": 18,
+        "withoutEvidence": 2,
+        "allSections": 17,
+        "allAnchors": 17,
+        "foundAnchors": 29,
+        "totalAnchors": 30,
+        "meanContextChars": 321.1
+      },
+      "calibration": {
+        "questions": 5,
+        "withEvidence": 4,
+        "withoutEvidence": 1,
+        "allSections": 4,
+        "allAnchors": 4,
+        "foundAnchors": 6,
+        "totalAnchors": 6,
+        "meanContextChars": 280.8
+      }
+    },
+    "after": {
+      "development": {
+        "questions": 20,
+        "withEvidence": 18,
+        "withoutEvidence": 2,
+        "allSections": 18,
+        "allAnchors": 18,
+        "foundAnchors": 30,
+        "totalAnchors": 30,
+        "meanContextChars": 423.4
+      },
+      "calibration": {
+        "questions": 5,
+        "withEvidence": 4,
+        "withoutEvidence": 1,
+        "allSections": 4,
+        "allAnchors": 4,
+        "foundAnchors": 6,
+        "totalAnchors": 6,
+        "meanContextChars": 366
+      }
+    }
+  },
+  "grid": [
+    {
+      "config": {
+        "size": 400,
+        "overlap": 60,
+        "topK": 1
+      },
+      "chunks": 35,
+      "retrievalP95Ms": 14.39,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 16,
+        "allAnchors": 16,
+        "foundAnchors": 30,
+        "totalAnchors": 36,
+        "meanContextChars": 106.08
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 14,
+          "allAnchors": 14,
+          "foundAnchors": 26,
+          "totalAnchors": 30,
+          "meanContextChars": 105.3
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 2,
+          "allAnchors": 2,
+          "foundAnchors": 4,
+          "totalAnchors": 6,
+          "meanContextChars": 109.2
+        }
+      },
+      "lostBaselineCases": [
+        "R06",
+        "R09",
+        "R14",
+        "R23",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 400,
+        "overlap": 60,
+        "topK": 2
+      },
+      "chunks": 35,
+      "retrievalP95Ms": 14.39,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 21,
+        "allAnchors": 21,
+        "foundAnchors": 35,
+        "totalAnchors": 36,
+        "meanContextChars": 215.84
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 17,
+          "foundAnchors": 29,
+          "totalAnchors": 30,
+          "meanContextChars": 220.15
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 198.6
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 400,
+        "overlap": 60,
+        "topK": 3
+      },
+      "chunks": 35,
+      "retrievalP95Ms": 14.39,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 21,
+        "allAnchors": 21,
+        "foundAnchors": 35,
+        "totalAnchors": 36,
+        "meanContextChars": 313.04
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 17,
+          "foundAnchors": 29,
+          "totalAnchors": 30,
+          "meanContextChars": 321.1
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 280.8
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 400,
+        "overlap": 60,
+        "topK": 4
+      },
+      "chunks": 35,
+      "retrievalP95Ms": 14.39,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 22,
+        "foundAnchors": 36,
+        "totalAnchors": 36,
+        "meanContextChars": 411.92
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 423.4
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 366
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 400,
+        "overlap": 60,
+        "topK": 5
+      },
+      "chunks": 35,
+      "retrievalP95Ms": 14.39,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 22,
+        "foundAnchors": 36,
+        "totalAnchors": 36,
+        "meanContextChars": 503.32
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 519.85
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 437.2
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 0,
+        "topK": 1
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 14.84,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 15,
+        "allAnchors": 15,
+        "foundAnchors": 27,
+        "totalAnchors": 36,
+        "meanContextChars": 95.4
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 14,
+          "allAnchors": 14,
+          "foundAnchors": 26,
+          "totalAnchors": 30,
+          "meanContextChars": 102.1
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 1,
+          "allAnchors": 1,
+          "foundAnchors": 1,
+          "totalAnchors": 6,
+          "meanContextChars": 68.6
+        }
+      },
+      "lostBaselineCases": [
+        "R06",
+        "R09",
+        "R14",
+        "R22",
+        "R23",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 0,
+        "topK": 2
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 14.84,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 19,
+        "allAnchors": 19,
+        "foundAnchors": 33,
+        "totalAnchors": 36,
+        "meanContextChars": 195
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 16,
+          "allAnchors": 16,
+          "foundAnchors": 28,
+          "totalAnchors": 30,
+          "meanContextChars": 198
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 3,
+          "allAnchors": 3,
+          "foundAnchors": 5,
+          "totalAnchors": 6,
+          "meanContextChars": 183
+        }
+      },
+      "lostBaselineCases": [
+        "R14",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 0,
+        "topK": 3
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 14.84,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 21,
+        "allAnchors": 21,
+        "foundAnchors": 35,
+        "totalAnchors": 36,
+        "meanContextChars": 285.72
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 17,
+          "foundAnchors": 29,
+          "totalAnchors": 30,
+          "meanContextChars": 291.05
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 264.4
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 0,
+        "topK": 4
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 14.84,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 22,
+        "foundAnchors": 36,
+        "totalAnchors": 36,
+        "meanContextChars": 378.4
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 385.2
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 351.2
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 0,
+        "topK": 5
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 14.84,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 22,
+        "foundAnchors": 36,
+        "totalAnchors": 36,
+        "meanContextChars": 465.4
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 472.25
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 438
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 24,
+        "topK": 1
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 13.7,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 15,
+        "allAnchors": 15,
+        "foundAnchors": 29,
+        "totalAnchors": 36,
+        "meanContextChars": 99.96
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 14,
+          "allAnchors": 14,
+          "foundAnchors": 26,
+          "totalAnchors": 30,
+          "meanContextChars": 102.1
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 1,
+          "allAnchors": 1,
+          "foundAnchors": 3,
+          "totalAnchors": 6,
+          "meanContextChars": 91.4
+        }
+      },
+      "lostBaselineCases": [
+        "R06",
+        "R09",
+        "R14",
+        "R22",
+        "R23",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 24,
+        "topK": 2
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 13.7,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 19,
+        "allAnchors": 19,
+        "foundAnchors": 33,
+        "totalAnchors": 36,
+        "meanContextChars": 195.84
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 16,
+          "allAnchors": 16,
+          "foundAnchors": 28,
+          "totalAnchors": 30,
+          "meanContextChars": 201.4
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 3,
+          "allAnchors": 3,
+          "foundAnchors": 5,
+          "totalAnchors": 6,
+          "meanContextChars": 173.6
+        }
+      },
+      "lostBaselineCases": [
+        "R14",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 24,
+        "topK": 3
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 13.7,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 21,
+        "allAnchors": 21,
+        "foundAnchors": 35,
+        "totalAnchors": 36,
+        "meanContextChars": 295.88
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 17,
+          "foundAnchors": 29,
+          "totalAnchors": 30,
+          "meanContextChars": 301.8
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 272.2
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 24,
+        "topK": 4
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 13.7,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 22,
+        "foundAnchors": 36,
+        "totalAnchors": 36,
+        "meanContextChars": 388.76
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 398.15
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 351.2
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 160,
+        "overlap": 24,
+        "topK": 5
+      },
+      "chunks": 38,
+      "retrievalP95Ms": 13.7,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 22,
+        "foundAnchors": 36,
+        "totalAnchors": 36,
+        "meanContextChars": 469.4
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 480.1
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 426.6
+        }
+      },
+      "lostBaselineCases": []
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 0,
+        "topK": 1
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 13.77,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 15,
+        "allAnchors": 9,
+        "foundAnchors": 19,
+        "totalAnchors": 36,
+        "meanContextChars": 69.16
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 13,
+          "allAnchors": 8,
+          "foundAnchors": 18,
+          "totalAnchors": 30,
+          "meanContextChars": 70.9
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 2,
+          "allAnchors": 1,
+          "foundAnchors": 1,
+          "totalAnchors": 6,
+          "meanContextChars": 62.2
+        }
+      },
+      "lostBaselineCases": [
+        "R01",
+        "R02",
+        "R05",
+        "R06",
+        "R09",
+        "R12",
+        "R14",
+        "R15",
+        "R17",
+        "R22",
+        "R23",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 0,
+        "topK": 2
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 13.77,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 17,
+        "allAnchors": 15,
+        "foundAnchors": 27,
+        "totalAnchors": 36,
+        "meanContextChars": 127.76
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 14,
+          "allAnchors": 12,
+          "foundAnchors": 24,
+          "totalAnchors": 30,
+          "meanContextChars": 129
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 3,
+          "allAnchors": 3,
+          "foundAnchors": 3,
+          "totalAnchors": 6,
+          "meanContextChars": 122.8
+        }
+      },
+      "lostBaselineCases": [
+        "R02",
+        "R05",
+        "R09",
+        "R14",
+        "R17",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 0,
+        "topK": 3
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 13.77,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 20,
+        "allAnchors": 19,
+        "foundAnchors": 33,
+        "totalAnchors": 36,
+        "meanContextChars": 199.04
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 16,
+          "foundAnchors": 28,
+          "totalAnchors": 30,
+          "meanContextChars": 204.5
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 3,
+          "allAnchors": 3,
+          "foundAnchors": 5,
+          "totalAnchors": 6,
+          "meanContextChars": 177.2
+        }
+      },
+      "lostBaselineCases": [
+        "R17",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 0,
+        "topK": 4
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 13.77,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 21,
+        "allAnchors": 20,
+        "foundAnchors": 34,
+        "totalAnchors": 36,
+        "meanContextChars": 250.28
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 16,
+          "foundAnchors": 28,
+          "totalAnchors": 30,
+          "meanContextChars": 253.85
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 236
+        }
+      },
+      "lostBaselineCases": [
+        "R17"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 0,
+        "topK": 5
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 13.77,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 21,
+        "foundAnchors": 35,
+        "totalAnchors": 36,
+        "meanContextChars": 311.28
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 17,
+          "foundAnchors": 29,
+          "totalAnchors": 30,
+          "meanContextChars": 317.45
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 286.6
+        }
+      },
+      "lostBaselineCases": [
+        "R17"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 15,
+        "topK": 1
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 14.93,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 15,
+        "allAnchors": 9,
+        "foundAnchors": 20,
+        "totalAnchors": 36,
+        "meanContextChars": 74.52
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 13,
+          "allAnchors": 8,
+          "foundAnchors": 19,
+          "totalAnchors": 30,
+          "meanContextChars": 75.9
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 2,
+          "allAnchors": 1,
+          "foundAnchors": 1,
+          "totalAnchors": 6,
+          "meanContextChars": 69
+        }
+      },
+      "lostBaselineCases": [
+        "R01",
+        "R02",
+        "R05",
+        "R06",
+        "R09",
+        "R12",
+        "R14",
+        "R15",
+        "R17",
+        "R22",
+        "R23",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 15,
+        "topK": 2
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 14.93,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 18,
+        "allAnchors": 16,
+        "foundAnchors": 28,
+        "totalAnchors": 36,
+        "meanContextChars": 132.44
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 15,
+          "allAnchors": 13,
+          "foundAnchors": 25,
+          "totalAnchors": 30,
+          "meanContextChars": 134.75
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 3,
+          "allAnchors": 3,
+          "foundAnchors": 3,
+          "totalAnchors": 6,
+          "meanContextChars": 123.2
+        }
+      },
+      "lostBaselineCases": [
+        "R02",
+        "R05",
+        "R14",
+        "R17",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 15,
+        "topK": 3
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 14.93,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 21,
+        "allAnchors": 18,
+        "foundAnchors": 31,
+        "totalAnchors": 36,
+        "meanContextChars": 194.4
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 15,
+          "foundAnchors": 27,
+          "totalAnchors": 30,
+          "meanContextChars": 196.75
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 3,
+          "foundAnchors": 4,
+          "totalAnchors": 6,
+          "meanContextChars": 185
+        }
+      },
+      "lostBaselineCases": [
+        "R02",
+        "R17",
+        "R24"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 15,
+        "topK": 4
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 14.93,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 21,
+        "allAnchors": 20,
+        "foundAnchors": 34,
+        "totalAnchors": 36,
+        "meanContextChars": 257.24
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 16,
+          "foundAnchors": 28,
+          "totalAnchors": 30,
+          "meanContextChars": 260.95
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 242.4
+        }
+      },
+      "lostBaselineCases": [
+        "R17"
+      ]
+    },
+    {
+      "config": {
+        "size": 100,
+        "overlap": 15,
+        "topK": 5
+      },
+      "chunks": 57,
+      "retrievalP95Ms": 14.93,
+      "scores": {
+        "questions": 25,
+        "withEvidence": 22,
+        "withoutEvidence": 3,
+        "allSections": 22,
+        "allAnchors": 22,
+        "foundAnchors": 36,
+        "totalAnchors": 36,
+        "meanContextChars": 317.36
+      },
+      "groups": {
+        "development": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 322.05
+        },
+        "calibration": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 298.6
+        }
+      },
+      "lostBaselineCases": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "R01",
+      "question": "订单占用与未占用合格库存怎么定义？",
+      "before": {
+        "id": "R01",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 339,
+        "passages": [
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_inventory.md#合格现存库存@0-105",
+          "metric_operations.md#供给缺口商品@0-115"
+        ]
+      },
+      "after": {
+        "id": "R01",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 456,
+        "passages": [
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_inventory.md#合格现存库存@0-105",
+          "metric_operations.md#供给缺口商品@0-115",
+          "metric_operations.md#订单缺口量@0-121"
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "question": "给老客户留的货还能卖给别人吗？",
+      "before": {
+        "id": "R02",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 268,
+        "passages": [
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_operations.md#分配规则@0-66",
+          "metric_sales_amount.md#销量@0-79"
+        ]
+      },
+      "after": {
+        "id": "R02",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 373,
+        "passages": [
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_operations.md#分配规则@0-66",
+          "metric_sales_amount.md#销量@0-79",
+          "metric_inventory.md#合格现存库存@0-105"
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "question": "分货时是按接单先后，还是按承诺发货时间？",
+      "before": {
+        "id": "R03",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 252,
+        "passages": [
+          "metric_operations.md#分配规则@0-66",
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#优先级规则@0-77"
+        ]
+      },
+      "after": {
+        "id": "R03",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 349,
+        "passages": [
+          "metric_operations.md#分配规则@0-66",
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#优先级规则@0-77",
+          "metric_operations.md#平均履约周期@0-101"
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "question": "履约率的分母用哪批订单？",
+      "before": {
+        "id": "R04",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 254,
+        "passages": [
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#平均履约周期@0-101",
+          "metric_operations.md#履约预警@0-48"
+        ]
+      },
+      "after": {
+        "id": "R04",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 343,
+        "passages": [
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#平均履约周期@0-101",
+          "metric_operations.md#履约预警@0-48",
+          "metric_operations.md#逾期待发订单@0-93"
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "question": "已经迟发的订单后来发完，会把当时的按时率补回来吗？",
+      "before": {
+        "id": "R05",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 246,
+        "passages": [
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#履约预警@0-48",
+          "metric_operations.md#逾期待发订单@0-93"
+        ]
+      },
+      "after": {
+        "id": "R05",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 342,
+        "passages": [
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#履约预警@0-48",
+          "metric_operations.md#逾期待发订单@0-93",
+          "metric_sales_amount.md#定义与公式@0-98"
+        ]
+      }
+    },
+    {
+      "id": "R06",
+      "question": "迟发的单后来补齐，还算不算历史未达标、现在还算不算积压？",
+      "before": {
+        "id": "R06",
+        "split": "development",
+        "required": 2,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 246,
+        "passages": [
+          "metric_operations.md#逾期待发订单@0-93",
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#履约预警@0-48"
+        ]
+      },
+      "after": {
+        "id": "R06",
+        "split": "development",
+        "required": 2,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 371,
+        "passages": [
+          "metric_operations.md#逾期待发订单@0-93",
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#履约预警@0-48",
+          "metric_operations.md#库存覆盖天数@0-129"
+        ]
+      }
+    },
+    {
+      "id": "R07",
+      "question": "销售额怎么计算？退货折让算进去了吗？",
+      "before": {
+        "id": "R07",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 353,
+        "passages": [
+          "metric_sales_amount.md#定义与公式@0-98",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_sales_amount.md#销量@0-79"
+        ]
+      },
+      "after": {
+        "id": "R07",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 435,
+        "passages": [
+          "metric_sales_amount.md#定义与公式@0-98",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_sales_amount.md#销量@0-79",
+          "metric_gross_margin.md#公式@0-86"
+        ]
+      }
+    },
+    {
+      "id": "R08",
+      "question": "只有金额的售后折让会不会把销量也减掉？",
+      "before": {
+        "id": "R08",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 353,
+        "passages": [
+          "metric_sales_amount.md#销量@0-79",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_sales_amount.md#定义与公式@0-98"
+        ]
+      },
+      "after": {
+        "id": "R08",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 435,
+        "passages": [
+          "metric_sales_amount.md#销量@0-79",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_sales_amount.md#定义与公式@0-98",
+          "metric_gross_margin.md#公式@0-86"
+        ]
+      }
+    },
+    {
+      "id": "R09",
+      "question": "毛利率怎么算？净收入为零的时候还算吗？",
+      "before": {
+        "id": "R09",
+        "split": "development",
+        "required": 2,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 281,
+        "passages": [
+          "metric_gross_margin.md#公式@0-86",
+          "metric_gross_margin.md#约束@0-127",
+          "metric_gross_margin.md#期间比较@0-74"
+        ]
+      },
+      "after": {
+        "id": "R09",
+        "split": "development",
+        "required": 2,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 459,
+        "passages": [
+          "metric_gross_margin.md#公式@0-86",
+          "metric_gross_margin.md#约束@0-127",
+          "metric_gross_margin.md#期间比较@0-74",
+          "metric_gross_margin.md#取值@0-180"
+        ]
+      }
+    },
+    {
+      "id": "R10",
+      "question": "两个期间的毛利率差用百分点还是百分比？",
+      "before": {
+        "id": "R10",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 377,
+        "passages": [
+          "metric_gross_margin.md#期间比较@0-74",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_gross_margin.md#约束@0-127"
+        ]
+      },
+      "after": {
+        "id": "R10",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 459,
+        "passages": [
+          "metric_gross_margin.md#期间比较@0-74",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_gross_margin.md#约束@0-127",
+          "metric_gross_margin.md#公式@0-86"
+        ]
+      }
+    },
+    {
+      "id": "R11",
+      "question": "门店费用里包不包括卖货的成本？",
+      "before": {
+        "id": "R11",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 367,
+        "passages": [
+          "metric_expense_ratio.md#定义@0-109",
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_expense_ratio.md#粒度与查询@0-135"
+        ]
+      },
+      "after": {
+        "id": "R11",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 472,
+        "passages": [
+          "metric_expense_ratio.md#定义@0-109",
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_expense_ratio.md#粒度与查询@0-135",
+          "metric_inventory.md#合格现存库存@0-105"
+        ]
+      }
+    },
+    {
+      "id": "R12",
+      "question": "可以给某一个商品均摊一份费用算费用率吗？",
+      "before": {
+        "id": "R12",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 313,
+        "passages": [
+          "metric_expense_ratio.md#粒度与查询@0-135",
+          "metric_expense_ratio.md#定义@0-109",
+          "metric_expense_ratio.md#期间比较@0-69"
+        ]
+      },
+      "after": {
+        "id": "R12",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 438,
+        "passages": [
+          "metric_expense_ratio.md#粒度与查询@0-135",
+          "metric_expense_ratio.md#定义@0-109",
+          "metric_expense_ratio.md#期间比较@0-69",
+          "metric_gross_margin.md#约束@0-127"
+        ]
+      }
+    },
+    {
+      "id": "R13",
+      "question": "费用率里用哪种收入？月还没结束怎么和前期比？",
+      "before": {
+        "id": "R13",
+        "split": "development",
+        "required": 2,
+        "anchors": 3,
+        "missingSections": [
+          "metric_expense_ratio.md#定义"
+        ],
+        "missingAnchors": [
+          "销售收入为不含税收入"
+        ],
+        "contextChars": 278,
+        "passages": [
+          "metric_expense_ratio.md#期间比较@0-69",
+          "metric_gross_margin.md#期间比较@0-74",
+          "metric_expense_ratio.md#粒度与查询@0-135"
+        ]
+      },
+      "after": {
+        "id": "R13",
+        "split": "development",
+        "required": 2,
+        "anchors": 3,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 387,
+        "passages": [
+          "metric_expense_ratio.md#期间比较@0-69",
+          "metric_gross_margin.md#期间比较@0-74",
+          "metric_expense_ratio.md#粒度与查询@0-135",
+          "metric_expense_ratio.md#定义@0-109"
+        ]
+      }
+    },
+    {
+      "id": "R14",
+      "question": "过半效期库存按什么条件预警？",
+      "before": {
+        "id": "R14",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 362,
+        "passages": [
+          "metric_inventory.md#预警@0-202",
+          "metric_operations.md#过半效期库存@0-128",
+          "metric_operations.md#效期预警@0-40"
+        ]
+      },
+      "after": {
+        "id": "R14",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 467,
+        "passages": [
+          "metric_inventory.md#预警@0-202",
+          "metric_operations.md#过半效期库存@0-128",
+          "metric_operations.md#效期预警@0-40",
+          "metric_inventory.md#合格现存库存@0-105"
+        ]
+      }
+    },
+    {
+      "id": "R15",
+      "question": "库存覆盖天数是否包含在途？",
+      "before": {
+        "id": "R15",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 345,
+        "passages": [
+          "metric_operations.md#库存覆盖天数@0-129",
+          "metric_inventory.md#在途与关联@0-97",
+          "metric_inventory.md#订单占用与未占用合格库存@0-123"
+        ]
+      },
+      "after": {
+        "id": "R15",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 451,
+        "passages": [
+          "metric_operations.md#库存覆盖天数@0-129",
+          "metric_inventory.md#在途与关联@0-97",
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_operations.md#库存周转天数@0-110"
+        ]
+      }
+    },
+    {
+      "id": "R16",
+      "question": "在路上的货能直接算成眼下仓里有的货吗？",
+      "before": {
+        "id": "R16",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 268,
+        "passages": [
+          "metric_inventory.md#在途与关联@0-97",
+          "metric_inventory.md#合格现存库存@0-105",
+          "metric_operations.md#分配规则@0-66"
+        ]
+      },
+      "after": {
+        "id": "R16",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 403,
+        "passages": [
+          "metric_inventory.md#在途与关联@0-97",
+          "metric_inventory.md#合格现存库存@0-105",
+          "metric_operations.md#分配规则@0-66",
+          "metric_expense_ratio.md#粒度与查询@0-135"
+        ]
+      }
+    },
+    {
+      "id": "R17",
+      "question": "批次既呆滞又过半效期，两项怎么去重，能当成损失吗？",
+      "before": {
+        "id": "R17",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 355,
+        "passages": [
+          "metric_operations.md#去重风险库存成本@0-112",
+          "metric_operations.md#呆滞风险库存@0-127",
+          "metric_operations.md#过半效期库存@0-128"
+        ]
+      },
+      "after": {
+        "id": "R17",
+        "split": "development",
+        "required": 1,
+        "anchors": 2,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 413,
+        "passages": [
+          "metric_operations.md#去重风险库存成本@0-112",
+          "metric_operations.md#呆滞风险库存@0-127",
+          "metric_operations.md#过半效期库存@0-128",
+          "metric_operations.md#呆滞识别@0-58"
+        ]
+      }
+    },
+    {
+      "id": "R18",
+      "question": "上月华东销售额是多少，退货折让算进去了吗？",
+      "before": {
+        "id": "R18",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 492,
+        "passages": [
+          "metric_sales_amount.md#定义与公式@0-98",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_sales_amount.md#范围与来源@0-222"
+        ]
+      },
+      "after": {
+        "id": "R18",
+        "split": "development",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 567,
+        "passages": [
+          "metric_sales_amount.md#定义与公式@0-98",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_sales_amount.md#范围与来源@0-222",
+          "metric_operations.md#ABC 分类@0-75"
+        ]
+      }
+    },
+    {
+      "id": "R19",
+      "question": "谁有权批准解除占用并转售？",
+      "before": {
+        "id": "R19",
+        "split": "development",
+        "required": 0,
+        "anchors": 0,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 406,
+        "passages": [
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_inventory.md#合格现存库存@0-105",
+          "metric_gross_margin.md#取值@0-180"
+        ]
+      },
+      "after": {
+        "id": "R19",
+        "split": "development",
+        "required": 0,
+        "anchors": 0,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 472,
+        "passages": [
+          "metric_inventory.md#订单占用与未占用合格库存@0-123",
+          "metric_inventory.md#合格现存库存@0-105",
+          "metric_gross_margin.md#取值@0-180",
+          "metric_operations.md#分配规则@0-66"
+        ]
+      }
+    },
+    {
+      "id": "R20",
+      "question": "供应商退货运费由哪一方承担？",
+      "before": {
+        "id": "R20",
+        "split": "development",
+        "required": 0,
+        "anchors": 0,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 267,
+        "passages": [
+          "metric_sales_amount.md#定义与公式@0-98",
+          "metric_operations.md#分配规则@0-66",
+          "metric_inventory.md#合格现存库存@0-105"
+        ]
+      },
+      "after": {
+        "id": "R20",
+        "split": "development",
+        "required": 0,
+        "anchors": 0,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 376,
+        "passages": [
+          "metric_sales_amount.md#定义与公式@0-98",
+          "metric_operations.md#分配规则@0-66",
+          "metric_inventory.md#合格现存库存@0-105",
+          "metric_operations.md#履约率@0-113"
+        ]
+      }
+    },
+    {
+      "id": "R21",
+      "question": "季节备货商品按什么需求做供给测算？",
+      "before": {
+        "id": "R21",
+        "split": "calibration",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 237,
+        "passages": [
+          "metric_operations.md#需求规则@0-68",
+          "metric_operations.md#供给缺口商品@0-115",
+          "metric_operations.md#呆滞识别@0-58"
+        ]
+      },
+      "after": {
+        "id": "R21",
+        "split": "calibration",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 354,
+        "passages": [
+          "metric_operations.md#需求规则@0-68",
+          "metric_operations.md#供给缺口商品@0-115",
+          "metric_operations.md#呆滞识别@0-58",
+          "metric_operations.md#订单缺口量@0-121"
+        ]
+      }
+    },
+    {
+      "id": "R22",
+      "question": "没有近 28 天的需求历史时，覆盖天数按零算吗？",
+      "before": {
+        "id": "R22",
+        "split": "calibration",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 251,
+        "passages": [
+          "metric_operations.md#库存覆盖天数@0-129",
+          "metric_operations.md#需求规则@0-68",
+          "metric_operations.md#呆滞识别@0-58"
+        ]
+      },
+      "after": {
+        "id": "R22",
+        "split": "calibration",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 348,
+        "passages": [
+          "metric_operations.md#库存覆盖天数@0-129",
+          "metric_operations.md#需求规则@0-68",
+          "metric_operations.md#呆滞识别@0-58",
+          "metric_operations.md#平均履约周期@0-101"
+        ]
+      }
+    },
+    {
+      "id": "R23",
+      "question": "定了到货日期，就能拿那个日子承诺发货吗？",
+      "before": {
+        "id": "R23",
+        "split": "calibration",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 264,
+        "passages": [
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#分配规则@0-66",
+          "metric_operations.md#逾期待发订单@0-93"
+        ]
+      },
+      "after": {
+        "id": "R23",
+        "split": "calibration",
+        "required": 1,
+        "anchors": 1,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 361,
+        "passages": [
+          "metric_operations.md#履约率@0-113",
+          "metric_operations.md#分配规则@0-66",
+          "metric_operations.md#逾期待发订单@0-93",
+          "metric_operations.md#平均履约周期@0-101"
+        ]
+      }
+    },
+    {
+      "id": "R24",
+      "question": "按实际还是标准成本看毛利？毛利率可直接平均各笔订单吗？",
+      "before": {
+        "id": "R24",
+        "split": "calibration",
+        "required": 2,
+        "anchors": 3,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 385,
+        "passages": [
+          "metric_gross_margin.md#取值@0-180",
+          "metric_gross_margin.md#约束@0-127",
+          "metric_gross_margin.md#公式@0-86"
+        ]
+      },
+      "after": {
+        "id": "R24",
+        "split": "calibration",
+        "required": 2,
+        "anchors": 3,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 459,
+        "passages": [
+          "metric_gross_margin.md#取值@0-180",
+          "metric_gross_margin.md#约束@0-127",
+          "metric_gross_margin.md#公式@0-86",
+          "metric_gross_margin.md#期间比较@0-74"
+        ]
+      }
+    },
+    {
+      "id": "R28",
+      "question": "仓库盘点差异超过多少必须由总经理签字？",
+      "before": {
+        "id": "R28",
+        "split": "calibration",
+        "required": 0,
+        "anchors": 0,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 267,
+        "passages": [
+          "metric_operations.md#分配规则@0-66",
+          "metric_operations.md#优先级规则@0-77",
+          "metric_operations.md#过半效期库存@0-128"
+        ]
+      },
+      "after": {
+        "id": "R28",
+        "split": "calibration",
+        "required": 0,
+        "anchors": 0,
+        "missingSections": [],
+        "missingAnchors": [],
+        "contextChars": 308,
+        "passages": [
+          "metric_operations.md#分配规则@0-66",
+          "metric_operations.md#优先级规则@0-77",
+          "metric_operations.md#过半效期库存@0-128",
+          "metric_operations.md#毛利预警@0-41"
+        ]
+      }
+    }
+  ]
+}

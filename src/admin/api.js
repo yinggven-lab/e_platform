@@ -8,7 +8,7 @@ export async function api(path, body, signal, method = 'POST') {
     throw new Error('无法连接本机服务，请检查服务后重试。');
   }
   const value = await response.json().catch(()=>{throw new Error('服务响应未能读取，请刷新后重试。');});
-  if (!response.ok) { const error = new Error(value?.error || '操作未完成，请重试。'); error.code = value?.code; error.details = value?.details; error.payload = value; throw error; }
+  if (!response.ok) { const error = new Error(value?.error || '操作未完成，请重试。'); error.status = response.status; error.code = value?.code; error.details = value?.details; error.payload = value; throw error; }
   return value;
 }
 export function useResource(path) {

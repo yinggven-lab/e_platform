@@ -37,11 +37,11 @@ test('an unavailable planning model is a runtime error instead of a business ref
 
 test('fabricated condition evidence is a validator error, not missing user information',async t=>{
   const store=setup(t),draft=queryDraft(rulePlan(question),question);
-  draft.understanding.tasks[0].evidence.find(e=>e.field.endsWith('.time')).quote='本轮没有这句日期';
+  draft.understanding.tasks[0].evidence.find(e=>e.field==='period').quote='本轮没有这句日期';
   const run=await executeRun({question},{store,config,fetchImpl:async()=>response(draft)});
   assert.equal(run.status,'ERROR');assert.equal(run.errorCode,'INVALID_PLAN');
-  assert.equal(run.steps.find(s=>s.type==='validator').status,'ERROR');
-  assert.ok(run.validationErrors.some(e=>e.code==='INVALID_PLAN'));
+  assert.equal(run.steps.find(s=>s.type==='planner').status,'ERROR');
+  assert.ok(!run.plan);
   assert.equal(runIncident(run)?.origin,'agent');
   noBusinessTool(run);
 });
@@ -60,8 +60,7 @@ test('a nonexistent upstream task is a planning error before any business tool r
 test('an inapplicable cost method is attributed to plan validation rather than a runtime outage',async t=>{
   const store=setup(t),draft=queryDraft(rulePlan(question),question);
   const task=draft.understanding.tasks[0];
-  task.calls[0].input.plan.methods.sales_cost='actual';
-  task.evidence.push({field:'calls.0.input.plan.methods.sales_cost',source:'default',version:'initial'});
+  task.arguments.sales_cost='actual';
   const run=await executeRun({question},{store,config,fetchImpl:async()=>response(draft)});
   assert.equal(run.status,'ERROR');assert.equal(run.errorCode,'INVALID_PLAN');
   assert.equal(run.steps.find(s=>s.type==='validator').status,'ERROR');

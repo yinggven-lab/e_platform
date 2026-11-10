@@ -3,6 +3,7 @@ import { normalizeTask } from './normalize-plan.js';
 import { resolveBindings } from './dependencies.js';
 import { validateTaskPlan } from './validator.ts';
 import { isPlanningError } from './planning-errors.js';
+import {technicalNotice} from './run-notices.js';
 
 export async function scheduleTasks(plan,env){
   const {run,step,save,emit,setActive,safeError,hardStop,input,settings,skills,tools,defaults,policy,queryRecords,candidateSteps}=env;
@@ -20,7 +21,11 @@ export async function scheduleTasks(plan,env){
     try{
       const unavailable=p.dependsOn.filter(dep=>completed.get(dep)?.status!=='SUCCESS');
       if(env.unavailableJobs?.has(id)){result.status='BLOCKED';result.content='本项查询所需的能力已停用。';}
-      else if(unavailable.length){result.status='BLOCKED';result.content='上游任务 '+unavailable.join('、')+' 未提供完整可用结果，本任务未执行。';}
+      else if(unavailable.length){
+        result.status='BLOCKED';result.content='上游任务 '+unavailable.join('、')+' 未提供完整可用结果，本任务未执行。';
+        const cause=unavailable.map(dep=>completed.get(dep)).find(t=>t?.noticeCode);
+        if(cause)result.noticeCode=cause.noticeCode;
+      }
       else{
         if(p.deferred){
           try{
@@ -45,8 +50,9 @@ export async function scheduleTasks(plan,env){
     }catch(e){
       if(e.queryRecord)queryRecords.push({...e.queryRecord,answer:null,error:safeError(e)});
       if(plan.tasks.length===1||e.status===403||['BLOCKED','RISK_BLOCK','ACCESS_DENIED','CONFIG_CONFLICT','SKILL_DISABLED','TOOL_DISABLED','TOOL_UNAVAILABLE','CHECK_FAILED','INVALID_OUTPUT'].includes(e.code))throw e;
-      result.status=e.code==='BLOCKED'?'BLOCKED':'ERROR';result.error=safeError(e);result.content='本任务未完成：'+result.error;
+      result.status='ERROR';result.error=safeError(e);
       if(typeof e.code==='string')result.errorCode=e.code;
+      result.noticeCode=technicalNotice(e);env.notify(result.noticeCode);
       setActive(p);
     }
     if(result.queryRecord)queryRecords.push({...result.queryRecord,answer:result.presentation?.answer});
@@ -59,5 +65,5 @@ export async function scheduleTasks(plan,env){
     const result=ordered[0];return {answer:result.content,extra:result.presentation||{clearContext:true},results:ordered,status:result.status==='NO_DATA'?'SUCCESS':result.status==='BLOCKED'?'DEGRADED':result.status};
   }
   const count=ordered.filter(t=>['SUCCESS','NO_DATA'].includes(t.status)).length;
-  return {results:ordered,status:count===ordered.length?'SUCCESS':count>0?'PARTIAL':ordered.some(t=>t.status==='ERROR')?'ERROR':ordered.some(t=>t.status==='NEEDS_INPUT')?'NEEDS_INPUT':'DEGRADED'};
+  return {results:ordered,status:count===ordered.length?'SUCCESS':count>0||ordered.some(t=>t.status==='PARTIAL')?'PARTIAL':ordered.some(t=>t.status==='ERROR')?'ERROR':ordered.some(t=>t.status==='NEEDS_INPUT')?'NEEDS_INPUT':'DEGRADED'};
 }

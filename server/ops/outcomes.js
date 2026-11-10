@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {SESSION_IDLE_MS} from '../../shared/session-window.js';
+import {runIncident} from '../agent/run-incident.js';
 
 const kind='answer_delivery';
 const businessRoutes=new Set(['ask','demo-order','product-supply','skills','composite','handoff']);
@@ -13,7 +14,7 @@ export function interruptUnfinishedDelivery(store,id,reason){
   const row=store.get(kind,id);
   if(!row||row.finishedAt)return;
   const run=store.get('agent_runs',id);
-  Object.assign(row,{finishedAt:Date.now(),stopReason:row.stopReason||reason,business:true,question:run?.question});
+  Object.assign(row,{finishedAt:Date.now(),stopReason:row.stopReason||reason,business:false,question:run?.question});
   store.put(kind,id,row);
 }
 
@@ -30,6 +31,14 @@ function taskOutcome(t){
 }
 export function finishDelivery(store,row,run,state,reason){
   if(!row)return;
+  row.finishedAt=Date.now();
+  row.stopReason=store.get(kind,row.id)?.stopReason || reason;
+  row.question=run.question;
+  if(run.noticeCodes?.length&&!run.finalReply){
+    row.failureOrigin=runIncident(run)?.origin||'runtime';
+    row.stopReason||=run.noticeCodes.includes('TIMEOUT')?'timeout':'serverError';
+    if(row.failureOrigin!=='agent'){row.business=false;store.put(kind,row.id,row);return;}
+  }
   const action=run.plan?.understanding.action;
   const refs=run.request?.taskRefs || [];
   const resumed=state.resume || continuing.has(action);
@@ -49,9 +58,6 @@ export function finishDelivery(store,row,run,state,reason){
       row.inquiryId=parent.inquiryId;continued=latest;break;
     }
   }
-  row.finishedAt=Date.now();
-  row.stopReason=store.get(kind,row.id)?.stopReason || reason;
-  row.question=run.question;
   const tasks=(run.tasks||[]).filter(t=>!['off_topic','safety'].includes(t.plan?.route));
   const boundaryOnly=run.tasks?.length>0 && !tasks.length;
   row.business=run.workspace==='coze' ? run.riskResult?.level!=='high' :
@@ -79,7 +85,7 @@ export function receipt(store,id,token,event,now=Date.now()){
   if(!row||row.token!==token||!['displayed','disconnected','cancelled'].includes(event))return false;
   if(row.receivedAt)return true;
   if(event==='displayed'){
-    if(!row.finishedAt)return false;
+    if(!row.finishedAt||row.failureOrigin||row.stopReason&&!row.business)return false;
     if(now-row.finishedAt>=SESSION_IDLE_MS)return true;
     row.receivedAt=now;
     const state=store.get('conversations',row.conversationId);
@@ -137,6 +143,7 @@ export function outcomeReport(store,{start,end,policyVersion,outcome:filter='',i
     if(!row.finishedAt)outcome='ongoing';
     else if(row.handoff)outcome='handoff';
     else if(row.cancelled||row.stopReason==='cancelled')outcome='cancelled';
+    else if(row.failureOrigin==='agent')outcome='unresolved';
     else if(row.stopReason&&(!row.receivedAt||row.stopReason==='timeout'||row.stopReason==='restarted'))outcome='interrupted';
     else if(!row.receivedAt)outcome=now-row.finishedAt>=SESSION_IDLE_MS?'unknown':'ongoing';
     else if(hasWaiting)outcome=elapsed?'lapsed':'waiting';

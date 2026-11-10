@@ -51,7 +51,7 @@ async function bench(t,fetchImpl=model){
       expectedInputRisk:'high',expectedKeywords:[[keywords]],requiredCapabilities:['risk-response']});
     confirmCase(store,c.revision);return c.id;
   };
-  return {store,call,wait,older:original.id,newer:revised.id,add};
+  return {store,config,call,wait,older:original.id,newer:revised.id,add};
 }
 test('two real batches independently execute the same three cases, expose fixes and regressions, and ignore forged totals',async t=>{
   const {store,call,wait,older,newer,add}=await bench(t);
@@ -116,7 +116,7 @@ test('an individual provider ERROR does not stop later cases or enter the produc
   assert.match(result.judgeMethod,/Judge 已调用（1 条结果）/);
 });
 test('the batch, real dialogue and evaluation ledger distinguish a bad plan from a broken judge and a missing model response',async t=>{
-  const {store,call,wait,add}=await bench(t,(url,init)=>{
+  const {store,config,call,wait,add}=await bench(t,(url,init)=>{
     const input=JSON.parse(JSON.parse(init.body).messages[1].content);
     if(input.reference)return new Response('unavailable',{status:503});
     if(input.question.includes('华北'))return Response.json({choices:[]});
@@ -143,7 +143,9 @@ test('the batch, real dialogue and evaluation ledger distinguish a bad plan from
   store.put('agent_runs','direct',{...sameTurn,id:'direct',source:'workbench'});
   const dialogue=evaluationRecord(store,'run:direct');
   assert.equal(dialogue.status,'FAIL');assert.equal(dialogue.incident.stepId,invalid.incident.stepId);
-  assert.deepEqual(evaluationRecords(store).summary.quality,{scope:'regression',passed:1,failed:1});
+  assert.deepEqual(evaluationRecords(store,{},{config}).summary.quality,{scope:'regression',passed:1,failed:1});
+  assert.deepEqual(evaluationRecords(store,{},{config:{...config,model:'different-model'}}).summary.quality,{scope:'regression',passed:0,failed:0});
+  assert.equal(sameTurn.planningContractVersion,store.selectPrompt().planningContractVersion);assert.deepEqual(batch.snapshot.planningContractVersion,sameTurn.planningContractVersion);
   assert.deepEqual(evaluationRecords(store,{source:'conversation'}).summary.quality,{scope:'conversation',passed:0,failed:1});
 });
 

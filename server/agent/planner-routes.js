@@ -1,3 +1,6 @@
+import {PLANNING_CONTRACT_VERSION} from '../../shared/planning-contracts.ts';
+import {operationCatalog} from './operation-catalog.js';
+import {plannerCatalog} from './planner-config.js';
 import { workspacePolicy } from '../ask/policy.js';
 import { listSkills, skillRegistry } from '../skills/registry.js';
 import { listTools } from '../tools/index.js';
@@ -7,6 +10,7 @@ import { redact } from './record.ts';
 import { plannerConfiguration, validatePlannerConfiguration, savePlannerConfiguration, PlannerError } from './planner-config.js';
 import { planRequest, validateConfiguredPlan } from './planning-service.js';
 import { businessDefaults } from '../ask/default-settings.js';
+import {activeRag} from '../ask/rag-settings.js';
 
 export function registerPlannerRoutes(app,{store,registry=skillRegistry,config,fetchImpl}={}){
   const route=fn=>async(req,res)=>{
@@ -14,7 +18,8 @@ export function registerPlannerRoutes(app,{store,registry=skillRegistry,config,f
   };
   app.get('/api/planner',route(()=>{
     const skills=listSkills({registry,store}),tools=listTools(store),prompt=store.selectPrompt(),model=config||providerConfig(process.env,store);
-    return {configuration:plannerConfiguration(store,skills,tools),versions:store.list('planner_versions').slice(0,30),
+    const configuration=plannerConfiguration(store,skills,tools),allowed=plannerCatalog(configuration,skills,tools);
+    return {configuration,planningContractVersion:PLANNING_CONTRACT_VERSION,operations:operationCatalog(allowed.skills,allowed.tools,workspacePolicy(store),activeRag(store).config).operations.map(({id,description})=>({id,description})),versions:store.list('planner_versions').slice(0,30),
       prompt:{version:prompt.id,...prompt.modules.planner},model:{provider:model.provider,model:model.model||null,...generationSettings.planner},
       skills:skills.map(({id,name,enabled,availability,requiredTools})=>({id,name,enabled,availability,requiredTools})),tools:tools.map(({id,name,enabled})=>({id,name,enabled}))};
   }));
@@ -27,12 +32,12 @@ export function registerPlannerRoutes(app,{store,registry=skillRegistry,config,f
     const settings=b.configuration?{...active,...validatePlannerConfiguration(b.configuration,skills,tools)}:active;
     const defaults=businessDefaults(store),policy=workspacePolicy(store);
     const started=performance.now(),question=redact(b.question.trim());
-    const decision=await planRequest({input:{question},settings,defaults,policy,skills,tools,prompt,config:config||providerConfig(process.env,store),signal:AbortSignal.timeout(45000),fetchImpl});
+    const decision=await planRequest({input:{question},settings,defaults,policy,ragConfig:activeRag(store).config,skills,tools,prompt,config:config||providerConfig(process.env,store),signal:AbortSignal.timeout(45000),fetchImpl});
     const liveSkills=listSkills({registry,store}),liveTools=listTools(store);
     const errors=validateConfiguredPlan(decision,settings,liveSkills,liveTools,{input:{question},defaults,policy});
     if(plannerConfiguration(store,liveSkills,liveTools).version!==active.version)errors.push({code:'CONFIG_CHANGED',capability:'planner',severity:'error',message:'预览期间 Planner 配置已变化，请重新预览。'});
     if(businessDefaults(store).version!==defaults.version)errors.push({code:'DEFAULTS_CHANGED',capability:'defaults',severity:'error',message:'默认取值已更新，请重新预览。'});
-    if(decision.planningError)errors.push({code:'PLANNING_FAILED',capability:'planner',severity:'error',message:decision.planningError});
-    return {question,defaultsVersion:defaults.version,defaultsSnapshot:defaults,plan:decision.plan,validation:{valid:errors.length===0&&decision.plan.route!=='handoff',errors},required:decision.required,inputRisk:decision.inputRisk,planningError:decision.planningError||null,elapsedMs:Math.round(performance.now()-started),plannerVersion:active.version,promptVersion:prompt.id,draft:!!b.configuration,executed:false};
+    if(store.release().active!==prompt.id)errors.push({code:'PROMPT_CHANGED',capability:'planner',severity:'error',message:'预览期间 Prompt 已更新，请重新预览。'});
+    return {question,planningContractVersion:PLANNING_CONTRACT_VERSION,proposal:decision.proposal||null,defaultsVersion:defaults.version,defaultsSnapshot:defaults,plan:decision.plan,validation:{valid:errors.length===0&&decision.plan?.route!=='handoff',errors},required:decision.required||[],inputRisk:decision.inputRisk,planningError:decision.planningError||null,elapsedMs:Math.round(performance.now()-started),plannerVersion:active.version,promptVersion:prompt.id,draft:!!b.configuration,executed:false};
   }));
 }

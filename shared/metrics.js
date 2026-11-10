@@ -2,7 +2,7 @@ import { supplyRules } from './supply-risk.js';
 import { POLICIES } from './dashboard-config.js';
 import { methodsForMetrics, methodDescriptions } from './calculation-methods.js';
 
-export const SEMANTIC_VERSION = 'semantic-v6-data-v5';
+export const SEMANTIC_VERSION = 'semantic-v7-data-v5';
 
 export const metrics = {
   sales_qty: {
@@ -48,7 +48,7 @@ export const metrics = {
     formula: '确认待入库量 = 已确认且尚未入库的补货计划数量合计',
     definition: '所选日期已确认、尚未入库的补货计划量；不代表已装车或已发运。',
     values: [
-      { label: '补货数量', text: '取所选日期、商品和仓库下，已确认且预计可用时间晚于该日期的待入库计划数量。' },
+      { label: '补货数量', text: '取快照时已确认且仍待入库的计划数量，包括已到预计日期但仍未入库的计划。' },
     ],
     notes: ['单位为箱；与现存库存分开统计，不代表货物已发运。'],
   },
@@ -186,6 +186,7 @@ Object.assign(metrics, {
 
 export const rules = Object.fromEntries([
   ...supplyRules,
+  { id: 'inventory-reservation', label: '订单占用与未占用合格库存', text: '同一商品、仓库及快照下，订单占用是已分配且尚未出库的数量。未占用合格库存 = 合格现存库存 − 订单占用。确认待入库量单列。' },
   { id: 'margin', label: '毛利预警', text: `毛利率低于 ${POLICIES.marginFloor}%，或较前期升降至少 ${POLICIES.marginJump} 个百分点时提示；成本缺失单独标记待核对。` },
   { id: 'fulfillment', label: '履约预警', text: `履约率低于 ${POLICIES.fulfillmentFloor}%，或较前期下降至少 5 个百分点时提示；历史迟发不会因后来补发而变成按期完成。` },
   { id: 'half-life', label: '效期预警', text: '保质期进度严格超过 50% 即提示；生产日期缺失时标记资料不足，已过期另标严重。' },
@@ -193,6 +194,7 @@ export const rules = Object.fromEntries([
   { id: 'abc', label: 'ABC 分类', text: '按近三个完整月净销售收入降序分类：A 约前 80%，B 后 15%，C 为其余；跨越边界的商品留在当前组，无有效历史未分级。按月固定，按区域分别计算。' },
 ].map(rule => [rule.id, rule]));
 metrics.gross_margin.ruleIds = ['margin'];
+metrics.on_hand.ruleIds = ['inventory-reservation'];
 metrics.fulfillment.ruleIds = ['fulfillment'];
 
 // Consistent records for the future admin UI. No unused admin controls are exposed now.

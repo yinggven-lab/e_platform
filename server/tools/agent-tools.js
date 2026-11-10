@@ -13,16 +13,17 @@ import { businessPeriod } from '../agent/business-scope.js';
 
 const string={type:'string'}, nullable={type:['string','null']};
 const scopeSchema=object({start:string,end:string,region:nullable,product:nullable,product_line:nullable,sales_cost:{enum:['actual','standard']}});
+const overviewScope = object({ ...scopeSchema.properties, product:{ type:'null' }, product_line:{ type:'null' } });
 const evidenceOutput=object({warehouse,scope:string,headline:string,facts:{type:'array',items:string},checks,
   signals:{type:'array',items:object({id:string,time:string,status:string,value:{type:['number','null']},before:{type:['number','null']}})},
   queryEvidence:diagnosisFields.queryEvidence,tables:{type:'array',items:string},
   sources:retrievalOutput.properties.sources,definitions:retrievalOutput.properties.definitions});
 const scopeExample={start:dateAt(-29,AS_OF),end:AS_OF,region:'华东',product:null,product_line:null,sales_cost:'actual'};
 const riskSchema=object({level:{enum:['low','high']},category:string,reason:string});
-const evidenceTool = (id,name,description,sources,outputSchema=evidenceOutput) => ({id,name,description,inputSchema:object({scope:scopeSchema}),outputSchema,dataSources:['经营看板共用仓库'],catalogIds:sources,impact:'停用后，依赖此证据的分析将阻断并标记缺失能力。',testInput:{scope:scopeExample}});
+const evidenceTool = (id,name,description,sources,scope,outputSchema=evidenceOutput) => ({id,name,description,inputSchema:object({scope}),outputSchema,dataSources:['经营看板共用仓库'],catalogIds:sources,impact:'停用后，依赖此证据的分析将阻断并标记缺失能力。',testInput:{scope:scopeExample}});
 export const agentToolDefinitions=[
-  evidenceTool('scan_business_signals','经营异常扫描','扫描指定期间及区域的看板指标，按阈值返回级别、快照和等长前期。',['sales','orders','inventory']),
-  evidenceTool('explain_margin_change','毛利变动分解','核对两期销量、销售额、毛利额和毛利率，按商品计算各款对所选指标的影响，核对成交价、促销协议、折让与出库成本。',['sales'],object({warehouse,scope:string,...diagnosisFields,checks})),
+  evidenceTool('scan_business_signals','经营异常扫描','扫描指定期间及区域的看板指标，返回阈值状态、期间对比与期末快照。',['sales','orders','inventory'],overviewScope),
+  evidenceTool('explain_margin_change','毛利变动分解','核对两期销量、销售额、毛利额和毛利率，按商品计算各款对所选指标的影响，核对成交价、促销协议、折让与出库成本。',['sales'],scopeSchema,object({warehouse,scope:string,...diagnosisFields,checks})),
   {id:'risk-check',name:'回复风险检查',description:'检查输入风险和待发布回复；返回决策，不返回凭证或原始外部数据。',inputSchema:object({question:string,reply:string,risk:riskSchema}),outputSchema:object({level:{enum:['low','high']},category:string,allowed:{type:'boolean'},reason:string,checks}),catalogIds:[],dataSources:['本地发布规则'],impact:'停用将阻断对话结果发布。',testInput:{question:'查看经营概览',reply:'正在核对数据。',risk:{level:'low',category:'none',reason:'常规问题'}}}
 ];
 const format=(n,u='')=>n==null?'无可比数值':Number(n.toFixed(2)).toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2})+u;

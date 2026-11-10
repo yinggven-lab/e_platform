@@ -147,7 +147,7 @@ test("checked query facts stay isolated by conversation", () => {
       applyAgentEvent(s, "turn", event, data, "2026-10-24T12:00:00Z"),
     ));
   apply("run",{id:"run-proof"});apply("step",{stepId:"s01",name:"query_orders",status:"RUNNING"});apply("step",{stepId:"s01",name:"query_orders",status:"OK"});
-  apply("final",{route:"demo-order",status:"SUCCESS",finalReply:"已查到订单",presentation:{answer:{orders:[{orderId:"HRXC001"}]},context:{kind:"agent",runId:"run-proof"}}});apply("done",{durationMs:22});
+  apply("final",{id:"run-proof",route:"demo-order",status:"SUCCESS",finalReply:"已查到订单",presentation:{answer:{orders:[{orderId:"HRXC001"}]},context:{kind:"agent",runId:"run-proof"}}});apply("done",{durationMs:22});
   assert.equal(state.sessions[0].messages.length, 1);
   assert.equal(state.sessions[0].messages[0].content, "已查到订单");
   assert.equal(state.sessions[0].messages[0].answer.orders[0].orderId, "HRXC001");
@@ -159,19 +159,19 @@ test("checked query facts stay isolated by conversation", () => {
   assert.equal(restored.sessions[0].messages[0].runId, "run-proof");
   assert.equal(restored.sessions[0].messages[0].answer.orders[0].orderId, "HRXC001");
 });
-test("refresh restores messages and marks an unfinished stream as interrupted", () => {
+test("refresh preserves the question without publishing unfinished answers or service errors", () => {
   const s = newConversation();
   s.busy = true;
   s.messages = [
+    { id: "q", role: "user", content: "查一下库存" },
     { id: "m", role: "assistant", content: "部分回复", streaming: true },
+    { id: "e", role: "assistant", content: "故障", kind: "error" },
   ];
   const state = initialConversations({
     getItem: () => JSON.stringify({ activeId: s.id, sessions: [s] }),
   });
   assert.equal(state.sessions[0].busy, false);
-  assert.equal(state.sessions[0].messages[0].kind, "incomplete");
-  assert.equal(state.sessions[0].messages[0].streaming, false);
-  assert.match(state.sessions[0].messages[1].content, /中断/);
+  assert.deepEqual(state.sessions[0].messages,[s.messages[0]]);
 });
 
 test("warehouse scope and global follow-ups do not leak previous product filters", () => {

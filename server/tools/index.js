@@ -48,13 +48,13 @@ export function validateToolInput(id, input) {
   const tool = registered(id);
   return tool.input(input) ? [] : schemaErrors(tool.input.errors);
 }
-export async function executeTool(id, input, { store = runtimeStore(), policy = workspacePolicy(store), database, signal } = {}) {
+export async function executeTool(id, input, { store = runtimeStore(), policy = workspacePolicy(store), database, signal, rag } = {}) {
   const tool = registered(id);
   assertToolEnabled(id, store);
   if (!tool.input(input)) throw new ToolError('INVALID_INPUT', '输入不符合工具要求，请按 schema 修正。', 400, schemaErrors(tool.input.errors));
   try {
     signal?.throwIfAborted();
-    const output = await tool.execute(input, { policy, database, store });
+    const output = await tool.execute(input, { policy, database, store, rag });
     signal?.throwIfAborted();
     assertToolEnabled(id, store);
     if (!tool.output(output)) throw new ToolError('INVALID_OUTPUT', '工具结果不符合输出 schema，本次未返回数据。', 500, schemaErrors(tool.output.errors));
@@ -62,6 +62,8 @@ export async function executeTool(id, input, { store = runtimeStore(), policy = 
   } catch (e) {
     if (e instanceof ToolError || e.name === 'AbortError' || e.name === 'TimeoutError') throw e;
     if (e instanceof PolicyError) throw new ToolError('ACCESS_DENIED', e.message, 403);
+    if(id==='retrieve_rules')throw new ToolError('KNOWLEDGE_UNAVAILABLE','规则资料读取失败，请稍后重试。',500);
+    if(typeof e.code==='string'&&e.code.startsWith('ERR_SQLITE'))throw new ToolError('SQL_QUERY_FAILED','经营库查询执行失败。',500);
     throw new ToolError('EXECUTION_FAILED', '工具数据读取或计算失败，请核对数据源后重试。', 500);
   }
 }

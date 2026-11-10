@@ -1,8 +1,8 @@
 # 经营对话执行契约
 
-首页使用 `POST /api/agent/run`。浏览器提交 question、conversationId 和 workspace。本机追问可选定服务端任务引用或看板范围；权限、能力开关、必要工具、风险等级和最终结果不能由客户端指定。前台对话展示业务回答，保留按需展开的指标口径、数据更新日期、实际 SQL / 参数和数据来源引用；计划、执行状态、模型 / Prompt 版本和 Trace 在左侧「运行记录」中复核，不再嵌入消息。规划契约为 `planning-v4`，查询契约为 `ask-v7-unified-response`。
+首页使用 `POST /api/agent/run`。浏览器提交 question、conversationId 和 workspace。本机追问可选定服务端任务引用或看板范围；权限、能力开关、必要工具、风险等级和最终结果不能由客户端指定。前台对话展示业务回答，保留按需展开的指标口径、数据更新日期、实际 SQL / 参数和数据来源引用；计划、执行状态、模型 / Prompt 版本和 Trace 在左侧「运行记录」中复核，不再嵌入消息。规划契约为 `planning-v6`，查询契约为 `ask-v7-unified-response`。
 
-1. Planner 是本机工作区的唯一语义理解入口，普通订单、商品、指标和经营分析均由工作区模型输出 planning-v4。前置代码仅检查敏感风险；不按关键词强制业务路线。每个任务包含完整调用参数、独立条件、来源、未解决项及显式结果依赖。单次最多 8 个任务，一次规划，结构失败最多修复一次。无真实模型或仍不可解析时停止；显式 mock 模式用于离线工程演示。
+1. Planner 是本机工作区的唯一语义理解入口，普通订单、商品、指标和经营分析均由工作区模型输出 planning-v6。前置代码仅检查敏感风险；不按关键词强制业务路线。所有任务提交业务操作和参数；服务端依权限公开目录、核验来源并生成工具步骤，详见[阶段 3](business-planning-stage3.md)。记录中的已发布候选可直接补全原任务。单次最多 8 个任务，一次规划，结构失败最多修复一次。无真实模型或仍不可解析时停止；显式 mock 模式用于离线工程演示。
 
 2. 独立 Validator 对照业务规则、注册依赖和实际开关核对每个任务及整体计划。不存在、停用、未声明或没有安排调用的必要能力均留下错误；高风险禁止执行经营查询及外部工作流。单任务和组合任务共用 task-scheduler / task-executor；按依赖顺序执行，引用解析后再次校验，禁止扩大查询范围。
 3. 每个 Tool 经注册入口校验、执行、记录结果。Skill 按文件指纹加载，使用自己的模型、温度和 token 上限，分析真实证据。经营 Skill 只选择事实 ID；摘要的名称、数值、涨跌、单位及范围由服务端生成。每条原因单独携带原始单号或同范围的计算依据；聊天和复制回复保留“已证实的原因 / 可核算的贡献 / 待核实”及其来源。经营概览开头的扫描数直接来自看板。Skill 的查询边界是本次计划，不会动态执行不在计划中的任意 SQL 或调用外部系统。
@@ -10,13 +10,13 @@
    - 履约异常按订单、商品行、仓库和承诺时点与实际未按期出库的行核对。样本中有直接记录才报告该原因；无匹配记录时提示待核实。商品仓库组的百分点贡献按未达标订单去重计算。
    - `allowedTools` 是 Skill 的工具权限上限；`requiredTools` 是每次使用该 Skill 的最低依赖；计划的 `mandatoryCapabilities` 记录本次必需能力。独立分支的业务能力停用只影响该分支及依赖项，不能绕过工作区权限、数据核对和最终发布检查。
 
-4. 子查询返回已核验事实；`response.js` 在调度结束后复用 `composeAnswer`，统一组织问数及复合回答。模型仅返回 `paragraphs` 中的事实 ID 分组，不自由生成正文；每条事实保留独立对象、范围和数字，所有 required 结果（包括失败及无数据）必须保留。组合回复以 `kind:response` 返回，一份正文配默认折叠的 `details`；不按内部任务编号展示。
+4. 子查询返回已核验事实；`response.js` 在调度结束后复用 `composeAnswer`，统一组织问数及复合回答。模型仅返回 `paragraphs` 中的事实 ID 分组，不自由生成正文。已核验的结果、无匹配记录、需补充的条件和能力边界均须保留；系统故障及其阻断的依赖不送入正文。每条事实保留独立对象、范围和数字。
 5. 统一回复与订单/供给事实等候选内容在发布前统一做 risk-check。未通过的草稿不写入对外 Trace；保留决策、摘要指纹与错误。任务可为 SUCCESS / NO_DATA / NEEDS_INPUT / BLOCKED / ERROR / DEGRADED；失败或缺少可用结果只阻止其依赖任务，独立任务继续。运行部分完成标记 PARTIAL，不能冒充全量成功。这些状态用于后台记录，前台用业务语言说明未取得的数据及影响。全局权限、版本与发布检查仍可阻止整次发布。人工接管仅标记本机处理状态，不会通知外部人员。
 6. 运行记录、步骤、版本及标注写入现有运行时 SQLite。每步开始与结束分别保存；成功或失败的最终记录先落库再发送 final/done。显式重试产生关联的新记录，每条原运行最多重试一次，Coze 仅支持同工作区当前会话的服务端续接，不从后台重放中断。访问策略变更后的历史明细不可通过旧链接取回。
 
 | API | 请求及结果 |
 |---|---|
-| POST /api/agent/run | question 必填，conversationId、source（api/workbench/dashboard）、context 可选（agent/runId/taskId 或有效 dashboard 范围；业务追问以 taskId 选择实际来源）；workflowHint、asOf、resume、客户端 plan/policy 等旧或越权字段返回 400。SSE：run、step、plan、task、progress、risk、final、error、done；内部事件继续供运行记录使用，前台仅显示通用等待提示与 final 业务回答。候选正文通过发布检查后随 final 返回。 |
+| POST /api/agent/run | question 必填，conversationId、source（api/workbench/dashboard）、context 可选（agent/runId/taskId 或有效 dashboard 范围；业务追问以 taskId 选择实际来源）；workflowHint、asOf、resume、客户端 plan/policy 等旧或越权字段返回 400。工作台 SSE：run、可选的 notice（仅稳定的 code）、final、done；step、plan、task、progress、risk、error 供诊断。只有收到 done 且 final 含业务结果时才写入聊天历史。 |
 | GET /api/runs | page 从 1 开始，limit 默认 20、上限 100，返回 runs 和 total。 |
 | GET /api/runs/:id | 完整 RunRecord，含计划、风险、校验错误与步骤输入输出。 |
 | POST /api/run/retry | {runId}，与首次执行相同的事件流，生成新 id。 |
@@ -29,4 +29,8 @@
 模型消息统一读取配置中心的 System/User 模板；共用写作规范被 Skill 模板引用。新运行冻结 `promptVersion` 与 `promptSnapshot`，Planner 与执行器使用同一版本。配置方式见 [配置中心](config-center.md)。
 
 
-阶段 3 已在同一入口接入组合查询、各任务独立范围及结构化结果依赖。RunRecord 保存 taskId、实际引用来源、各任务计划与结果；后台 Trace 可查看依赖、统一回复的事实引用和具体步骤。阶段 4 使用同一 SQLite 保存会话所属工作区、有效任务引用和待补问题。本机从已发布的运行记录恢复参数与事实；Coze 直接调用 stream_run / stream_resume，云端中断标识仅存服务端。普通聊天只收到 run、final、done。引用协议和歧义处理见 [统一契约](planning-contracts.md)，历史工程记录见 [阶段 3 验证](../evidence/phase3-verification.md)，此次调整另见 [统一回复验证记录](../evidence/unified-response-verification.md)。
+工作台把模型服务、JSON 解析、数据库执行及网络中断等系统故障显示为黑底白字弹条，每条 3 秒，同次请求的相同故障只提示一次。成功修复 JSON 不提示失败；当前单模型配置没有备用切换。商品不存在、范围需确认、无权限或能力未开放属于业务反馈，仍显示在对话中。
+
+后台分别记录交付情况和问题归因：纯服务故障计入交付中断，不进入业务问询完成率；生成了违反业务约束的计划属于功能缺陷，该问询计为未解决。两种情况都不能把弹条算作已送达的回答。Planner 未生成计划时，预览也不显示虚构的业务意图或转人工路径。
+
+阶段 3 已在同一入口接入组合查询、各任务独立范围及结构化结果依赖。RunRecord 保存 taskId、实际引用来源、各任务计划与结果；后台 Trace 可查看依赖、统一回复的事实引用和具体步骤。阶段 4 使用同一 SQLite 保存会话所属工作区、有效任务引用和待补问题。本机从已发布的运行记录恢复参数与事实；Coze 直接调用 stream_run / stream_resume，云端中断标识仅存服务端。引用协议和歧义处理见 [统一契约](planning-contracts.md)，历史工程记录见 [阶段 3 验证](../evidence/phase3-verification.md)，此次调整另见 [统一回复验证记录](../evidence/unified-response-verification.md)。

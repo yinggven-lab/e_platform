@@ -10,7 +10,7 @@ import {fixedValueChecks} from './fixed-value-checks.js';
 import { digest,environment } from './ops-context.js';
 import {batchStats} from './batch-report.js';
 import {isRunnableSuite,reportSuite,suiteCase,suiteLabels} from '../../shared/eval-suite.js';
-import {generationSettings} from './model-settings.js';
+import {generationSettings,evidenceSelectionSettings} from './model-settings.js';
 import { products } from './catalog.js';
 import {replayTurn} from '../ops/case-replay.js';
 import {checkReferenceAnswer} from '../ops/reference-check.js';
@@ -118,6 +118,12 @@ function inspect(item, events, answer, run) {
     {label:'事实引用',optional:true,pass:['result','analysis','response'].includes(expectedKind)?
       Boolean(answer?.composition?.factIds?.length||answer?.queryEvidence?.length||answer?.sources?.length||answer?.details?.some(d=>d.answer?.queryEvidence?.length)):null},
   ];
+  if(expectedKind==='rule'){
+    const evidence=answer?.ruleEvidence;
+    checks.push({label:'规则咨询未查经营数据',pass:!!run&&!run.steps.some(s=>s.type==='tool'&&!['retrieve_rules','risk-check'].includes(s.name))},
+      {label:'结论对应本轮原文或标明资料缺口',pass:!!evidence&&(evidence.claims.length>0||evidence.uncovered.length>0)&&
+        evidence.claims.every(claim=>claim.sourceIds.length>0&&claim.sourceIds.every(id=>evidence.sources.some(s=>s.id===id&&s.excerpt.includes(claim.statement))))});
+  }
   if (item.expected_product_choice) checks.push(...productChoiceChecks(item.expected_product_choice, events));
   checks.push(...fixedValueChecks(item,answer,run?.finalReply));
   for(const [key,value] of Object.entries(item.expected_plan||{})) {
@@ -154,7 +160,7 @@ export function startEvaluation({store,config,promptId,baselineId,caseIds,trialR
     changeNote:changeNote||'',rerunOf:rerunOf||null,requestId:requestId||null,submissionHash:submissionHash||null,
     promptId,baselineId:baselineId||null,prompt,baseline,caseIds:cases.map(c=>c.id),cases,snapshot,
     provider:config.provider,model:config.provider==='mock'?null:config.model||null,
-    params:{...generationSettings,...(cases.some(c=>c.rubric)?{businessJudge:businessJudgeSettings(config)}:{}),turnTimeoutMs,skills:snapshot.skills.map(({id,model,temperature,maxTokens})=>({id,model,temperature,maxTokens}))},
+    params:{...generationSettings,ruleEvidence:evidenceSelectionSettings(config),...(cases.some(c=>c.rubric)?{businessJudge:businessJudgeSettings(config)}:{}),turnTimeoutMs,skills:snapshot.skills.map(({id,model,temperature,maxTokens})=>({id,model,temperature,maxTokens}))},
     skillHash:digest(snapshot.skills),evaluatorHash:snapshot.evaluationRulesHash,caseSetHash:caseSetHash(cases),
     judgeEnabled:config.provider==='openai-compatible'&&!!(config.key&&config.model&&config.baseURL)&&cases.some(c=>c.rubric||c.expectedReplySource==='reference'||c.llmJudgePrompt),
     status:'queued',createdAt:new Date().toISOString(),startedAt:null,finishedAt:null,currentIndex:0,total:cases.length,completed:0,
@@ -218,6 +224,7 @@ export function startEvaluation({store,config,promptId,baselineId,caseIds,trialR
         else error=e instanceof AskError||e.code==='EVAL_REPLAY_INPUT'?e.message:controller.signal.aborted?'评测已停止':'执行未完成或超时';
       }
       const result=inspect(item,events,answer,run);
+      result.planningVersions=priorRuns.map(r=>({runId:r.id,contract:r.planningContractVersion,prompt:r.promptVersion}));
       result.skillUses=priorRuns.flatMap((r,index)=>r.steps.filter(s=>s.type==='skill'&&s.status==='OK')
         .map(s=>({turn:index+1,id:s.name,version:s.input.version,revision:s.input.revision})));
       let judge,judgeCalls=0;

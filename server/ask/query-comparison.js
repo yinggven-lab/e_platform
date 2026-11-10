@@ -1,4 +1,3 @@
-import {dateAt, START} from '../../shared/dates.js';
 import {previousPeriod} from '../../shared/dashboard-config.js';
 import {presentQueryResult} from '../../shared/answer-presentation.js';
 import {metricComparison} from '../analytics/diagnosis.js';
@@ -19,26 +18,11 @@ export function presentBusinessQuery(result,plan,question) {
   return presentQueryResult(result,plan,{correctPremise,summaryMetrics:requested.length?requested:plan.metrics});
 }
 
-function comparablePeriod(plan) {
-  if(plan.domain!=='finance') {
-    const prior=previousPeriod(plan.time);
-    return prior ? {start:prior.start,end:prior.end} : null;
-  }
-  // The finance view only holds monthly totals. A partial month has no
-  // like-for-like prior total, even if the preceding month is complete.
-  const {start,end}=plan.time;
-  if(!dateAt(1,end).endsWith('-01'))return null;
-  const [year,month]=start.split('-').map(Number);
-  const [endYear,endMonth]=end.split('-').map(Number);
-  const months=(endYear-year)*12+endMonth-month+1;
-  const priorStart=new Date(Date.UTC(year,month-1-months,1)).toISOString().slice(0,10);
-  return priorStart>=START ? {start:priorStart,end:dateAt(-1,start)} : null;
-}
-
 // Read the same metrics, filters and methods for the comparison. Only the
 // totals are needed. Keep each query's actual SQL/parameters with the answer.
 export function readQueryComparison(plan,result,read) {
-  const comparisonPeriod=comparablePeriod(plan);
+  const prior = previousPeriod(plan.time, plan.domain === 'finance' ? 'month' : 'day');
+  const comparisonPeriod = prior && { start: prior.start, end: prior.end };
   const comparison={comparisonPeriod,previousTotals:{},queryEvidence:[]};
   if(!comparisonPeriod || !result.rows.length)return comparison;
   function totals(time,metrics,label) {

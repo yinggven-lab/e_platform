@@ -27,7 +27,7 @@ export function defaultRows(metric, values = INITIAL_DEFAULTS) {
 export function defaultRules(asOf = AS_OF) {
   return [
     { id: 'query-dates', label: '取值日期', text: `数据更新到 ${asOf}。最近天数从这一天往前计算，含当天。库存使用最新一次记录；费用需要选择月份。明确指定的日期不会被默认值替换。` },
-    { id: 'query-comparison', label: '变化比较', text: '较前期：与紧接在前的一段等长时间比较，结果展示两段具体日期。当前没有自然月环比、同比或自选比较期选项；前期数据不完整时不计算变化。' },
+    { id: 'query-comparison', label: '变化比较', text: '本期覆盖完整自然月时，前期取紧邻的相同月数。其他日级期间取紧邻的相同天数。库存快照对比前一天。费用按月记录，未满整月时只给本期值。比较使用相同区域、对象和计算口径，展示两段实际日期；前期覆盖不足时无法计算变化。' },
     { id: 'query-scope', label: '查询范围', text: '未限定区域时查询全部区域；工作区限制了区域时，先选择已开放的区域。商品不明确时确认商品，不扩大为全部商品。' },
     { id: 'query-priority', label: '条件使用顺序', text: '本次指定优先；延续同一任务时保留未修改的条件，从看板进入时沿用看板范围，其余使用默认取值。新任务不继承无关条件。' },
     { id: 'query-missing', label: '缺失数据', text: '缺少成本、比较期或必要记录时提示资料不足，不填零、不换用其他成本，不用部分日期冒充完整期间。' },

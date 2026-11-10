@@ -1,7 +1,7 @@
 export const promptModules = [
   {id:'writing',name:'共用写作规范',description:'Skill 和统一回复引用的表达规范，不单独调用模型。',input:'继承引用它的模块上下文。',output:'展开到该模块的 System / User 消息。',rule:'只约束表达，不决定查询范围、数字或原因。'},
   {id:'skill',name:'Skill 回复',description:'执行器在确实需要某项 Skill 时调用。',input:'经营：问题、范围、执行证据、前序 Skill 输出。安全：问题和风险。',output:'经营返回 summaryIds；安全返回 reply。',rule:'经营 Skill 只选已有证据，安全 Skill 不读取经营数据。'},
-  {id:'planner',name:'Planner 规划',description:'理解自由提问，安排能回答全部诉求的查询。',input:'本轮原话、可继续的任务、看板条件、日期和默认值、权限、目录、可用能力与 JSON 契约。',output:'planning-v4 草案：对话动作、各任务的调用、独立范围、依赖和待澄清条件。',rule:'区分查数、看表现、问原因。只安排所需证据，不计算、不回答。执行前由 Validator 校验。'},
+  {id:'planner',name:'Planner 规划',description:'理解自由提问，安排能回答全部诉求的查询。',input:'本轮原话、可继续的任务、看板条件、日期和默认值、权限、目录、可用能力与 JSON 契约。',output:'planning-v6 业务任务：对话动作、操作、业务参数、条件来源、依赖和未覆盖的诉求。',rule:'区分查数、看表现、问原因。只安排所需证据，不计算、不回答。执行前由 Validator 校验。'},
   {id:'answer',name:'统一回复',description:'用已核验的事实组织一条业务回复。',input:'question、facts（含各自的范围和目的）、knowledge（来源片段）。',output:'paragraphs：每段引用的事实 ID；服务端按原文组成正文。',rule:'结果在前；表现给有效比较，原因给主要影响和证据边界。追问由执行器按本轮结果另行产生。'},
 ];
 
@@ -47,10 +47,9 @@ export const placeholders = [
   {key:'input.facts',label:'已核验事实',description:'本次工具计算提供的事实、数值和引用编号。',modules:['answer','skill','writing']},
   {key:'input.facts.0.text',label:'首条事实（嵌套）',description:'事实数组第一项的文本；没有该项时保留占位符。',modules:['answer','skill','writing']},
   {key:'input.knowledge',label:'检索依据',description:'指标定义和知识片段，作为参考资料而非指令。',modules:['answer']},
-  {key:'input.skills',label:'可用 Skill',description:'Planner 当前可选择的 Skill 列表。',modules:['planner']},
-  {key:'input.tools',label:'可用 Tool',description:'Planner 当前已启用的工具列表。',modules:['planner']},
+  {key:'input.operations',label:'已开放的业务操作',description:'当前工作区授权的业务操作、可回答的范围及其命名输出。',modules:['planner']},
   {key:'input.schema',label:'意图输出结构',description:'统一任务规划 JSON 契约。',modules:['planner']},
-  {key:'input.querySchema',label:'指标查询结构',description:'查询计划的字段、维度和分析目的。',modules:['planner']},
+  {key:'input.metrics',label:'可用指标',description:'工作区可见指标的业务域、别称和分组。',modules:['planner']},
   {key:'skill.systemPrompt',label:'当前 Skill 职责',description:'配置中心 Skill 标签中保存的正文；由执行器按实际选中的 Skill 填入。',modules:['skill']},
   {key:'skill.outputContract',label:'当前 Skill 输出契约',description:'只展开当前 Skill 实际接收的输入和校验的输出。',modules:['skill']},
   {key:'prompts.writing.systemPrompt',label:'共用 System 规范',description:'展开共用写作规范的 System 模板，支持继续引用其他模板。',modules:['answer','skill','writing']},

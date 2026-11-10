@@ -14,6 +14,8 @@ import OrderCard from "./OrderCard";
 import AnswerCard from "./ask/AnswerCard.jsx";
 import { answerBody, copyableAnswer } from "./ask/answer-display.js";
 import Feedback from './ask/Feedback.jsx';
+import { useResource } from './admin/api.js';
+import { publicDemo } from './public-demo.js';
 import {acknowledgeDisplay,awaitsDisplay} from './agent/delivery.js';
 
 function ReplyText({ content }) {
@@ -83,9 +85,6 @@ function Message({ message, onOpen, onAsk, busy, active }) {
             <OrderCard key={card.orderNo} card={card} />
           ))}
           {answer && <AnswerCard answer={answer} onAsk={onAsk} onOpen={onOpen} disabled={busy}/>}
-          {message.kind === "incomplete" && (
-            <span className="clarification-note">回复中断</span>
-          )}
         </div>
         {assistant && !message.kind && !message.streaming && (content || message.cards?.length > 0) && (
           <div className="message-tools" role="group" aria-label="回复操作">
@@ -108,7 +107,7 @@ function Message({ message, onOpen, onAsk, busy, active }) {
             >
               {copied ? <Check size={16} /> : <Copy size={16} />}
             </button>
-            {(message.runId || answer?.requestId) &&
+            {!publicDemo && (message.runId || answer?.requestId) &&
               <Feedback key={message.runId||answer.requestId} runId={message.runId} requestId={answer?.requestId}/>}
             {copied && <span className="sr-only" role="status">已复制回复</span>}
             {copyError && <span className="reply-action-error" role="alert">{copyError}</span>}
@@ -121,6 +120,10 @@ function Message({ message, onOpen, onAsk, busy, active }) {
 export default function BusinessChat({ chat, active, onOpen }) {
   const { active: session, send, choose } = chat;
   const coze=session.workspace==='coze';
+  const { data: config, error: configError } = useResource(coze ? null : '/api/ask/config');
+  const examples = coze
+    ? [{label:'订单进度',question:'查询订单 HRXC994885983 的发货进度'}, {label:'商品供给',question:'查询商品 0104139900 的供给情况'}]
+    : config?.examples || [];
   const listRef = useRef(),
     inputRef = useRef();
   useEffect(() => {
@@ -166,7 +169,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
             </span>
             <h2>{coze?'用 Coze 查询订单和商品':'把业务问题，变成有依据的答案'}</h2>
             <p>{coze?'查看订单进度、商品库存和预计来货。这里使用 Coze 工作流自己的数据。':'说清你想看的数据，结论、明细和统计口径一起交给你。'}</p>
-            <div className={'welcome-options'+(coze?' coze-options':'')}>
+            {!publicDemo && <div className={'welcome-options'+(coze?' coze-options':'')}>
               <button onClick={() => choose("demo-order")}>
                 <Truck size={20} />
                 <strong>订单查询</strong>
@@ -184,10 +187,15 @@ export default function BusinessChat({ chat, active, onOpen }) {
                 <strong>经营分析</strong>
                 <span>先看异常，再查原因</span>
               </button>}
-            </div>
-            <div className="ask-examples"><span>从一个问题开始</span>{(coze?['查询订单 HRXC994885983 的发货进度','查询商品 0104139900 的供给情况']:config?.examples || ['上月华东区烘焙原料A的销售额和毛利率', '当前原料B的库存分布与在途量', '上季度各类目费用率']).map(q => <button key={q} onClick={() => ask(q, null)}>{q}<span>↗</span></button>)}</div>
+            </div>}
+            {examples.length > 0 && <div className="ask-examples">
+              <span>从一个问题开始</span>
+              {examples.map(({label,question}) => <button key={question} onClick={() => ask(question, null)}>
+                <small>{label}</small><strong>{question}</strong><span aria-hidden="true">↗</span>
+              </button>)}
+            </div>}
             <span className="welcome-note">
-              {coze?'与本机工作区分别保存对话':'统一查询订单、商品与经营指标'}
+              {coze?'与本机工作区分别保存对话':configError?'演示问题加载失败，请刷新重试。':config?.asOf?'虚构经营数据 · 数据截至 '+config.asOf:'正在读取演示问题…'}
             </span>
           </div>
         )}
@@ -218,7 +226,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
         )}
       </div>
       <div className="composer-area">
-        {(!coze||!session.messages.length)&&<div className="quick-questions">
+        {!publicDemo&&(!coze||!session.messages.length)&&<div className="quick-questions">
           <span className="quick-label">快捷入口</span>
           {[
             { id: "demo-order", text: "订单查询", Icon: Truck },

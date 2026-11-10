@@ -30,7 +30,9 @@ export function guardedQuery(plan) {
 }
 import { agentToolHandlers } from './agent-tools.js';
 import { businessToolHandlers } from './business-tools.js';
+import {retrieveRules} from './rule-tool.js';
 export const handlers = {
+  retrieve_rules:retrieveRules,
   ...agentToolHandlers,
   ...businessToolHandlers,
   retrieve_metrics({ question, metricIds, methods }, { policy, store }) {

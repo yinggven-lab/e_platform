@@ -31,11 +31,12 @@ export async function jsonModel({ messages, config, signal, fetchImpl = fetch, v
       throw unavailable(reason + '，请检查模型连接后重试。');
     }
     let json;
-    try{json=await response.json();}catch{signal?.throwIfAborted();throw unavailable('模型接口的响应无法读取，请检查模型连接后重试。');}
+    try{json=await response.json();}catch(e){signal?.throwIfAborted();if(e instanceof SyntaxError)throw Object.assign(new AskError('模型接口响应不是有效 JSON。'),{code:'JSON_PARSE_FAILED'});throw unavailable('模型接口的响应无法读取，请检查模型连接后重试。');}
     const content = json?.choices?.[0]?.message?.content;
     if(typeof content!=='string')throw unavailable('模型接口未返回消息正文，请检查模型连接后重试。');
     let value,parseError; try { value = JSON.parse(content); } catch (e) { parseError=e.message; }
-    if (validate(value)) return value;
+    if (!parseError && validate(value)) return value;
+    if (parseError && attempt===1) throw Object.assign(new AskError('模型返回的内容在重试后仍不是有效 JSON。'),{code:'JSON_PARSE_FAILED',evidenceIssue:'invalid_json'});
     const errors=parseError?[{path:'JSON',message:parseError}]:validate.errors?.map(({instancePath,message})=>({path:instancePath,message}));
     messages.push({ role: 'assistant', content: typeof content === 'string' ? content.slice(0, 20000) : '{}' }, { role: 'user', content: '输出结构或引用未通过校验。请只返回符合约束的 JSON 对象，引用只能来自输入。'+(errors?'结构错误：'+JSON.stringify(errors).slice(0,3000):'') });
   }

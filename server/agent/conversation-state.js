@@ -6,7 +6,7 @@ import {SESSION_IDLE_MS} from '../../shared/session-window.js';
 // and (for the remote workspace) its private continuation cursor.
 const kind='conversations';
 const problem=(status,message)=>Object.assign(new Error(message),{status});
-const eligible=new Set(['SUCCESS','NEEDS_INPUT','NO_DATA']);
+const eligible=new Set(['SUCCESS','NEEDS_INPUT','NO_DATA','PARTIAL']);
 export function beginTurn(store,id,workspace,policyVersion) {
   store.db.exec('BEGIN IMMEDIATE');
   try {
@@ -43,7 +43,8 @@ export function activeTasks(lookupRun,refs,conversationId,policyVersion,startedA
     if(!cache.has(ref.runId))cache.set(ref.runId,lookupRun(ref.runId));
     const run=cache.get(ref.runId);
     if(!run||run.conversationId!==conversationId||run.policyVersion!==policyVersion||startedAt&&run.createdAt<startedAt||
-      run.plan?.contractVersion!==PLANNING_CONTRACT_VERSION||!run.riskResult?.allowed||!['SUCCESS','PARTIAL','NEEDS_INPUT'].includes(run.status))continue;
+      run.plan?.contractVersion!==PLANNING_CONTRACT_VERSION||!run.riskResult?.allowed||
+      !(['SUCCESS','PARTIAL','NEEDS_INPUT'].includes(run.status)||(run.status==='ERROR'&&!run.error&&run.noticeCodes?.length&&run.finalReply)))continue;
     const task=run.tasks?.find(t=>t.taskId===(ref.taskId||(run.tasks.length===1?run.tasks[0].taskId:null)));
     if(task&&eligible.has(task.status))candidates.push({runId:run.id,result:task,question:task.request,summary:task.content.slice(0,800),
       task:task.plan.draft,status:task.status,clarifications:task.plan.clarifications||[],
@@ -62,6 +63,8 @@ export function samePendingProduct(a,b) {
     a.clarifications.some(x=>x.product&&b.clarifications.some(y=>y.product&&x.product.start===y.product.start&&x.product.end===y.product.end));
 }
 export function localContinuation(state,run){
+  if(run.noticeCodes?.length&&!run.finalReply)return {};
+  if(run.expiredPlanningRefs)return {refs:[],selection:null};
   if(['cancel','safety','off_topic'].includes(run.plan?.route))return {refs:[],selection:null};
   if(run.riskResult?.allowed&&run.plan?.understanding.action==='select_task')return {selection:{question:run.question,choices:run.plan.response.choices}};
   if(run.error||!run.riskResult?.allowed||run.keepPreviousTasks)return {};

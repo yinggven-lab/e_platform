@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from 'react-router';
-import Admin from './admin/Admin.jsx';
+import { lazy, Suspense, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { publicDemo } from './public-demo.js';
 import {
   ChevronRight,
   CircleHelp,
@@ -19,6 +19,8 @@ import { metricTopic, validFilters } from "../shared/dashboard-config.js";
 import { useResource } from './admin/api.js';
 import "./business-chat.css";
 
+const Admin = publicDemo ? null : lazy(() => import('./admin/Admin.jsx'));
+
 export default function App() {
   const catalog=useResource('/api/data/catalog');
   const location = useLocation(), routerNavigate = useNavigate();
@@ -27,9 +29,9 @@ export default function App() {
   const [dashboard, setDashboard] = useState(initialDashboardState);
   const [guide, setGuide] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const chat = useConversations();
+  const chat = useConversations(publicDemo);
   const coze = chat.active.workspace==='coze';
-  const workspaceName=coze?'Coze 查询':'本机工作区';
+  const workspaceName=publicDemo?'演示工作区':coze?'Coze 查询':'本机工作区';
   const switchLabel='切换到'+(coze?'本机工作区':'Coze 查询');
   function navigate(target) {
     if (isAdmin) routerNavigate('/');
@@ -48,6 +50,7 @@ export default function App() {
     navigate("chat");
   }
   const isChat = page === "chat" && !isAdmin;
+  if (publicDemo && location.pathname !== '/') return <Navigate to="/" replace />;
   return (
     <><div className="workbench" hidden={isAdmin}>
       {navOpen && (
@@ -102,7 +105,7 @@ export default function App() {
           onRename={chat.rename}
           onDelete={chat.remove}
         />
-        <div className="sidebar-bottom">
+        {!publicDemo && <div className="sidebar-bottom">
           {!coze && (
             <Link className="admin-entry" to="/ops">运营中心 <span>↗</span></Link>
           )}
@@ -114,7 +117,7 @@ export default function App() {
             </div>
             <ArrowLeftRight size={15} aria-hidden="true"/>
           </button>
-        </div>
+        </div>}
       </aside>
       <div className="workspace">
         <header className="topbar">
@@ -156,7 +159,8 @@ export default function App() {
           {chat.saveError}
         </div>
       )}
+      {chat.notice && <div key={chat.notice.id} className="query-toast" role="alert">{chat.notice.text}</div>}
       {guide && <MetricGuide onClose={() => setGuide(false)} />}
-    </div>{isAdmin && <Admin />}</>
+    </div>{isAdmin && Admin && <Suspense fallback={<p role="status">正在打开运营中心…</p>}><Admin /></Suspense>}</>
   );
 }

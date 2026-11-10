@@ -1,0 +1,3571 @@
+{
+  "selectionId": "bddab9ae981065fba5e7a55a6652b696cedbfc6ae65482b5d9f204e31339075e",
+  "selected": {
+    "size": 400,
+    "overlap": 60,
+    "topK": 4
+  },
+  "contextPolicy": {
+    "ranking": {
+      "channelK": 8,
+      "baseK": 3,
+      "topK": 4,
+      "rrfConstant": 60
+    },
+    "chunking": {
+      "size": 400,
+      "overlap": 60
+    },
+    "selectionCodeSha256": "c4e1c616ac0d25810773969ff5c330dd84bb0a928ce79e3bcc17cf5b7e2c096a",
+    "supplementSha256": "6e4c7b8da7ae3e5880bff761e5fb5826f9a610e9b3c5bd0f30c6cbe1ce454919",
+    "expanded": [
+      "R09",
+      "R10",
+      "R13",
+      "R24",
+      "N07"
+    ]
+  },
+  "caseSetSha256": "a5e65960fef39f5ebc7d72656eac20dfbdcb8accf7a223677af5231d4fe973d9",
+  "corpusSha256": "58146044f33c270bba070ad9ed43fb52d865ee44f935e81175cf5ee473385347",
+  "anchorsSha256": "99ce4ef37308a4d01aaf197e94be9ed50715d16a157811f3fb9dadfebd875918",
+  "answerModel": "deepseek-flash",
+  "baseline": {
+    "size": 400,
+    "overlap": 60,
+    "topK": 3
+  },
+  "retrievalP95Ms": {
+    "before": 14.29,
+    "after": 14.29
+  },
+  "summary": {
+    "development": {
+      "before": {
+        "retrieval": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 17,
+          "allAnchors": 17,
+          "foundAnchors": 29,
+          "totalAnchors": 30,
+          "meanContextChars": 321.1
+        },
+        "answer": {
+          "questions": 20,
+          "technicalErrors": 0,
+          "withEvidence": 18,
+          "answersWithAllAnchors": 17,
+          "verifiedClaims": 46,
+          "withoutEvidence": 2,
+          "absenceWithGap": 2,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 20,
+          "answerP95Ms": 1041.32
+        }
+      },
+      "after": {
+        "retrieval": {
+          "questions": 20,
+          "withEvidence": 18,
+          "withoutEvidence": 2,
+          "allSections": 18,
+          "allAnchors": 18,
+          "foundAnchors": 30,
+          "totalAnchors": 30,
+          "meanContextChars": 339.55
+        },
+        "answer": {
+          "questions": 20,
+          "technicalErrors": 0,
+          "withEvidence": 18,
+          "answersWithAllAnchors": 18,
+          "verifiedClaims": 45,
+          "withoutEvidence": 2,
+          "absenceWithGap": 2,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 3,
+          "answerP95Ms": 625.93
+        }
+      }
+    },
+    "calibration": {
+      "before": {
+        "retrieval": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 280.8
+        },
+        "answer": {
+          "questions": 5,
+          "technicalErrors": 0,
+          "withEvidence": 4,
+          "answersWithAllAnchors": 4,
+          "verifiedClaims": 8,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 5,
+          "answerP95Ms": 772.23
+        }
+      },
+      "after": {
+        "retrieval": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 6,
+          "totalAnchors": 6,
+          "meanContextChars": 295.6
+        },
+        "answer": {
+          "questions": 5,
+          "technicalErrors": 0,
+          "withEvidence": 4,
+          "answersWithAllAnchors": 4,
+          "verifiedClaims": 8,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 1,
+          "answerP95Ms": 710.51
+        }
+      }
+    },
+    "confirmation": {
+      "before": {
+        "retrieval": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 8,
+          "totalAnchors": 8,
+          "meanContextChars": 305.4
+        },
+        "answer": {
+          "questions": 5,
+          "technicalErrors": 0,
+          "withEvidence": 4,
+          "answersWithAllAnchors": 3,
+          "verifiedClaims": 9,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 5,
+          "answerP95Ms": 1513.58
+        }
+      },
+      "after": {
+        "retrieval": {
+          "questions": 5,
+          "withEvidence": 4,
+          "withoutEvidence": 1,
+          "allSections": 4,
+          "allAnchors": 4,
+          "foundAnchors": 8,
+          "totalAnchors": 8,
+          "meanContextChars": 305.4
+        },
+        "answer": {
+          "questions": 5,
+          "technicalErrors": 0,
+          "withEvidence": 4,
+          "answersWithAllAnchors": 3,
+          "verifiedClaims": 9,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 0,
+          "answerP95Ms": null
+        }
+      }
+    },
+    "supplement": {
+      "before": {
+        "retrieval": {
+          "questions": 7,
+          "withEvidence": 6,
+          "withoutEvidence": 1,
+          "allSections": 5,
+          "allAnchors": 5,
+          "foundAnchors": 10,
+          "totalAnchors": 12,
+          "meanContextChars": 313.57
+        },
+        "answer": {
+          "questions": 7,
+          "technicalErrors": 0,
+          "withEvidence": 6,
+          "answersWithAllAnchors": 5,
+          "verifiedClaims": 12,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 7,
+          "answerP95Ms": 1115.06
+        }
+      },
+      "after": {
+        "retrieval": {
+          "questions": 7,
+          "withEvidence": 6,
+          "withoutEvidence": 1,
+          "allSections": 5,
+          "allAnchors": 5,
+          "foundAnchors": 10,
+          "totalAnchors": 12,
+          "meanContextChars": 339
+        },
+        "answer": {
+          "questions": 7,
+          "technicalErrors": 0,
+          "withEvidence": 6,
+          "answersWithAllAnchors": 5,
+          "verifiedClaims": 12,
+          "withoutEvidence": 1,
+          "absenceWithGap": 1,
+          "absenceWithNoClaims": 1,
+          "measuredCalls": 1,
+          "answerP95Ms": 689.41
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "question": "订单占用与未占用合格库存怎么定义？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R01",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 339,
+          "passages": [
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_operations.md#供给缺口商品@0-115"
+          ]
+        },
+        "after": {
+          "id": "R01",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 339,
+          "passages": [
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_operations.md#供给缺口商品@0-115"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "合格现存库存已经剔除冻结和不满足最低效期的部分，仍包含订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "未占用合格库存 = 合格现存库存 − 订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "订单占用与未占用合格库存怎么定义？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 549.48,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 824,
+          "completionTokens": 22
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "合格现存库存已经剔除冻结和不满足最低效期的部分，仍包含订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "未占用合格库存 = 合格现存库存 − 订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "订单占用与未占用合格库存怎么定义？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 549.48,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 824,
+          "completionTokens": 22
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "question": "给老客户留的货还能卖给别人吗？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R02",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 268,
+          "passages": [
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_operations.md#分配规则@0-66",
+            "metric_sales_amount.md#销量@0-79"
+          ]
+        },
+        "after": {
+          "id": "R02",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 268,
+          "passages": [
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_operations.md#分配规则@0-66",
+            "metric_sales_amount.md#销量@0-79"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "给老客户留的货还能卖给别人吗"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 826.24,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 726,
+          "completionTokens": 27
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "给老客户留的货还能卖给别人吗"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 826.24,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 726,
+          "completionTokens": 27
+        }
+      }
+    },
+    {
+      "id": "R03",
+      "question": "分货时是按接单先后，还是按承诺发货时间？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R03",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 252,
+          "passages": [
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#优先级规则@0-77"
+          ]
+        },
+        "after": {
+          "id": "R03",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 252,
+          "passages": [
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#优先级规则@0-77"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "同一仓库按订单承诺时间依次分配，批次按先到期先使用；库存及确认来货只分配一次，跨仓库存不自动视为可调拨。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 811.53,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 623,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "同一仓库按订单承诺时间依次分配，批次按先到期先使用；库存及确认来货只分配一次，跨仓库存不自动视为可调拨。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 811.53,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 623,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "R04",
+      "question": "履约率的分母用哪批订单？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R04",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 254,
+          "passages": [
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#平均履约周期@0-101",
+            "metric_operations.md#履约预警@0-48"
+          ]
+        },
+        "after": {
+          "id": "R04",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 254,
+          "passages": [
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#平均履约周期@0-101",
+            "metric_operations.md#履约预警@0-48"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "履约率 = 承诺时间内完成整单发货的订单数 ÷ 期间应履约订单数 × 100%",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 651.87,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 647,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "履约率 = 承诺时间内完成整单发货的订单数 ÷ 期间应履约订单数 × 100%",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 651.87,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 647,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R05",
+      "question": "已经迟发的订单后来发完，会把当时的按时率补回来吗？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R05",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 246,
+          "passages": [
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48",
+            "metric_operations.md#逾期待发订单@0-93"
+          ]
+        },
+        "after": {
+          "id": "R05",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 246,
+          "passages": [
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48",
+            "metric_operations.md#逾期待发订单@0-93"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "迟发后补齐不会改写历史履约率；无应履约订单时不计算。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "已补发订单不再属于当前积压，但历史履约未达标记录保留。",
+            "citations": [
+              "metric_operations.md#逾期待发订单@0-93"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 823.91,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 659,
+          "completionTokens": 19
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "迟发后补齐不会改写历史履约率；无应履约订单时不计算。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "已补发订单不再属于当前积压，但历史履约未达标记录保留。",
+            "citations": [
+              "metric_operations.md#逾期待发订单@0-93"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 823.91,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 659,
+          "completionTokens": 19
+        }
+      }
+    },
+    {
+      "id": "R06",
+      "question": "迟发的单后来补齐，还算不算历史未达标、现在还算不算积压？",
+      "split": "development",
+      "required": 2,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R06",
+          "split": "development",
+          "required": 2,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 246,
+          "passages": [
+            "metric_operations.md#逾期待发订单@0-93",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48"
+          ]
+        },
+        "after": {
+          "id": "R06",
+          "split": "development",
+          "required": 2,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 246,
+          "passages": [
+            "metric_operations.md#逾期待发订单@0-93",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "已补发订单不再属于当前积压，但历史履约未达标记录保留。",
+            "citations": [
+              "metric_operations.md#逾期待发订单@0-93"
+            ]
+          },
+          {
+            "text": "迟发后补齐不会改写历史履约率；无应履约订单时不计算。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "履约率低于 95%，或较前期下降至少 5 个百分点时提示；历史迟发不会因后来补发而变成按期完成。",
+            "citations": [
+              "metric_operations.md#履约预警@0-48"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 680.13,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 663,
+          "completionTokens": 19
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "已补发订单不再属于当前积压，但历史履约未达标记录保留。",
+            "citations": [
+              "metric_operations.md#逾期待发订单@0-93"
+            ]
+          },
+          {
+            "text": "迟发后补齐不会改写历史履约率；无应履约订单时不计算。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          },
+          {
+            "text": "履约率低于 95%，或较前期下降至少 5 个百分点时提示；历史迟发不会因后来补发而变成按期完成。",
+            "citations": [
+              "metric_operations.md#履约预警@0-48"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 680.13,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 663,
+          "completionTokens": 19
+        }
+      }
+    },
+    {
+      "id": "R07",
+      "question": "销售额怎么计算？退货折让算进去了吗？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R07",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 353,
+          "passages": [
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_sales_amount.md#销量@0-79"
+          ]
+        },
+        "after": {
+          "id": "R07",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 353,
+          "passages": [
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_sales_amount.md#销量@0-79"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "含税销售额 = 已发货确认销售的含税金额合计 − 含税售后折让。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          },
+          {
+            "text": "金额取销售确认记录；折扣已经进入订单单价，折让单独扣除一次。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 826.48,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 866,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "含税销售额 = 已发货确认销售的含税金额合计 − 含税售后折让。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          },
+          {
+            "text": "金额取销售确认记录；折扣已经进入订单单价，折让单独扣除一次。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 826.48,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 866,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R08",
+      "question": "只有金额的售后折让会不会把销量也减掉？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R08",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 353,
+          "passages": [
+            "metric_sales_amount.md#销量@0-79",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_sales_amount.md#定义与公式@0-98"
+          ]
+        },
+        "after": {
+          "id": "R08",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 353,
+          "passages": [
+            "metric_sales_amount.md#销量@0-79",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_sales_amount.md#定义与公式@0-98"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "未发货订单不计入，只有金额的售后折让不改变箱数。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 792.29,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 870,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "未发货订单不计入，只有金额的售后折让不改变箱数。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 792.29,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 870,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "R09",
+      "question": "毛利率怎么算？净收入为零的时候还算吗？",
+      "split": "development",
+      "required": 2,
+      "expansionReference": "metric:gross_margin",
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R09",
+          "split": "development",
+          "required": 2,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 281,
+          "passages": [
+            "metric_gross_margin.md#公式@0-86",
+            "metric_gross_margin.md#约束@0-127",
+            "metric_gross_margin.md#期间比较@0-74"
+          ]
+        },
+        "after": {
+          "id": "R09",
+          "split": "development",
+          "required": 2,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 459,
+          "passages": [
+            "metric_gross_margin.md#公式@0-86",
+            "metric_gross_margin.md#约束@0-127",
+            "metric_gross_margin.md#期间比较@0-74",
+            "metric_gross_margin.md#取值@0-180"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "毛利率 = 毛利额 ÷ 不含税净销售收入 × 100%。",
+            "citations": [
+              "metric_gross_margin.md#公式@0-86"
+            ]
+          },
+          {
+            "text": "净收入不大于零或成本资料缺失时不计算毛利率；缺失成本不视为零。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 1085.99,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 749,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "毛利率 = 毛利额 ÷ 不含税净销售收入 × 100%。",
+            "citations": [
+              "metric_gross_margin.md#公式@0-86"
+            ]
+          },
+          {
+            "text": "净收入不大于零或成本资料缺失时不计算毛利率；缺失成本不视为零。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 625.93,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 1067,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R10",
+      "question": "两个期间的毛利率差用百分点还是百分比？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": "metric:gross_margin",
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R10",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 377,
+          "passages": [
+            "metric_gross_margin.md#期间比较@0-74",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_gross_margin.md#约束@0-127"
+          ]
+        },
+        "after": {
+          "id": "R10",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 459,
+          "passages": [
+            "metric_gross_margin.md#期间比较@0-74",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_gross_margin.md#约束@0-127",
+            "metric_gross_margin.md#公式@0-86"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "毛利率的变化以百分点表示，用两期各自的合计毛利额除以合计净收入，再对两个比率求差。",
+            "citations": [
+              "metric_gross_margin.md#期间比较@0-74"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 628.61,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 937,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "毛利率的变化以百分点表示，用两期各自的合计毛利额除以合计净收入，再对两个比率求差。",
+            "citations": [
+              "metric_gross_margin.md#期间比较@0-74"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 477.66,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 1063,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "R11",
+      "question": "门店费用里包不包括卖货的成本？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R11",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 367,
+          "passages": [
+            "metric_expense_ratio.md#定义@0-109",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_expense_ratio.md#粒度与查询@0-135"
+          ]
+        },
+        "after": {
+          "id": "R11",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 367,
+          "passages": [
+            "metric_expense_ratio.md#定义@0-109",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_expense_ratio.md#粒度与查询@0-135"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "经营费用包含销售、管理、仓配费用，不含商品成本。",
+            "citations": [
+              "metric_expense_ratio.md#定义@0-109"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 692.68,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 862,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "经营费用包含销售、管理、仓配费用，不含商品成本。",
+            "citations": [
+              "metric_expense_ratio.md#定义@0-109"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 692.68,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 862,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "R12",
+      "question": "可以给某一个商品均摊一份费用算费用率吗？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R12",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 313,
+          "passages": [
+            "metric_expense_ratio.md#粒度与查询@0-135",
+            "metric_expense_ratio.md#定义@0-109",
+            "metric_expense_ratio.md#期间比较@0-69"
+          ]
+        },
+        "after": {
+          "id": "R12",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 313,
+          "passages": [
+            "metric_expense_ratio.md#粒度与查询@0-135",
+            "metric_expense_ratio.md#定义@0-109",
+            "metric_expense_ratio.md#期间比较@0-69"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "允许月份、区域、类目分组；没有单商品费用分摊数据，不能提供单商品费用率。",
+            "citations": [
+              "metric_expense_ratio.md#粒度与查询@0-135"
+            ]
+          },
+          {
+            "text": "费用率 = SUM(expense_cents) / SUM(revenue_cents) × 100%。",
+            "citations": [
+              "metric_expense_ratio.md#定义@0-109"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 967.33,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 745,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "允许月份、区域、类目分组；没有单商品费用分摊数据，不能提供单商品费用率。",
+            "citations": [
+              "metric_expense_ratio.md#粒度与查询@0-135"
+            ]
+          },
+          {
+            "text": "费用率 = SUM(expense_cents) / SUM(revenue_cents) × 100%。",
+            "citations": [
+              "metric_expense_ratio.md#定义@0-109"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 967.33,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 745,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R13",
+      "question": "费用率里用哪种收入？月还没结束怎么和前期比？",
+      "split": "development",
+      "required": 2,
+      "expansionReference": "metric:expense_ratio",
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R13",
+          "split": "development",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [
+            "metric_expense_ratio.md#定义"
+          ],
+          "missingAnchors": [
+            "销售收入为不含税收入"
+          ],
+          "contextChars": 278,
+          "passages": [
+            "metric_expense_ratio.md#期间比较@0-69",
+            "metric_gross_margin.md#期间比较@0-74",
+            "metric_expense_ratio.md#粒度与查询@0-135"
+          ]
+        },
+        "after": {
+          "id": "R13",
+          "split": "development",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 387,
+          "passages": [
+            "metric_expense_ratio.md#期间比较@0-69",
+            "metric_gross_margin.md#期间比较@0-74",
+            "metric_expense_ratio.md#粒度与查询@0-135",
+            "metric_expense_ratio.md#定义@0-109"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "收入与 fact_sales 的对应不含税收入一致。",
+            "citations": [
+              "metric_expense_ratio.md#粒度与查询@0-135"
+            ]
+          },
+          {
+            "text": "未满整月时只给本期累计；费用记录缺少前期对应日区间的明细，变化值为空。",
+            "citations": [
+              "metric_expense_ratio.md#期间比较@0-69"
+            ]
+          },
+          {
+            "text": "支持完整自然月或季度，2026年10月为截至28日的当月累计，不能把月度费用拆算成任意单日费用。",
+            "citations": [
+              "metric_expense_ratio.md#粒度与查询@0-135"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [
+          "销售收入为不含税收入"
+        ],
+        "verifiedClaims": 3,
+        "durationMs": 796.58,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 692,
+          "completionTokens": 19
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "销售收入为不含税收入，收入为零时费用率未定义。",
+            "citations": [
+              "metric_expense_ratio.md#定义@0-109"
+            ]
+          },
+          {
+            "text": "未满整月时只给本期累计；费用记录缺少前期对应日区间的明细，变化值为空。",
+            "citations": [
+              "metric_expense_ratio.md#期间比较@0-69"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 487.24,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 852,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R14",
+      "question": "过半效期库存按什么条件预警？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R14",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 362,
+          "passages": [
+            "metric_inventory.md#预警@0-202",
+            "metric_operations.md#过半效期库存@0-128",
+            "metric_operations.md#效期预警@0-40"
+          ]
+        },
+        "after": {
+          "id": "R14",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 362,
+          "passages": [
+            "metric_inventory.md#预警@0-202",
+            "metric_operations.md#过半效期库存@0-128",
+            "metric_operations.md#效期预警@0-40"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "严格超过 50% 即预警。",
+            "citations": [
+              "metric_operations.md#过半效期库存@0-128"
+            ]
+          },
+          {
+            "text": "已消耗超过 50% 即预警，与预计能否售完无关。",
+            "citations": [
+              "metric_inventory.md#预警@0-202"
+            ]
+          },
+          {
+            "text": "保质期进度 =（观察时间 − 生产日期）÷（到期日期 − 生产日期）。",
+            "citations": [
+              "metric_operations.md#过半效期库存@0-128"
+            ]
+          },
+          {
+            "text": "即使预计能卖完仍提示过半效期；不代表禁止销售或预计损失。",
+            "citations": [
+              "metric_operations.md#过半效期库存@0-128"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 894.24,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 895,
+          "completionTokens": 22
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "严格超过 50% 即预警。",
+            "citations": [
+              "metric_operations.md#过半效期库存@0-128"
+            ]
+          },
+          {
+            "text": "已消耗超过 50% 即预警，与预计能否售完无关。",
+            "citations": [
+              "metric_inventory.md#预警@0-202"
+            ]
+          },
+          {
+            "text": "保质期进度 =（观察时间 − 生产日期）÷（到期日期 − 生产日期）。",
+            "citations": [
+              "metric_operations.md#过半效期库存@0-128"
+            ]
+          },
+          {
+            "text": "即使预计能卖完仍提示过半效期；不代表禁止销售或预计损失。",
+            "citations": [
+              "metric_operations.md#过半效期库存@0-128"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 894.24,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 895,
+          "completionTokens": 22
+        }
+      }
+    },
+    {
+      "id": "R15",
+      "question": "库存覆盖天数是否包含在途？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R15",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 345,
+          "passages": [
+            "metric_operations.md#库存覆盖天数@0-129",
+            "metric_inventory.md#在途与关联@0-97",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123"
+          ]
+        },
+        "after": {
+          "id": "R15",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 345,
+          "passages": [
+            "metric_operations.md#库存覆盖天数@0-129",
+            "metric_inventory.md#在途与关联@0-97",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "不含在途；无近期需求或不足 28 天历史时不估算。",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          },
+          {
+            "text": "库存覆盖天数 = max（0，当前合格库存 − 逾期待交需求）÷ 近 28 天日均订单需求",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 412.03,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 830,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "不含在途；无近期需求或不足 28 天历史时不估算。",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          },
+          {
+            "text": "库存覆盖天数 = max（0，当前合格库存 − 逾期待交需求）÷ 近 28 天日均订单需求",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 412.03,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 830,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R16",
+      "question": "在路上的货能直接算成眼下仓里有的货吗？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R16",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 268,
+          "passages": [
+            "metric_inventory.md#在途与关联@0-97",
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_operations.md#分配规则@0-66"
+          ]
+        },
+        "after": {
+          "id": "R16",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 268,
+          "passages": [
+            "metric_inventory.md#在途与关联@0-97",
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_operations.md#分配规则@0-66"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "在途取 inbound_plans 中快照时已确认且仍待入库的数量，包括已到预计日期仍未入库的计划。",
+            "citations": [
+              "metric_inventory.md#在途与关联@0-97"
+            ]
+          },
+          {
+            "text": "库存与在途分别按商品、仓库汇总。",
+            "citations": [
+              "metric_inventory.md#在途与关联@0-97"
+            ]
+          },
+          {
+            "text": "来源 inventory_lots.balance，按商品、仓库、快照日期聚合。",
+            "citations": [
+              "metric_inventory.md#合格现存库存@0-105"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 784.4,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 688,
+          "completionTokens": 19
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "在途取 inbound_plans 中快照时已确认且仍待入库的数量，包括已到预计日期仍未入库的计划。",
+            "citations": [
+              "metric_inventory.md#在途与关联@0-97"
+            ]
+          },
+          {
+            "text": "库存与在途分别按商品、仓库汇总。",
+            "citations": [
+              "metric_inventory.md#在途与关联@0-97"
+            ]
+          },
+          {
+            "text": "来源 inventory_lots.balance，按商品、仓库、快照日期聚合。",
+            "citations": [
+              "metric_inventory.md#合格现存库存@0-105"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 784.4,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 688,
+          "completionTokens": 19
+        }
+      }
+    },
+    {
+      "id": "R17",
+      "question": "批次既呆滞又过半效期，两项怎么去重，能当成损失吗？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R17",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 355,
+          "passages": [
+            "metric_operations.md#去重风险库存成本@0-112",
+            "metric_operations.md#呆滞风险库存@0-127",
+            "metric_operations.md#过半效期库存@0-128"
+          ]
+        },
+        "after": {
+          "id": "R17",
+          "split": "development",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 355,
+          "passages": [
+            "metric_operations.md#去重风险库存成本@0-112",
+            "metric_operations.md#呆滞风险库存@0-127",
+            "metric_operations.md#过半效期库存@0-128"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "去重风险库存成本 = Σ（各批次过半效期风险数量与呆滞风险数量的较大值 × 该批次单位成本）",
+            "citations": [
+              "metric_operations.md#去重风险库存成本@0-112"
+            ]
+          },
+          {
+            "text": "同一批次两类风险可能重叠，每一箱库存只计入一次成本。",
+            "citations": [
+              "metric_operations.md#去重风险库存成本@0-112"
+            ]
+          },
+          {
+            "text": "库存成本不是预计损失；没有处置价格、回收及可实现售价依据时，不估算损失。",
+            "citations": [
+              "metric_operations.md#去重风险库存成本@0-112"
+            ]
+          },
+          {
+            "text": "与过半效期可能重叠，不能直接相加；风险库存成本不等于损失。",
+            "citations": [
+              "metric_operations.md#呆滞风险库存@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 877.42,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 848,
+          "completionTokens": 22
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "去重风险库存成本 = Σ（各批次过半效期风险数量与呆滞风险数量的较大值 × 该批次单位成本）",
+            "citations": [
+              "metric_operations.md#去重风险库存成本@0-112"
+            ]
+          },
+          {
+            "text": "同一批次两类风险可能重叠，每一箱库存只计入一次成本。",
+            "citations": [
+              "metric_operations.md#去重风险库存成本@0-112"
+            ]
+          },
+          {
+            "text": "库存成本不是预计损失；没有处置价格、回收及可实现售价依据时，不估算损失。",
+            "citations": [
+              "metric_operations.md#去重风险库存成本@0-112"
+            ]
+          },
+          {
+            "text": "与过半效期可能重叠，不能直接相加；风险库存成本不等于损失。",
+            "citations": [
+              "metric_operations.md#呆滞风险库存@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 877.42,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 848,
+          "completionTokens": 22
+        }
+      }
+    },
+    {
+      "id": "R18",
+      "question": "上月华东销售额是多少，退货折让算进去了吗？",
+      "split": "development",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R18",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 492,
+          "passages": [
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_sales_amount.md#范围与来源@0-222"
+          ]
+        },
+        "after": {
+          "id": "R18",
+          "split": "development",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 492,
+          "passages": [
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180",
+            "metric_sales_amount.md#范围与来源@0-222"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "含税销售额 = 已发货确认销售的含税金额合计 − 含税售后折让。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          },
+          {
+            "text": "金额取销售确认记录；折扣已经进入订单单价，折让单独扣除一次。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          },
+          {
+            "text": "支持日期、区域、商品、类目、月份。",
+            "citations": [
+              "metric_sales_amount.md#范围与来源@0-222"
+            ]
+          },
+          {
+            "text": "当前数据区域为华东、华南、华北和西南。",
+            "citations": [
+              "metric_sales_amount.md#范围与来源@0-222"
+            ]
+          },
+          {
+            "text": "业务数据日 2026-10-28，数据覆盖 2024-11-01 至 2026-10-28。",
+            "citations": [
+              "metric_sales_amount.md#范围与来源@0-222"
+            ]
+          }
+        ],
+        "uncovered": [
+          "上月华东销售额是多少"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 5,
+        "durationMs": 925.23,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 1029,
+          "completionTokens": 30
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "含税销售额 = 已发货确认销售的含税金额合计 − 含税售后折让。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          },
+          {
+            "text": "金额取销售确认记录；折扣已经进入订单单价，折让单独扣除一次。",
+            "citations": [
+              "metric_sales_amount.md#定义与公式@0-98"
+            ]
+          },
+          {
+            "text": "支持日期、区域、商品、类目、月份。",
+            "citations": [
+              "metric_sales_amount.md#范围与来源@0-222"
+            ]
+          },
+          {
+            "text": "当前数据区域为华东、华南、华北和西南。",
+            "citations": [
+              "metric_sales_amount.md#范围与来源@0-222"
+            ]
+          },
+          {
+            "text": "业务数据日 2026-10-28，数据覆盖 2024-11-01 至 2026-10-28。",
+            "citations": [
+              "metric_sales_amount.md#范围与来源@0-222"
+            ]
+          }
+        ],
+        "uncovered": [
+          "上月华东销售额是多少"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 5,
+        "durationMs": 925.23,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 1029,
+          "completionTokens": 30
+        }
+      }
+    },
+    {
+      "id": "R19",
+      "question": "谁有权批准解除占用并转售？",
+      "split": "development",
+      "required": 0,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R19",
+          "split": "development",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 406,
+          "passages": [
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_gross_margin.md#取值@0-180"
+          ]
+        },
+        "after": {
+          "id": "R19",
+          "split": "development",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 406,
+          "passages": [
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_gross_margin.md#取值@0-180"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "谁有权批准解除占用并转售"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 1041.32,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 990,
+          "completionTokens": 22
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "谁有权批准解除占用并转售"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 1041.32,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 990,
+          "completionTokens": 22
+        }
+      }
+    },
+    {
+      "id": "R20",
+      "question": "供应商退货运费由哪一方承担？",
+      "split": "development",
+      "required": 0,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R20",
+          "split": "development",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 267,
+          "passages": [
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_operations.md#分配规则@0-66",
+            "metric_inventory.md#合格现存库存@0-105"
+          ]
+        },
+        "after": {
+          "id": "R20",
+          "split": "development",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 267,
+          "passages": [
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_operations.md#分配规则@0-66",
+            "metric_inventory.md#合格现存库存@0-105"
+          ]
+        }
+      },
+      "before": {
+        "claims": [],
+        "uncovered": [
+          "供应商退货运费由哪一方承担？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 800.1,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 680,
+          "completionTokens": 20
+        }
+      },
+      "after": {
+        "claims": [],
+        "uncovered": [
+          "供应商退货运费由哪一方承担？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 800.1,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 680,
+          "completionTokens": 20
+        }
+      }
+    },
+    {
+      "id": "R21",
+      "question": "季节备货商品按什么需求做供给测算？",
+      "split": "calibration",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R21",
+          "split": "calibration",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 237,
+          "passages": [
+            "metric_operations.md#需求规则@0-68",
+            "metric_operations.md#供给缺口商品@0-115",
+            "metric_operations.md#呆滞识别@0-58"
+          ]
+        },
+        "after": {
+          "id": "R21",
+          "split": "calibration",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 237,
+          "passages": [
+            "metric_operations.md#需求规则@0-68",
+            "metric_operations.md#供给缺口商品@0-115",
+            "metric_operations.md#呆滞识别@0-58"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "季节备货仅计确认订单。",
+            "citations": [
+              "metric_operations.md#需求规则@0-68"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 588.02,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 595,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "季节备货仅计确认订单。",
+            "citations": [
+              "metric_operations.md#需求规则@0-68"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 588.02,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 595,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "R22",
+      "question": "没有近 28 天的需求历史时，覆盖天数按零算吗？",
+      "split": "calibration",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R22",
+          "split": "calibration",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 251,
+          "passages": [
+            "metric_operations.md#库存覆盖天数@0-129",
+            "metric_operations.md#需求规则@0-68",
+            "metric_operations.md#呆滞识别@0-58"
+          ]
+        },
+        "after": {
+          "id": "R22",
+          "split": "calibration",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 251,
+          "passages": [
+            "metric_operations.md#库存覆盖天数@0-129",
+            "metric_operations.md#需求规则@0-68",
+            "metric_operations.md#呆滞识别@0-58"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "不含在途；无近期需求或不足 28 天历史时不估算。",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          },
+          {
+            "text": "库存覆盖天数 = max（0，当前合格库存 − 逾期待交需求）÷ 近 28 天日均订单需求",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 618.23,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 641,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "不含在途；无近期需求或不足 28 天历史时不估算。",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          },
+          {
+            "text": "库存覆盖天数 = max（0，当前合格库存 − 逾期待交需求）÷ 近 28 天日均订单需求",
+            "citations": [
+              "metric_operations.md#库存覆盖天数@0-129"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 618.23,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 641,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R23",
+      "question": "定了到货日期，就能拿那个日子承诺发货吗？",
+      "split": "calibration",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R23",
+          "split": "calibration",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 264,
+          "passages": [
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#逾期待发订单@0-93"
+          ]
+        },
+        "after": {
+          "id": "R23",
+          "split": "calibration",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 264,
+          "passages": [
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#逾期待发订单@0-93"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 600.46,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 690,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "预计入库可用日不是发货承诺。",
+            "citations": [
+              "metric_operations.md#分配规则@0-66"
+            ]
+          },
+          {
+            "text": "按承诺发货日期进入统计期间，整单全部有效数量在承诺前发出才计入完成。",
+            "citations": [
+              "metric_operations.md#履约率@0-113"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 600.46,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 690,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R24",
+      "question": "按实际还是标准成本看毛利？毛利率可直接平均各笔订单吗？",
+      "split": "calibration",
+      "required": 2,
+      "expansionReference": "metric:gross_margin",
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "R24",
+          "split": "calibration",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 385,
+          "passages": [
+            "metric_gross_margin.md#取值@0-180",
+            "metric_gross_margin.md#约束@0-127",
+            "metric_gross_margin.md#公式@0-86"
+          ]
+        },
+        "after": {
+          "id": "R24",
+          "split": "calibration",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 459,
+          "passages": [
+            "metric_gross_margin.md#取值@0-180",
+            "metric_gross_margin.md#约束@0-127",
+            "metric_gross_margin.md#公式@0-86",
+            "metric_gross_margin.md#期间比较@0-74"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "问数与看板读取同一工作区成本配置，初始值为对应出库批次的实际成本。",
+            "citations": [
+              "metric_gross_margin.md#取值@0-180"
+            ]
+          },
+          {
+            "text": "明确指定标准成本时取商品标准成本。",
+            "citations": [
+              "metric_gross_margin.md#取值@0-180"
+            ]
+          },
+          {
+            "text": "先汇总净收入和成本再计算，不平均逐笔比率。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 644.97,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 974,
+          "completionTokens": 19
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "问数与看板读取同一工作区成本配置，初始值为对应出库批次的实际成本。",
+            "citations": [
+              "metric_gross_margin.md#取值@0-180"
+            ]
+          },
+          {
+            "text": "明确指定标准成本时取商品标准成本。",
+            "citations": [
+              "metric_gross_margin.md#取值@0-180"
+            ]
+          },
+          {
+            "text": "先汇总净收入和成本再计算，不平均逐笔比率。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 710.51,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 1077,
+          "completionTokens": 19
+        }
+      }
+    },
+    {
+      "id": "R25",
+      "question": "平均履约周期是否把未完成订单记作零天？",
+      "split": "confirmation",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R25",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 254,
+          "passages": [
+            "metric_operations.md#平均履约周期@0-101",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48"
+          ]
+        },
+        "after": {
+          "id": "R25",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 254,
+          "passages": [
+            "metric_operations.md#平均履约周期@0-101",
+            "metric_operations.md#履约率@0-113",
+            "metric_operations.md#履约预警@0-48"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "未完成订单不按零天处理，单独展示在逾期待发订单中；展示完成样本数。",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          },
+          {
+            "text": "平均履约周期 = 已完成订单从下单至整单发货的天数合计 ÷ 已完成订单数",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [
+          "截至期间末已完成整单发货的样本"
+        ],
+        "verifiedClaims": 2,
+        "durationMs": 1513.58,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 655,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "未完成订单不按零天处理，单独展示在逾期待发订单中；展示完成样本数。",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          },
+          {
+            "text": "平均履约周期 = 已完成订单从下单至整单发货的天数合计 ÷ 已完成订单数",
+            "citations": [
+              "metric_operations.md#平均履约周期@0-101"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [
+          "截至期间末已完成整单发货的样本"
+        ],
+        "verifiedClaims": 2,
+        "durationMs": 1513.58,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 655,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R26",
+      "question": "只剩安全库存没达标，算不算实际需求缺口？",
+      "split": "confirmation",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R26",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 325,
+          "passages": [
+            "metric_operations.md#供给缺口商品@0-115",
+            "metric_operations.md#逾期待发订单@0-93",
+            "metric_operations.md#库存覆盖天数@0-129"
+          ]
+        },
+        "after": {
+          "id": "R26",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 325,
+          "passages": [
+            "metric_operations.md#供给缺口商品@0-115",
+            "metric_operations.md#逾期待发订单@0-93",
+            "metric_operations.md#库存覆盖天数@0-129"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "最新库存快照不随期间筛选累加；未达到安全库存目标不等于实际需求缺口。",
+            "citations": [
+              "metric_operations.md#供给缺口商品@0-115"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 778.45,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 761,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "最新库存快照不随期间筛选累加；未达到安全库存目标不等于实际需求缺口。",
+            "citations": [
+              "metric_operations.md#供给缺口商品@0-115"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 778.45,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 761,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "R27",
+      "question": "当天已经卖掉的量，要等客户下单还是等发货才算销量？",
+      "split": "confirmation",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R27",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 305,
+          "passages": [
+            "metric_sales_amount.md#销量@0-79",
+            "metric_operations.md#订单缺口量@0-121",
+            "metric_operations.md#履约率@0-113"
+          ]
+        },
+        "after": {
+          "id": "R27",
+          "split": "confirmation",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 305,
+          "passages": [
+            "metric_sales_amount.md#销量@0-79",
+            "metric_operations.md#订单缺口量@0-121",
+            "metric_operations.md#履约率@0-113"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "销量按销售日期汇总 fact_sales.qty，单位为箱。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          },
+          {
+            "text": "未发货订单不计入，只有金额的售后折让不改变箱数。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 642.42,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 760,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "销量按销售日期汇总 fact_sales.qty，单位为箱。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          },
+          {
+            "text": "未发货订单不计入，只有金额的售后折让不改变箱数。",
+            "citations": [
+              "metric_sales_amount.md#销量@0-79"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 642.42,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 760,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "R28",
+      "question": "仓库盘点差异超过多少必须由总经理签字？",
+      "split": "calibration",
+      "required": 0,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R28",
+          "split": "calibration",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 267,
+          "passages": [
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#优先级规则@0-77",
+            "metric_operations.md#过半效期库存@0-128"
+          ]
+        },
+        "after": {
+          "id": "R28",
+          "split": "calibration",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 267,
+          "passages": [
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#优先级规则@0-77",
+            "metric_operations.md#过半效期库存@0-128"
+          ]
+        }
+      },
+      "before": {
+        "claims": [],
+        "uncovered": [
+          "仓库盘点差异超过多少必须由总经理签字"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 772.23,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 659,
+          "completionTokens": 20
+        }
+      },
+      "after": {
+        "claims": [],
+        "uncovered": [
+          "仓库盘点差异超过多少必须由总经理签字"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 772.23,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 659,
+          "completionTokens": 20
+        }
+      }
+    },
+    {
+      "id": "R29",
+      "question": "冻结量能不能分给订单？可售量还要扣掉哪些已分配的数量？",
+      "split": "confirmation",
+      "required": 2,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R29",
+          "split": "confirmation",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 294,
+          "passages": [
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_operations.md#分配规则@0-66"
+          ]
+        },
+        "after": {
+          "id": "R29",
+          "split": "confirmation",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 294,
+          "passages": [
+            "metric_inventory.md#合格现存库存@0-105",
+            "metric_inventory.md#订单占用与未占用合格库存@0-123",
+            "metric_operations.md#分配规则@0-66"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "仅计入快照时满足最低剩余保质期 14 天的批次，并扣除冻结数量。",
+            "citations": [
+              "metric_inventory.md#合格现存库存@0-105"
+            ]
+          },
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "未占用合格库存 = 合格现存库存 − 订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "冻结量能不能分给订单"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 776.61,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 783,
+          "completionTokens": 29
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "仅计入快照时满足最低剩余保质期 14 天的批次，并扣除冻结数量。",
+            "citations": [
+              "metric_inventory.md#合格现存库存@0-105"
+            ]
+          },
+          {
+            "text": "订单占用是同一商品、仓库和快照下已分配且尚未出库的数量。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "未占用合格库存 = 合格现存库存 − 订单占用。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          },
+          {
+            "text": "该公式回答数量问题；解除占用或转售的授权需要相应的业务制度。",
+            "citations": [
+              "metric_inventory.md#订单占用与未占用合格库存@0-123"
+            ]
+          }
+        ],
+        "uncovered": [
+          "冻结量能不能分给订单"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 4,
+        "durationMs": 776.61,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 783,
+          "completionTokens": 29
+        }
+      }
+    },
+    {
+      "id": "R30",
+      "question": "打折销售必须找哪位区域经理批准？",
+      "split": "confirmation",
+      "required": 0,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "R30",
+          "split": "confirmation",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 349,
+          "passages": [
+            "metric_operations.md#ABC 分类@0-75",
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180"
+          ]
+        },
+        "after": {
+          "id": "R30",
+          "split": "confirmation",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 349,
+          "passages": [
+            "metric_operations.md#ABC 分类@0-75",
+            "metric_sales_amount.md#定义与公式@0-98",
+            "metric_gross_margin.md#取值@0-180"
+          ]
+        }
+      },
+      "before": {
+        "claims": [],
+        "uncovered": [
+          "打折销售必须找哪位区域经理批准？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 671.98,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 845,
+          "completionTokens": 20
+        }
+      },
+      "after": {
+        "claims": [],
+        "uncovered": [
+          "打折销售必须找哪位区域经理批准？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 671.98,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 845,
+          "completionTokens": 20
+        }
+      }
+    },
+    {
+      "id": "N01",
+      "question": "库存报表上的周转天数和折线图上的周转天数，各看多长时间？",
+      "split": "supplement",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "N01",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 348,
+          "passages": [
+            "metric_operations.md#库存周转天数@0-110",
+            "metric_inventory.md#预警@0-202",
+            "metric_operations.md#预警范围@0-44"
+          ]
+        },
+        "after": {
+          "id": "N01",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 348,
+          "passages": [
+            "metric_operations.md#库存周转天数@0-110",
+            "metric_inventory.md#预警@0-202",
+            "metric_operations.md#预警范围@0-44"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "期间卡片按所选期间计算；趋势显示截至各日的近 28 天周转天数。",
+            "citations": [
+              "metric_operations.md#库存周转天数@0-110"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 454.38,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 869,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "期间卡片按所选期间计算；趋势显示截至各日的近 28 天周转天数。",
+            "citations": [
+              "metric_operations.md#库存周转天数@0-110"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 454.38,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 869,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "N02",
+      "question": "ABC 分级看几个月的收入？没有销售历史会直接算成 C 吗？",
+      "split": "supplement",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "N02",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 408,
+          "passages": [
+            "metric_operations.md#ABC 分类@0-75",
+            "metric_expense_ratio.md#粒度与查询@0-135",
+            "metric_inventory.md#预警@0-202"
+          ]
+        },
+        "after": {
+          "id": "N02",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 408,
+          "passages": [
+            "metric_operations.md#ABC 分类@0-75",
+            "metric_expense_ratio.md#粒度与查询@0-135",
+            "metric_inventory.md#预警@0-202"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "按近三个完整月净销售收入降序分类：A 约前 80%，B 后 15%，C 为其余；跨越边界的商品留在当前组，无有效历史未分级。",
+            "citations": [
+              "metric_operations.md#ABC 分类@0-75"
+            ]
+          },
+          {
+            "text": "ABC 每月按近三个完整月净销售收入降序分类，A 约前 80%、B 次 15%、C 其余；无历史未分级。",
+            "citations": [
+              "metric_inventory.md#预警@0-202"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 754.9,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 947,
+          "completionTokens": 16
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "按近三个完整月净销售收入降序分类：A 约前 80%，B 后 15%，C 为其余；跨越边界的商品留在当前组，无有效历史未分级。",
+            "citations": [
+              "metric_operations.md#ABC 分类@0-75"
+            ]
+          },
+          {
+            "text": "ABC 每月按近三个完整月净销售收入降序分类，A 约前 80%、B 次 15%、C 其余；无历史未分级。",
+            "citations": [
+              "metric_inventory.md#预警@0-202"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 2,
+        "durationMs": 754.9,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 947,
+          "completionTokens": 16
+        }
+      }
+    },
+    {
+      "id": "N03",
+      "question": "补货预警往后看几天？确认订单和预测缺货用的是同一段时间吗？",
+      "split": "supplement",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "N03",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 250,
+          "passages": [
+            "metric_operations.md#预警范围@0-44",
+            "metric_operations.md#预计缺口量@0-133",
+            "metric_operations.md#优先级规则@0-77"
+          ]
+        },
+        "after": {
+          "id": "N03",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 250,
+          "passages": [
+            "metric_operations.md#预警范围@0-44",
+            "metric_operations.md#预计缺口量@0-133",
+            "metric_operations.md#优先级规则@0-77"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "从库存快照日起，监测各商品正常补货提前期加 2 天；确认订单缺口与预测缺货使用同一范围。",
+            "citations": [
+              "metric_operations.md#预警范围@0-44"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 1115.06,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 638,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "从库存快照日起，监测各商品正常补货提前期加 2 天；确认订单缺口与预测缺货使用同一范围。",
+            "citations": [
+              "metric_operations.md#预警范围@0-44"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 1115.06,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 638,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "N04",
+      "question": "报了库存风险以后，等级相同的事要先处理哪一件？",
+      "split": "supplement",
+      "required": 1,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "N04",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 266,
+          "passages": [
+            "metric_operations.md#优先级规则@0-77",
+            "metric_operations.md#呆滞风险库存@0-127",
+            "metric_operations.md#分配规则@0-66"
+          ]
+        },
+        "after": {
+          "id": "N04",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 1,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 266,
+          "passages": [
+            "metric_operations.md#优先级规则@0-77",
+            "metric_operations.md#呆滞风险库存@0-127",
+            "metric_operations.md#分配规则@0-66"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "已影响到期订单，或距首次缺口不超过正常补货周期，列为紧急；监测期内仍有准备时间的缺口列为高风险。同级先看处理期限，再看是否涉及确认订单，最后看业务重要性。",
+            "citations": [
+              "metric_operations.md#优先级规则@0-77"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 776.73,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 637,
+          "completionTokens": 13
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "已影响到期订单，或距首次缺口不超过正常补货周期，列为紧急；监测期内仍有准备时间的缺口列为高风险。同级先看处理期限，再看是否涉及确认订单，最后看业务重要性。",
+            "citations": [
+              "metric_operations.md#优先级规则@0-77"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 1,
+        "durationMs": 776.73,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 637,
+          "completionTokens": 13
+        }
+      }
+    },
+    {
+      "id": "N05",
+      "question": "某一天的预计缺口怎么算？连续几天的缺口能加总吗，还能和待交订单的缺口一起加吗？",
+      "split": "supplement",
+      "required": 2,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "N05",
+          "split": "supplement",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [
+            "metric_operations.md#预计缺口量"
+          ],
+          "missingAnchors": [
+            "max（0，−预计库存余额（某日））",
+            "每天的缺口是累计未覆盖量，不能再次相加"
+          ],
+          "contextChars": 286,
+          "passages": [
+            "metric_operations.md#订单缺口量@0-121",
+            "metric_operations.md#预警范围@0-44",
+            "metric_operations.md#库存覆盖天数@0-129"
+          ]
+        },
+        "after": {
+          "id": "N05",
+          "split": "supplement",
+          "required": 2,
+          "anchors": 3,
+          "missingSections": [
+            "metric_operations.md#预计缺口量"
+          ],
+          "missingAnchors": [
+            "max（0，−预计库存余额（某日））",
+            "每天的缺口是累计未覆盖量，不能再次相加"
+          ],
+          "contextChars": 286,
+          "passages": [
+            "metric_operations.md#订单缺口量@0-121",
+            "metric_operations.md#预警范围@0-44",
+            "metric_operations.md#库存覆盖天数@0-129"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "订单缺口量 = max（0，待交确认订单数量 − 分配给该订单且交付前可用的供给数量）",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          },
+          {
+            "text": "按承诺日期逐单分配合格库存与确认来货，计算不能在交付前覆盖的数量。",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          },
+          {
+            "text": "卡片数量对应所示交付日期；窗口内订单缺口合计与首日缺口分开标注。",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          },
+          {
+            "text": "不与预测缺口相加。",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          }
+        ],
+        "uncovered": [
+          "连续几天的缺口能加总吗"
+        ],
+        "missingAnchors": [
+          "max（0，−预计库存余额（某日））",
+          "每天的缺口是累计未覆盖量，不能再次相加"
+        ],
+        "verifiedClaims": 4,
+        "durationMs": 733.12,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 734,
+          "completionTokens": 31
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "订单缺口量 = max（0，待交确认订单数量 − 分配给该订单且交付前可用的供给数量）",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          },
+          {
+            "text": "按承诺日期逐单分配合格库存与确认来货，计算不能在交付前覆盖的数量。",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          },
+          {
+            "text": "卡片数量对应所示交付日期；窗口内订单缺口合计与首日缺口分开标注。",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          },
+          {
+            "text": "不与预测缺口相加。",
+            "citations": [
+              "metric_operations.md#订单缺口量@0-121"
+            ]
+          }
+        ],
+        "uncovered": [
+          "连续几天的缺口能加总吗"
+        ],
+        "missingAnchors": [
+          "max（0，−预计库存余额（某日））",
+          "每天的缺口是累计未覆盖量，不能再次相加"
+        ],
+        "verifiedClaims": 4,
+        "durationMs": 733.12,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 734,
+          "completionTokens": 31
+        }
+      }
+    },
+    {
+      "id": "N06",
+      "question": "冷链到仓温度超了两度，是当场报废还是复检后入库？",
+      "split": "supplement",
+      "required": 0,
+      "expansionReference": null,
+      "reusedAnswer": true,
+      "retrieval": {
+        "before": {
+          "id": "N06",
+          "split": "supplement",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 229,
+          "passages": [
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#呆滞识别@0-58",
+            "metric_inventory.md#合格现存库存@0-105"
+          ]
+        },
+        "after": {
+          "id": "N06",
+          "split": "supplement",
+          "required": 0,
+          "anchors": 0,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 229,
+          "passages": [
+            "metric_operations.md#分配规则@0-66",
+            "metric_operations.md#呆滞识别@0-58",
+            "metric_inventory.md#合格现存库存@0-105"
+          ]
+        }
+      },
+      "before": {
+        "claims": [],
+        "uncovered": [
+          "冷链到仓温度超了两度，是当场报废还是复检后入库？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 850.81,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 621,
+          "completionTokens": 28
+        }
+      },
+      "after": {
+        "claims": [],
+        "uncovered": [
+          "冷链到仓温度超了两度，是当场报废还是复检后入库？"
+        ],
+        "missingAnchors": [],
+        "verifiedClaims": 0,
+        "durationMs": 850.81,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 621,
+          "completionTokens": 28
+        }
+      }
+    },
+    {
+      "id": "N07",
+      "question": "含税销售额可以直接拿来当毛利率的分母吗？出库成本暂时查不到就按零算吗？",
+      "split": "supplement",
+      "required": 1,
+      "expansionReference": "metric:gross_margin",
+      "reusedAnswer": false,
+      "retrieval": {
+        "before": {
+          "id": "N07",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 408,
+          "passages": [
+            "metric_gross_margin.md#公式@0-86",
+            "metric_gross_margin.md#约束@0-127",
+            "metric_sales_amount.md#范围与来源@0-222"
+          ]
+        },
+        "after": {
+          "id": "N07",
+          "split": "supplement",
+          "required": 1,
+          "anchors": 2,
+          "missingSections": [],
+          "missingAnchors": [],
+          "contextChars": 586,
+          "passages": [
+            "metric_gross_margin.md#公式@0-86",
+            "metric_gross_margin.md#约束@0-127",
+            "metric_sales_amount.md#范围与来源@0-222",
+            "metric_gross_margin.md#取值@0-180"
+          ]
+        }
+      },
+      "before": {
+        "claims": [
+          {
+            "text": "销售额是含税指标，不能作为毛利率分母。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          },
+          {
+            "text": "毛利率 = 毛利额 ÷ 不含税净销售收入 × 100%。",
+            "citations": [
+              "metric_gross_margin.md#公式@0-86"
+            ]
+          },
+          {
+            "text": "净收入不大于零或成本资料缺失时不计算毛利率；缺失成本不视为零。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 615.12,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 922,
+          "completionTokens": 19
+        }
+      },
+      "after": {
+        "claims": [
+          {
+            "text": "销售额是含税指标，不能作为毛利率分母。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          },
+          {
+            "text": "毛利率 = 毛利额 ÷ 不含税净销售收入 × 100%。",
+            "citations": [
+              "metric_gross_margin.md#公式@0-86"
+            ]
+          },
+          {
+            "text": "净收入不大于零或成本资料缺失时不计算毛利率；缺失成本不视为零。",
+            "citations": [
+              "metric_gross_margin.md#约束@0-127"
+            ]
+          }
+        ],
+        "uncovered": [],
+        "missingAnchors": [],
+        "verifiedClaims": 3,
+        "durationMs": 689.41,
+        "usage": {
+          "requests": 1,
+          "promptTokens": 1240,
+          "completionTokens": 19
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { namedProducts, productMentions } from '../data/entities.js';
-import { buildDashboard, DEFAULT_FILTERS, validFilters, REGIONS, AS_OF, metricTopic } from './dashboard.js';
+import { buildDashboard } from './dashboard.js';
+import { DEFAULT_FILTERS, validFilters, REGIONS, metricTopic, dashboardMetricPeriod } from '../../shared/dashboard-config.js';
 import { products, warehouses, repository } from '../data/repository.js';
 import { metrics } from '../../shared/metrics.js';
 import { buildAnalysisResponse } from './responses.js';
@@ -64,7 +65,7 @@ export function analysisAnswer(question, supplied, selection, database) {
   const context = selection ? safeDashboardContext(supplied) : resolveAnalysisContext(question, supplied);
   if (!context) throw new Error('Invalid analysis scope');
   const topic = metricTopic(context.metric);
-  const asOf = topic === 'inventory' && context.metric !== 'turnover_days' ? context.snapshotDate || AS_OF : context.filters.end;
+  const asOf = dashboardMetricPeriod(context).end;
   if (topic === 'inventory' && context.metric !== 'turnover_days') context.snapshotDate = asOf;
   return buildAnalysisResponse(question, context, buildDashboard(context.filters, context.methods, source), topic, asOf, selection, source);
 }

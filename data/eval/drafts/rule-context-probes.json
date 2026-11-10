@@ -1,0 +1,9 @@
+[
+  {"id":"N01","family":"turnover_trend_period","question":"库存报表上的周转天数和折线图上的周转天数，各看多长时间？","anchors":{"metric_operations.md#库存周转天数":["期间卡片按所选期间计算","趋势显示截至各日的近 28 天周转天数"]}},
+  {"id":"N02","family":"abc_no_history","question":"ABC 分级看几个月的收入？没有销售历史会直接算成 C 吗？","anchors":{"metric_operations.md#ABC 分类":["近三个完整月净销售收入","无有效历史未分级"]}},
+  {"id":"N03","family":"replenishment_horizon","question":"补货预警往后看几天？确认订单和预测缺货用的是同一段时间吗？","anchors":{"metric_operations.md#预警范围":["正常补货提前期加 2 天","确认订单缺口与预测缺货使用同一范围"]}},
+  {"id":"N04","family":"same_priority_order","question":"报了库存风险以后，等级相同的事要先处理哪一件？","anchors":{"metric_operations.md#优先级规则":["同级先看处理期限，再看是否涉及确认订单，最后看业务重要性"]}},
+  {"id":"N05","family":"accumulate_daily_gap","question":"某一天的预计缺口怎么算？连续几天的缺口能加总吗，还能和待交订单的缺口一起加吗？","anchors":{"metric_operations.md#预计缺口量":["max（0，−预计库存余额（某日））","每天的缺口是累计未覆盖量，不能再次相加"],"metric_operations.md#订单缺口量":["不与预测缺口相加"]}},
+  {"id":"N06","family":"cold_chain_disposition","question":"冷链到仓温度超了两度，是当场报废还是复检后入库？","anchors":{}},
+  {"id":"N07","family":"margin_tax_missing_cost","question":"含税销售额可以直接拿来当毛利率的分母吗？出库成本暂时查不到就按零算吗？","anchors":{"metric_gross_margin.md#约束":["销售额是含税指标，不能作为毛利率分母","缺失成本不视为零"]}}
+]

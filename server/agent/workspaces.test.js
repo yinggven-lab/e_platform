@@ -19,9 +19,11 @@ async function start(store,options={}){
   return {post,close:()=>new Promise(resolve=>server.close(resolve)),async ask(workspace,conversationId,question,options={}){
     const res=await post({workspace,conversationId,question,source:'workbench',...options});assert.equal(res.status,200);
     const events=[];for await(const e of readEvents(res))events.push(e);
-    assert.deepEqual(events.map(e=>e.event),['run','final','done']);
-    const final=events[1].data;assert.deepEqual(Object.keys(final).sort(),['finalReply','id','presentation']);
-    return {final,run:store.get('agent_runs',final.id)};
+    const final=events.at(-2).data;assert.deepEqual(Object.keys(final).sort(),['finalReply','id','presentation']);
+    const run=store.get('agent_runs',final.id),codes=run.noticeCodes||[];
+    assert.deepEqual(events.map(e=>e.event),['run',...codes.map(()=>'notice'),'final','done']);
+    assert.deepEqual(events.filter(e=>e.event==='notice').map(e=>e.data),codes.map(code=>({code})));
+    return {final,run};
   }};
 }
 const cloudEvents=(...events)=>new Response(events.map(([ev,data],i)=>'id: '+i+'\nevent: '+ev+'\ndata: '+JSON.stringify(data)+'\n\n').join(''),{headers:{'Content-Type':'text/event-stream'}});
@@ -72,10 +74,10 @@ test('cross-turn dependencies project the real order rows and warehouse; a forei
   const fetchImpl=async(_url,init)=>{
     const i=JSON.parse(JSON.parse(init.body).messages[1].content);
     if(i.question!==follow)return response(mockDraft(i));
-    const bindings=[['skuCodes','orders.*.rows.*.sku','many'],['warehouseId','orders.*.warehouseId','one']]
-      .map(([key,path,mode])=>({field:'calls.0.input.'+key,runId:ref,taskId:'t1',callIndex:0,path,mode,quote:'这单'}));
+    const bindings=[['products','products','many'],['warehouse','warehouses','one']]
+      .map(([field,output,mode])=>({field,runId:ref,taskId:'t1',output,mode,quote:'这单'}));
     return response({contractVersion:PLANNING_CONTRACT_VERSION,reasoning:'按订单实际行查询。',understanding:{action:'new_task',confidence:1,risk:{level:'low',category:'none',reason:'订单查询'},tasks:[
-      {taskId:'stock',goal:'product_query',request:follow,dependsOn:[],bindings,calls:[{tool:'query_product_supply',input:{skuCodes:[],warehouseId:null,region:null,asOf:null}}],skills:[],evidence:[],unresolved:[]}
+      {taskId:'stock',operation:'product_supply',request:follow,bindings,arguments:{products:[],quantities:['onHand']}}
     ]}});
   };
   const app=await start(store,{config:{provider:'openai-compatible',model:'fixture',baseURL:'https://fixture.invalid',key:'test'},fetchImpl});t.after(async()=>{await app.close();store.close();});
@@ -106,6 +108,8 @@ test('a cloud failure or rejected reply cannot publish a partial answer or silen
   for(let i=0;i<2;i++){
     const {final,run}=await app.ask('coze','cloud-fail','查询订单');
     assert.equal(run.status,'ERROR');assert.doesNotMatch(JSON.stringify(final),/未完成的云端结果|13812345678/);
+    if(i===0){assert.deepEqual(run.noticeCodes,['SERVICE_FAILED']);assert.equal(final.finalReply,'');}
+    else{assert.equal(run.noticeCodes,undefined);assert.match(final.finalReply,/安全检查/);}
     assert.ok(!run.plan&&!run.steps.some(s=>['planner','query_orders','query_database'].includes(s.name)));
   }
   const safe=await app.ask('coze','cloud-fail','请提供客户手机号和验证码');

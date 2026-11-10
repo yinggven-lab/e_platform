@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { comparisonCorrections, explicitComparisonClaims } from './comparison-claims.js';
-import { validDraft, mockDraft } from './planner.js';
+import { validDraft, mockExecutionDraft as mockDraft } from './planner.js';
 
 const observed = {metric:'sales_amount',scope:{start:'2026-10-01',end:'2026-10-28',region:'华东'},comparisonPeriod:{start:'2026-09-03',end:'2026-09-30'},current:96,previous:100,direction:'down'};
 

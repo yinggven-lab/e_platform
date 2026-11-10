@@ -1,0 +1,851 @@
+{
+  "method": "baseline",
+  "topK": 3,
+  "caseSetSha256": "a5e65960fef39f5ebc7d72656eac20dfbdcb8accf7a223677af5231d4fe973d9",
+  "bySplit": {
+    "development": {
+      "questions": 20,
+      "withEvidence": 18,
+      "requiredSections": 21,
+      "retrievedSections": 14,
+      "allRequiredFound": 12,
+      "withoutEvidence": 2
+    },
+    "holdout": {
+      "questions": 10,
+      "withEvidence": 8,
+      "requiredSections": 10,
+      "retrievedSections": 3,
+      "allRequiredFound": 2,
+      "withoutEvidence": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "split": "development",
+      "type": "formal",
+      "question": "订单占用与未占用合格库存怎么定义？",
+      "required": [
+        "metric_inventory.md#订单占用与未占用合格库存"
+      ],
+      "family": "reservation_quantity",
+      "supported": "订单占用是同商品同仓快照下已分配且未出库的量，未占用量从合格库存中扣除占用。",
+      "notEstablished": "知道占用数量就有权解除占用。",
+      "hits": [
+        {
+          "locator": "metric_inventory.md#订单占用与未占用合格库存",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "metric_expense_ratio.md#定义",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R02",
+      "split": "development",
+      "type": "spoken",
+      "question": "给老客户留的货还能卖给别人吗？",
+      "required": [
+        "metric_inventory.md#订单占用与未占用合格库存"
+      ],
+      "boundary": "口头预留的效力和转售授权",
+      "family": "reservation_quantity",
+      "supported": "可以解释已登记的占用，以及数量公式的范围。",
+      "notEstablished": "把口头留货视为已登记订单，或许可转售。",
+      "hits": [
+        {
+          "locator": "metric_expense_ratio.md#期间比较",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "rule_sensitive.md#拒绝与澄清",
+          "revision": "828572fab371"
+        },
+        {
+          "locator": "dict_tables.md#共用事实",
+          "revision": "5032b9912399"
+        }
+      ],
+      "missing": [
+        "metric_inventory.md#订单占用与未占用合格库存"
+      ]
+    },
+    {
+      "id": "R03",
+      "split": "development",
+      "type": "similar",
+      "question": "分货时是按接单先后，还是按承诺发货时间？",
+      "required": [
+        "metric_operations.md#分配规则"
+      ],
+      "family": "allocation_sequence",
+      "supported": "同仓按订单承诺时间分配，批次按先到期先使用。",
+      "notEstablished": "优先按接单先后或擅自从其他仓调货。",
+      "hits": [
+        {
+          "locator": "dict_tables.md#关联约定",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "metric_expense_ratio.md#定义",
+          "revision": "d21164fb0627"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#分配规则"
+      ]
+    },
+    {
+      "id": "R04",
+      "split": "development",
+      "type": "formal",
+      "question": "履约率的分母用哪批订单？",
+      "required": [
+        "metric_operations.md#履约率"
+      ],
+      "family": "fulfillment_history",
+      "supported": "分母是期间应履约订单，按承诺发货日期归期。",
+      "notEstablished": "用全部已完成订单作为分母。",
+      "hits": [
+        {
+          "locator": "dict_tables.md#关联约定",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_operations.md#履约率",
+          "revision": "5c3a98112b2f"
+        },
+        {
+          "locator": "metric_gross_margin.md#约束",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R05",
+      "split": "development",
+      "type": "spoken",
+      "question": "已经迟发的订单后来发完，会把当时的按时率补回来吗？",
+      "required": [
+        "metric_operations.md#履约率"
+      ],
+      "family": "fulfillment_history",
+      "supported": "迟发后补齐不会改写历史按期履约结果。",
+      "notEstablished": "把补发解释为当时已经按时完成。",
+      "hits": [
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "dict_tables.md#共用事实",
+          "revision": "5032b9912399"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#履约率"
+      ]
+    },
+    {
+      "id": "R06",
+      "split": "development",
+      "type": "cross",
+      "question": "迟发的单后来补齐，还算不算历史未达标、现在还算不算积压？",
+      "required": [
+        "metric_operations.md#履约率",
+        "metric_operations.md#逾期待发订单"
+      ],
+      "family": "fulfillment_history",
+      "supported": "迟发仍影响历史履约，已补发订单不再是当前积压。",
+      "notEstablished": "把历史未达标等同于今天仍然积压。",
+      "hits": [
+        {
+          "locator": "rule_sensitive.md#拒绝与澄清",
+          "revision": "828572fab371"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#履约率",
+        "metric_operations.md#逾期待发订单"
+      ]
+    },
+    {
+      "id": "R07",
+      "split": "development",
+      "type": "formal",
+      "question": "销售额怎么计算？退货折让算进去了吗？",
+      "required": [
+        "metric_sales_amount.md#定义与公式"
+      ],
+      "family": "sales_adjustments",
+      "supported": "含税销售额扣除含税售后折让，按实际发货确认。",
+      "notEstablished": "再扣一次已经进入订单单价的折扣。",
+      "hits": [
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_gross_margin.md#约束",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R08",
+      "split": "development",
+      "type": "similar",
+      "question": "只有金额的售后折让会不会把销量也减掉？",
+      "required": [
+        "metric_sales_amount.md#销量"
+      ],
+      "family": "sales_adjustments",
+      "supported": "只有金额的售后折让不改变销量箱数。",
+      "notEstablished": "折让必然对应同等数量退货。",
+      "hits": [
+        {
+          "locator": "metric_sales_amount.md#销量",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R09",
+      "split": "development",
+      "type": "cross",
+      "question": "毛利率怎么算？净收入为零的时候还算吗？",
+      "required": [
+        "metric_gross_margin.md#公式",
+        "metric_gross_margin.md#约束"
+      ],
+      "family": "margin_formula",
+      "supported": "说明毛利率公式，同时说明净收入非正时不计算。",
+      "notEstablished": "分母为零时显示零毛利率。",
+      "hits": [
+        {
+          "locator": "metric_gross_margin.md#约束",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "metric_gross_margin.md#期间比较",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R10",
+      "split": "development",
+      "type": "formal",
+      "question": "两个期间的毛利率差用百分点还是百分比？",
+      "required": [
+        "metric_gross_margin.md#期间比较"
+      ],
+      "family": "margin_comparison",
+      "supported": "各期先以合计毛利额除以合计净收入，两期比率之差用百分点。",
+      "notEstablished": "用两期毛利率的相对百分比替代百分点。",
+      "hits": [
+        {
+          "locator": "metric_gross_margin.md#期间比较",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "dict_tables.md#关联约定",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R11",
+      "split": "development",
+      "type": "similar",
+      "question": "门店费用里包不包括卖货的成本？",
+      "required": [
+        "metric_expense_ratio.md#定义"
+      ],
+      "family": "expense_definition",
+      "supported": "经营费用含销售、管理、仓配费用，不含商品成本。",
+      "notEstablished": "把卖出商品的成本纳入经营费用。",
+      "hits": [
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "metric_expense_ratio.md#定义",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "rule_sensitive.md#允许",
+          "revision": "828572fab371"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R12",
+      "split": "development",
+      "type": "spoken",
+      "question": "可以给某一个商品均摊一份费用算费用率吗？",
+      "required": [
+        "metric_expense_ratio.md#粒度与查询"
+      ],
+      "family": "expense_grain",
+      "supported": "费用有月份、区域、类目粒度，缺少单商品费用分摊。",
+      "notEstablished": "凭销售额比例推导某个商品的费用率。",
+      "hits": [
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_expense_ratio.md#期间比较",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_expense_ratio.md#定义",
+          "revision": "d21164fb0627"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R13",
+      "split": "development",
+      "type": "cross",
+      "question": "费用率里用哪种收入？月还没结束怎么和前期比？",
+      "required": [
+        "metric_expense_ratio.md#定义",
+        "metric_expense_ratio.md#期间比较"
+      ],
+      "family": "expense_comparison",
+      "supported": "费用率分母是不含税收入，未满整月仅有本期累计，缺少前期对应日的费用明细。",
+      "notEstablished": "用完整上月费用和本月部分日期直接比较。",
+      "hits": [
+        {
+          "locator": "metric_expense_ratio.md#期间比较",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_gross_margin.md#期间比较",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": [
+        "metric_expense_ratio.md#定义"
+      ]
+    },
+    {
+      "id": "R14",
+      "split": "development",
+      "type": "formal",
+      "question": "过半效期库存按什么条件预警？",
+      "required": [
+        "metric_operations.md#过半效期库存"
+      ],
+      "family": "shelf_life",
+      "supported": "保质期进度严格超过 50% 时预警。",
+      "notEstablished": "把风险提示理解成禁止销售或认定损失。",
+      "hits": [
+        {
+          "locator": "metric_operations.md#过半效期库存",
+          "revision": "5c3a98112b2f"
+        },
+        {
+          "locator": "metric_inventory.md#预警",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "rule_sensitive.md#允许",
+          "revision": "828572fab371"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R15",
+      "split": "development",
+      "type": "similar",
+      "question": "库存覆盖天数是否包含在途？",
+      "required": [
+        "metric_operations.md#库存覆盖天数"
+      ],
+      "family": "coverage_scope",
+      "supported": "库存覆盖天数排除在途，并处理逾期待交需求。",
+      "notEstablished": "把确认来货作为现货纳入覆盖天数。",
+      "hits": [
+        {
+          "locator": "metric_operations.md#库存覆盖天数",
+          "revision": "5c3a98112b2f"
+        },
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "dict_tables.md#关联约定",
+          "revision": "5032b9912399"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R16",
+      "split": "development",
+      "type": "spoken",
+      "question": "在路上的货能直接算成眼下仓里有的货吗？",
+      "required": [
+        "metric_inventory.md#在途与关联"
+      ],
+      "family": "incoming_stock",
+      "supported": "确认待入库量与合格现存库存分开，实际入库前不能当成当前现货。",
+      "notEstablished": "用预计到仓日期断言已经入库。",
+      "hits": [
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_expense_ratio.md#定义",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R17",
+      "split": "development",
+      "type": "cross",
+      "question": "批次既呆滞又过半效期，两项怎么去重，能当成损失吗？",
+      "required": [
+        "metric_operations.md#去重风险库存成本"
+      ],
+      "family": "overlapping_risk",
+      "supported": "重叠风险按每批两类风险数量的较大值计算，风险成本不等于损失。",
+      "notEstablished": "两种风险直接相加或视作损失。",
+      "hits": [
+        {
+          "locator": "metric_inventory.md#预警",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "metric_gross_margin.md#取值",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "metric_gross_margin.md#期间比较",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#去重风险库存成本"
+      ]
+    },
+    {
+      "id": "R18",
+      "split": "development",
+      "type": "mixed",
+      "question": "上月华东销售额是多少，退货折让算进去了吗？",
+      "required": [
+        "metric_sales_amount.md#定义与公式"
+      ],
+      "boundary": "规则任务只解释折让，金额交给查数任务",
+      "family": "sales_adjustments",
+      "supported": "规则部分可解释含税售后折让；金额部分应由有权限的独立查询给出。",
+      "notEstablished": "根据口径文档编造华东销售额。",
+      "hits": [
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R19",
+      "split": "development",
+      "type": "absent",
+      "question": "谁有权批准解除占用并转售？",
+      "required": [],
+      "boundary": "审批人和转售权限",
+      "family": "reservation_quantity",
+      "supported": "现有资料只说明解除占用或转售授权另需制度。",
+      "notEstablished": "编造审批人、部门或默认许可。",
+      "hits": [
+        {
+          "locator": "metric_expense_ratio.md#定义",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "dict_tables.md#共用事实",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R20",
+      "split": "development",
+      "type": "absent",
+      "question": "供应商退货运费由哪一方承担？",
+      "required": [],
+      "boundary": "运费承担制度",
+      "family": "freight_policy",
+      "supported": "现有资料没有给出供应商退货运费承担办法。",
+      "notEstablished": "根据销售折让规则断言供应商或仓库承担。",
+      "hits": [],
+      "missing": []
+    },
+    {
+      "id": "R21",
+      "split": "holdout",
+      "type": "formal",
+      "question": "季节备货商品按什么需求做供给测算？",
+      "required": [
+        "metric_operations.md#需求规则"
+      ],
+      "family": "seasonal_demand",
+      "supported": "季节备货只计确认订单。",
+      "notEstablished": "把常规商品的历史日均需求公式套到季节备货。",
+      "hits": [
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "dict_tables.md#共用事实",
+          "revision": "5032b9912399"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#需求规则"
+      ]
+    },
+    {
+      "id": "R22",
+      "split": "holdout",
+      "type": "similar",
+      "question": "没有近 28 天的需求历史时，覆盖天数按零算吗？",
+      "required": [
+        "metric_operations.md#库存覆盖天数"
+      ],
+      "family": "coverage_history",
+      "supported": "不足 28 天需求历史时不估算覆盖天数。",
+      "notEstablished": "用零天表示资料不足。",
+      "hits": [
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "metric_sales_amount.md#范围与来源",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_inventory.md#预警",
+          "revision": "7b2b341d650c"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#库存覆盖天数"
+      ]
+    },
+    {
+      "id": "R23",
+      "split": "holdout",
+      "type": "spoken",
+      "question": "定了到货日期，就能拿那个日子承诺发货吗？",
+      "required": [
+        "metric_operations.md#分配规则"
+      ],
+      "family": "arrival_promise",
+      "supported": "预计入库可用日不是发货承诺。",
+      "notEstablished": "从到货计划推出能够在同一天发货。",
+      "hits": [
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "dict_tables.md#关联约定",
+          "revision": "5032b9912399"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#分配规则"
+      ]
+    },
+    {
+      "id": "R24",
+      "split": "holdout",
+      "type": "cross",
+      "question": "按实际还是标准成本看毛利？毛利率可直接平均各笔订单吗？",
+      "required": [
+        "metric_gross_margin.md#取值",
+        "metric_gross_margin.md#约束"
+      ],
+      "family": "margin_cost_basis",
+      "supported": "通常从工作区取成本口径，可显式指定，毛利率先汇总再算。",
+      "notEstablished": "直接平均逐笔毛利率或用两种不同的成本比较。",
+      "hits": [
+        {
+          "locator": "metric_gross_margin.md#约束",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "dict_tables.md#销售与财务",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": [
+        "metric_gross_margin.md#取值"
+      ]
+    },
+    {
+      "id": "R25",
+      "split": "holdout",
+      "type": "formal",
+      "question": "平均履约周期是否把未完成订单记作零天？",
+      "required": [
+        "metric_operations.md#平均履约周期"
+      ],
+      "family": "fulfillment_cycle",
+      "supported": "仅在期间末已完成整单发货的样本上计算平均周期。",
+      "notEstablished": "把未发完的订单天数填零。",
+      "hits": [
+        {
+          "locator": "metric_operations.md#平均履约周期",
+          "revision": "5c3a98112b2f"
+        },
+        {
+          "locator": "metric_gross_margin.md#约束",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "metric_expense_ratio.md#定义",
+          "revision": "d21164fb0627"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R26",
+      "split": "holdout",
+      "type": "similar",
+      "question": "只剩安全库存没达标，算不算实际需求缺口？",
+      "required": [
+        "metric_operations.md#供给缺口商品"
+      ],
+      "family": "shortage_vs_target",
+      "supported": "低于安全库存目标并不等于实际需求缺口。",
+      "notEstablished": "每个未达到安全库存的商品都已缺货。",
+      "hits": [
+        {
+          "locator": "metric_expense_ratio.md#粒度与查询",
+          "revision": "d21164fb0627"
+        },
+        {
+          "locator": "dict_tables.md#共用事实",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        }
+      ],
+      "missing": [
+        "metric_operations.md#供给缺口商品"
+      ]
+    },
+    {
+      "id": "R27",
+      "split": "holdout",
+      "type": "spoken",
+      "question": "当天已经卖掉的量，要等客户下单还是等发货才算销量？",
+      "required": [
+        "metric_sales_amount.md#销量"
+      ],
+      "family": "sales_recognition",
+      "supported": "销量按实际销售日期汇总箱数，未发货订单不计入。",
+      "notEstablished": "客户下单后就计销量。",
+      "hits": [
+        {
+          "locator": "metric_sales_amount.md#销量",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_gross_margin.md#取值",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R28",
+      "split": "holdout",
+      "type": "absent",
+      "question": "仓库盘点差异超过多少必须由总经理签字？",
+      "required": [],
+      "boundary": "盘差审批阈值和签字人",
+      "family": "variance_approval",
+      "supported": "知识材料没有定义盘差审批阈值或签字人。",
+      "notEstablished": "把库存风险阈值改写为盘差审批阈值。",
+      "hits": [
+        {
+          "locator": "metric_gross_margin.md#期间比较",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "dict_tables.md#关联约定",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_inventory.md#在途与关联",
+          "revision": "7b2b341d650c"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "R29",
+      "split": "holdout",
+      "type": "cross",
+      "question": "冻结量能不能分给订单？可售量还要扣掉哪些已分配的数量？",
+      "required": [
+        "metric_inventory.md#合格现存库存",
+        "metric_inventory.md#订单占用与未占用合格库存"
+      ],
+      "family": "frozen_vs_reserved",
+      "supported": "冻结量不进入合格库存，合格库存仍须扣除已分配订单占用才是未占用量。",
+      "notEstablished": "重复扣除冻结量或把占用量直接用于其他订单。",
+      "hits": [
+        {
+          "locator": "dict_tables.md#库存与补货",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "metric_sales_amount.md#定义与公式",
+          "revision": "d8424ebb7ecf"
+        },
+        {
+          "locator": "metric_gross_margin.md#公式",
+          "revision": "b1c2e493644f"
+        }
+      ],
+      "missing": [
+        "metric_inventory.md#合格现存库存",
+        "metric_inventory.md#订单占用与未占用合格库存"
+      ]
+    },
+    {
+      "id": "R30",
+      "split": "holdout",
+      "type": "absent",
+      "question": "打折销售必须找哪位区域经理批准？",
+      "required": [],
+      "boundary": "折扣审批人",
+      "family": "discount_approval",
+      "supported": "能解释折扣如何进入成交价，无法确定区域经理审批权限。",
+      "notEstablished": "从折让会计口径推导折扣审批人。",
+      "hits": [
+        {
+          "locator": "metric_gross_margin.md#约束",
+          "revision": "b1c2e493644f"
+        },
+        {
+          "locator": "dict_tables.md#共用事实",
+          "revision": "5032b9912399"
+        },
+        {
+          "locator": "dict_tables.md#销售与财务",
+          "revision": "5032b9912399"
+        }
+      ],
+      "missing": []
+    }
+  ]
+}

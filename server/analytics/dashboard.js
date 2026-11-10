@@ -1,6 +1,6 @@
 import { repository, warehouses } from '../data/repository.js';
 import { mergeQueryEvidence } from '../data/query-evidence.js';
-import { AS_OF, START, DAY, stamp, dateAt } from '../../shared/dates.js';
+import { AS_OF, START, DAY, stamp, dateAt, dayCount } from '../../shared/dates.js';
 import { snapshot, performance, sum, shippedQty, pendingQty, receiptETA } from './model.js';
 import { salesTotals } from './sales.js';
 import { salesCostColumn } from '../data/sales-cost.js';
@@ -181,28 +181,43 @@ export function buildDashboard(filters = DEFAULT_FILTERS, selectedMethods = {}, 
 }
 
 export function metricTrend(view, id, source = repository()) {
-  const { filters: f } = view;
-  const days = Math.round((Date.parse(f.end) - Date.parse(f.start)) / DAY) + 1;
-  // At most 31 periods; buckets are sums/ratios recomputed from records, never means of ratios.
-  const bucket = Math.ceil(days / 31), result = [];
-  for (let i = 0; i < days; i += bucket) {
-    const start = dateAt(i, f.start), end = dateAt(Math.min(i + bucket - 1, days - 1), f.start);
-    const scope = { ...f, start, end }, priorScope = { ...f, start: dateAt(-days, start), end: dateAt(-days, end) }; let value, before = null;
-    if (metricTopic(id) === 'finance') {
-      const a = financialAnalysis(scope, undefined, view.methods, null, source); value = a.current[id]; before = priorScope.start >= START ? financialAnalysis(priorScope, undefined, view.methods, null, source).current[id] : null;
-    } else if (metricTopic(id) === 'fulfillment') {
+  const { filters, methods } = view;
+  const topic = metricTopic(id);
+  const previous = topic === 'inventory' || id === 'overdue_orders' ? null : view.previous;
+  const days = Math.max(dayCount(filters), previous?.days ?? 0);
+  const bucket = Math.ceil(days / 31);
+  function interval(period, offset) {
+    if (!period) return null;
+    const start = dateAt(offset, period.start);
+    if (start > period.end) return null;
+    const end = dateAt(Math.min(offset + bucket, dayCount(period)) - 1, period.start);
+    return { start, end, region: period.region };
+  }
+  function value(scope) {
+    if (!scope) return null;
+    if (topic === 'finance') return financialAnalysis(scope, undefined, methods, null, source).current[id];
+    if (topic === 'fulfillment') {
       const a = fulfillmentAnalysis(scope, undefined, source);
-      value = id === 'fulfillment' ? a.current.rate : id === 'average_cycle' ? a.current.averageCycle : a.overdue.length;
-      const prior = priorScope.start >= START ? fulfillmentAnalysis(priorScope, undefined, source).current : null;
-      before = id === 'fulfillment' ? prior?.rate : id === 'average_cycle' ? prior?.averageCycle : null;
-    } else if (id === 'turnover_days') {
-      const trailing = { ...scope, start: [START, dateAt(-27, end)].sort().at(-1) };
-      value = turnover(trailing, undefined, source).value;
-    } else {
-      const a = inventoryAnalysis(end, f.region, undefined, source);
-      value = id === 'shortage_skus' ? new Set(a.shortages.map(r => r.sku)).size : id === 'half_life_cost' ? a.halfCost : a.slowCost;
+      if (id === 'overdue_orders') return a.overdue.length;
+      return id === 'fulfillment' ? a.current.rate : a.current.averageCycle;
     }
-    result.push({ date: end, start: id === 'turnover_days' ? [START, dateAt(-27, end)].sort().at(-1) : start, end, value, before });
+    if (id === 'turnover_days') return turnover(scope, undefined, source).value;
+    const inventory = inventoryAnalysis(scope.end, scope.region, undefined, source);
+    if (id === 'shortage_skus') return new Set(inventory.shortages.map(r => r.sku)).size;
+    return id === 'half_life_cost' ? inventory.halfCost : inventory.slowCost;
+  }
+  // Pair days from the start of each actual period. A longer month has its
+  // own final point; it must never borrow a day from the other period.
+  const result = [];
+  for (let offset = 0; offset < days; offset += bucket) {
+    const current = interval(filters, offset);
+    const prior = interval(previous, offset);
+    if (id === 'turnover_days') current.start = [START, dateAt(-27, current.end)].sort().at(-1);
+    result.push({
+      date: current?.end ?? prior.end, start: current?.start ?? null, end: current?.end ?? null,
+      beforeStart: prior?.start ?? null, beforeEnd: prior?.end ?? null,
+      value: value(current), before: value(prior),
+    });
   }
   return result;
 }

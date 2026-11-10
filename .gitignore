@@ -12,3 +12,12 @@ data/runtime/
 outputs/
 *.sqlite*
 coze/*.zip
+.vercel/
+interview/
+public/analysis-proposal.html
+preview.png
+evidence/analysis-proposal-*
+evidence/rag-interview-*
+evidence/rag-demo-*
+evidence/rule-demo-session.json
+evidence/rule-demo-fault.json

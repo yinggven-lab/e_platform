@@ -45,7 +45,7 @@ test('recommendations omit unavailable comparisons, inactive tools and a dimensi
   const f=await turn('近7天华北履约情况如何');
   assert.equal(f.status,'SUCCESS',f.error||f.finalReply);
   const options=f.presentation.answer.suggestions;
-  assert.ok(options.length>0&&options.every(s=>f.tasks[0].followUps.find(a=>a.direction===s.direction).task.calls[0].tool==='analyze_operations'));
+  assert.ok(options.length>0&&options.every(s=>f.tasks[0].followUps.find(a=>a.direction===s.direction).task.operation==='analyze_fulfillment'));
 });
 test('order to supply uses the actual order lines, warehouse and snapshot; one direction does not produce one button per SKU',async t=>{
   const {turn}=setup(t),r=await turn('HRXC0000031233');

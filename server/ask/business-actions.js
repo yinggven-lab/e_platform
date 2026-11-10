@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {openWarehouse} from '../data/database.js';
+import {compileProposal} from '../agent/business-tasks.js';
 import {queryDatabase} from './query.js';
 
 const waiters=new WeakMap();
@@ -14,8 +15,11 @@ function candidates(parent,rule){
     const bound=task?.followUps?.find(f=>f.direction===s.direction&&f.task.request===s.question);
     const valid=s.context?.runId===parent.id&&s.context.followUp===s.direction&&bound&&
       (!rule.parentMetric||metrics(task.plan.draft).includes(rule.parentMetric))&&
-      (!rule.targetMetric||metrics(bound.task).includes(rule.targetMetric));
-    return valid?[{...s,target:bound.task.calls}]:[];
+      (!rule.targetMetric||(bound.task.arguments?.metrics||[bound.task.arguments?.metric]).includes(rule.targetMetric));
+    if(!valid)return [];
+    const previous={runId:parent.id,task:task.plan.draft},input={question:s.question,previous,candidates:[previous],followUp:bound};
+    const target=compileProposal({understanding:{action:'continue_task',tasks:[bound.task]}},input).understanding.tasks[0].calls;
+    return [{...s,target}];
   });
   const preferred=offers.filter(o=>o.direction===rule.direction);
   return preferred.length||!rule.alternate?preferred:offers;

@@ -95,11 +95,11 @@ test('Planner preview exposes illegal capability/risk errors and safe JSON fallb
   let behavior='invalid';
   const f=await fixture(t,{config:model,fetchImpl:async(_url,init)=>{
     if(behavior==='json')return response('not valid JSON');
-    const d=mockDraft({question:JSON.parse(JSON.parse(init.body).messages.at(-1).content).question});
-    d.understanding.tasks[0].skills.push('fabricated-skill');
+    const d=mockDraft({question:JSON.parse(JSON.parse(init.body).messages[1].content).question});
+    d.understanding.tasks[0].skills=['fabricated-skill'];
     return response(d);
   }});
   const data=await f.get('/api/planner');
-  const invalid=await (await f.post('/api/planner/preview',previewBody(data))).json();assert.equal(invalid.validation.valid,false);assert.ok(invalid.validation.errors.some(e=>e.code==='UNKNOWN'));assert.ok(invalid.plan.mandatoryCapabilities.includes('risk-check'));
-  behavior='json';const failed=await (await f.post('/api/planner/preview',previewBody(data))).json();assert.equal(failed.plan.route,'handoff');assert.equal(failed.validation.valid,false);assert.match(failed.planningError,/JSON/);
+  const invalid=await (await f.post('/api/planner/preview',previewBody(data))).json();assert.equal(invalid.validation.valid,false);assert.ok(invalid.validation.errors.some(e=>e.code==='INVALID_PLAN'));assert.equal(invalid.plan,null);
+  behavior='json';const failed=await (await f.post('/api/planner/preview',previewBody(data))).json();assert.equal(failed.plan,null);assert.equal(failed.validation.valid,false);assert.match(failed.planningError,/JSON/);assert.deepEqual(failed.validation.errors.map(e=>e.code),['JSON_PARSE_FAILED']);
 });

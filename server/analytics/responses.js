@@ -8,7 +8,7 @@ import { auditFinance, auditFulfillment, auditInventory } from './validation.js'
 import { marginDiagnosis, fulfillmentFindings, metricComparison, reference, period } from './diagnosis.js';
 import { check, close } from '../ask/validation.js';
 import { mergeQueryEvidence } from '../data/query-evidence.js';
-import { previousPeriod } from '../../shared/dashboard-config.js';
+import { previousPeriod, warehouseAnalysisIssue } from '../../shared/dashboard-config.js';
 import { START,dateAt } from '../../shared/dates.js';
 
 const col = (key, label, unit = '') => ({ key, label, unit, type: unit ? 'number' : 'text' });
@@ -156,8 +156,13 @@ function inventoryFacts(question, context, intent, view, day, subject, a, scoped
       metricIds: [id], ruleIds: half ? ['half-life'] : ['slow-stock', 'supply-demand'], detailTitle: '风险批次' };
   }
   if (subject === 'abc') {
-    return { content: `当前分类覆盖 ${a.abc.rows.filter(r => r.abc !== '未分级').length} 款商品，${a.abc.rows.filter(r => r.abc === '未分级').length} 款缺少完整历史，暂未分级。`,
-      columns: [col('name', '商品'), col('abc', 'ABC 分类'), col('revenue', '分类期净销售收入', '元')], rows: a.abc.rows.filter(r => !context.sku || r.id === context.sku), metricIds: [], ruleIds: ['abc'],
+    const rows = a.abc.rows.filter(row => !context.sku || row.id === context.sku);
+    const classified = rows.filter(row => row.abc !== '未分级').length;
+    const content = context.sku && rows.length
+      ? rows[0].name + '在所选区域的 ABC 分类为' + rows[0].abc + '。'
+      : `所选范围有 ${classified} 款商品已分级，${rows.length - classified} 款未分级。`;
+    return { content,
+      columns: [col('name', '商品'), col('abc', 'ABC 分类'), col('revenue', '分类期净销售收入', '元')], rows, metricIds: [], ruleIds: ['abc'],
       detailTitle: `分类依据：${a.abc.start} 至 ${a.abc.end}` };
   }
   if (subject === 'coverage') {
@@ -201,6 +206,8 @@ function inventoryFacts(question, context, intent, view, day, subject, a, scoped
 export function buildAnalysisResponse(question, context, view, topic, asOf, selection, source = repository()) {
   const intent = selection?.focus || answerIntent(question);
   const subject = selection?.subject || (/ABC|分类/.test(question) ? 'abc' : /库存覆盖天数|覆盖天数|还能卖|可供/.test(question) ? 'coverage' : /何时|什么时候|补齐|补货/.test(question) ? 'arrival' : /优先级|为什么紧急/.test(question) ? 'priority' : 'standard');
+  const warehouseIssue = warehouseAnalysisIssue(context.metric, subject, context.warehouseId);
+  if (warehouseIssue) throw new Error(warehouseIssue);
   const response = topic === 'finance' ? financialResponse(context, intent, source,selection?.metrics)
     : topic === 'fulfillment' ? fulfillmentResponse(context, intent, view, source)
       : inventoryResponse(question, context, intent, view, asOf, subject, source);

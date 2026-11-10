@@ -5,7 +5,9 @@ const salesPlan = { ...emptyPlan(), domain: 'sales', metrics: ['sales_amount', '
 const supplyPlan = { ...emptyPlan(), domain: 'operations', metrics: ['shortage_skus'], filters: { ...emptyPlan().filters, region: '华东' }, time: { start: AS_OF, end: AS_OF }, analysis: { metric: 'shortage_skus', focus: 'result', subject: 'standard' } };
 import { agentToolDefinitions } from './agent-tools.js';
 import { businessToolDefinitions } from './business-tools.js';
+import {ruleToolDefinition} from './rule-tool.js';
 export const toolDefinitions = [
+  ruleToolDefinition,
   ...agentToolDefinitions,
   ...businessToolDefinitions,
   { id: 'retrieve_metrics', name: '口径与依据检索', description: '按已识别指标读取口径文档，补充全文检索结果，返回公式、原文和内容指纹。',

@@ -5,6 +5,7 @@ import { taskProducts } from './product-conditions.js';
 import { DATA_PROFILE } from '../../shared/data-profile.js';
 import { calculationMethods } from '../../shared/calculation-methods.js';
 import { explicitAnswerIntent } from '../../shared/answer-presentation.js';
+import { mentionedQuantities } from '../../shared/supply-quantities.js';
 
 // These are literal obligations on the planner's output. This check never
 // creates a task, infers a missing goal, chooses a tool, or fills parameters.
@@ -127,18 +128,35 @@ export function requestCoverageIssues(question,draft) {
   const u=draft?.understanding, tasks=u?.tasks;
   if (!question || !tasks?.length || ['cancel','select_task'].includes(u.action) || tasks.every(t=>t.goal==='safety')) return [];
   const clauses=question.split(/[；;。！？!?，,＋+]|同时|另外|并且|然后|接着|(?=再(?:查|看|问))/gu).map(s=>s.trim()).filter(Boolean);
-  const scopes=clauses.flatMap(coordinatedScopes);
+  // A rule can mention a metric without requesting its current value.
+  const ruleRequests=tasks.filter(t=>t.goal==='rule_consultation').map(t=>t.request);
+  const valueClause=clause=>Boolean(parsedTime(clause)||businessIdentifiers(clause).orderIds.length||warehouses.some(w=>clause.includes(w.name)||clause.includes(w.region)))
+    && /有多少|是多少|几[箱单]|查(?:一下|看|询)/u.test(clause) && !/定义|公式|阈值|口径|怎么(?:算|计算)/u.test(clause);
+  const needsQuery=clauses.filter(clause=>!ruleRequests.some(request=>request.includes(clause))||valueClause(clause));
+  const scopes=needsQuery.flatMap(coordinatedScopes);
   const issues=new Set();
+  for(const t of tasks){
+    if(!t.request||stoppedFor(t,t.request))continue;
+    if(t.goal!=='rule_consultation'&&/\bABC\b/iu.test(t.request)&&!t.calls?.some(c=>c.input?.plan?.analysis?.subject==='abc'))
+      issues.add('所问的 ABC 分类需要库存分析的 abc 主题；无法按所问范围计算时，保留限制，不可改成普通库存查询。');
+    if(/(?:类目|品类|产品线)/u.test(t.request)&&/(?:毛利率|毛利额)/u.test(t.request)&&!/(?:贡献|拖累|拉动)/u.test(t.request)&&/(?:降幅|跌幅|降得|跌得|下降|下滑|涨跌幅|变化幅度).{0,4}(?:最大|最多|最明显|排名|排行|排序)|领跌/u.test(t.request))
+      issues.add('当前没有逐类目两期变化排名操作，不可用整体前期或单期分组替代；请保留这项限制。');
+  }
   // Check the promised output, without converting a draft to another tool
   // or inferring a comparison baseline. An explicit limitation is acceptable.
   for(const t of tasks){
     if(!['metric_query','diagnosis'].includes(t.goal)||!t.request||stoppedFor(t,t.request))continue;
     const wording=tasks.length===1 ? question : t.request;
+    if(t.goal==='metric_query'&&t.calls.some(c=>c.input?.plan?.domain==='inventory')&&
+      mentionedQuantities(wording).some(q=>['physical','frozen','reserved','unreserved'].includes(q))&&
+      !t.calls.some(c=>c.input?.plan?.analysis)){
+      issues.add('库存汇总不能交付原文所问的实物、冻结或占用数量，请选择商品供给操作或明确保留这项限制。');
+    }
     const purpose=explicitAnswerIntent(wording)||(/是多少|有多少|有几(?:单|箱)|几天/u.test(wording)?'result':null);
     if(!['attribution','performance','result'].includes(purpose))continue;
     const planned=t.calls.map(c=>c.tool==='explain_margin_change'?'attribution':c.input?.plan?.analysis?.focus
       || ({query:'result',performance:'performance',attribution:'attribution'}[c.input?.plan?.intent]));
-    if(!planned.includes(purpose))issues.add('原文「'+t.request+'」需要'+({result:'直接查数',performance:'评价表现或比较变化',attribution:'解释原因'}[purpose])+'。请在相应 QueryPlan 的 intent（普通汇总）或 analysis.focus（经营分析）中明确该目的，或安排相应诊断工具；不能以其他目的的查询替代。');
+    if(!planned.includes(purpose))issues.add('原文「'+t.request+'」需要'+({result:'直接查数',performance:'评价表现或比较变化',attribution:'解释原因'}[purpose])+'。请在业务操作的 purpose（指标汇总）或 focus（经营分析）中明确该目的，或使用相应诊断操作；不能以其他目的的查询替代。');
   }
   // For an explicitly added request with no catalogue literals, preserve an
   // independently identified task/limitation. No second model or inferred
@@ -152,16 +170,16 @@ export function requestCoverageIssues(question,draft) {
       issues.add('原文另有请求「'+text+'」，请保留对应任务或明确说明该项限制。');
     }
   }
-  for (const clause of clauses) {
+  for (const clause of needsQuery) {
     for (const match of clause.matchAll(calendarComparison)) {
       if (negated(clause,match.index)) continue;
       if (!tasks.some(t=>stoppedFor(t,clause) && (t.request?.includes(match[0])||t.unresolved?.some(v=>v.quote?.includes(match[0]))))) {
-        issues.add('「'+clause+'」要求'+match[0]+'。当前工具不支持该比较口径，请保留原文并明确标记不能提供的比较，不可用普通汇总或等长前期代替。');
+        issues.add('「'+clause+'」要求'+match[0]+'。当前工具不支持该比较口径，请保留原文并明确标记不能提供的比较，不可用普通汇总或默认前期代替。');
       }
     }
   }
   const explicit=scopes.filter(hasScope);
-  if (explicit.length>1 || explicit.some(s=>s.metrics.length>1)) {
+  if (explicit.length>1 || explicit.some(s=>s.metrics.length>1) || ruleRequests.length&&needsQuery.some(valueClause)) {
     const subjects=new Map(tasks.map(t=>[t,taskProducts(question,{...t,bindings:t.bindings||[]})]));
     for (const s of explicit) {
       if (tasks.some(t=>stoppedFor(t,s.text))) continue;

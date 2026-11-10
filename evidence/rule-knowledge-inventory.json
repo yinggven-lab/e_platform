@@ -1,0 +1,501 @@
+[
+  {
+    "locator": "dict_tables.md#销售与财务",
+    "revision": "5032b9912399",
+    "use": "dictionary",
+    "groups": [
+      "finance",
+      "inventory",
+      "fulfillment"
+    ],
+    "metrics": [],
+    "rules": []
+  },
+  {
+    "locator": "dict_tables.md#库存与补货",
+    "revision": "5032b9912399",
+    "use": "dictionary",
+    "groups": [
+      "finance",
+      "inventory",
+      "fulfillment"
+    ],
+    "metrics": [],
+    "rules": []
+  },
+  {
+    "locator": "dict_tables.md#关联约定",
+    "revision": "5032b9912399",
+    "use": "dictionary",
+    "groups": [
+      "finance",
+      "inventory",
+      "fulfillment"
+    ],
+    "metrics": [],
+    "rules": []
+  },
+  {
+    "locator": "dict_tables.md#共用事实",
+    "revision": "5032b9912399",
+    "use": "dictionary",
+    "groups": [
+      "finance",
+      "inventory",
+      "fulfillment"
+    ],
+    "metrics": [],
+    "rules": []
+  },
+  {
+    "locator": "metric_expense_ratio.md#定义",
+    "revision": "d21164fb0627",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "expense_ratio",
+      "expense",
+      "revenue"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_expense_ratio.md#粒度与查询",
+    "revision": "d21164fb0627",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "expense_ratio",
+      "expense",
+      "revenue"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_expense_ratio.md#期间比较",
+    "revision": "d21164fb0627",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "expense_ratio",
+      "expense",
+      "revenue"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_gross_margin.md#公式",
+    "revision": "b1c2e493644f",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "gross_margin",
+      "gross_profit",
+      "net_revenue"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_gross_margin.md#取值",
+    "revision": "b1c2e493644f",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "gross_margin",
+      "gross_profit",
+      "net_revenue"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_gross_margin.md#期间比较",
+    "revision": "b1c2e493644f",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "gross_margin"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_gross_margin.md#约束",
+    "revision": "b1c2e493644f",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "gross_margin",
+      "gross_profit",
+      "net_revenue"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_inventory.md#合格现存库存",
+    "revision": "7b2b341d650c",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "on_hand"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_inventory.md#在途与关联",
+    "revision": "7b2b341d650c",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "in_transit"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_inventory.md#订单占用与未占用合格库存",
+    "revision": "7b2b341d650c",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "on_hand"
+    ],
+    "rules": [
+      "inventory-reservation"
+    ]
+  },
+  {
+    "locator": "metric_inventory.md#数据时间",
+    "revision": "7b2b341d650c",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [],
+    "rules": []
+  },
+  {
+    "locator": "metric_inventory.md#预警",
+    "revision": "7b2b341d650c",
+    "use": "business",
+    "groups": [
+      "inventory",
+      "finance"
+    ],
+    "metrics": [
+      "half_life_cost",
+      "turnover_days"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#履约率",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "fulfillment"
+    ],
+    "metrics": [
+      "fulfillment"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#平均履约周期",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "fulfillment"
+    ],
+    "metrics": [
+      "average_cycle"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#逾期待发订单",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "fulfillment"
+    ],
+    "metrics": [
+      "overdue_orders"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#供给缺口商品",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "shortage_skus"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#订单缺口量",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "order_gap_qty"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#预计缺口量",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "supply_gap_qty"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#库存覆盖天数",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "coverage_days"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#去重风险库存成本",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "risk_inventory_cost"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#库存周转天数",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "turnover_days"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#过半效期库存",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "half_life_cost"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#呆滞风险库存",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [
+      "slow_stock_cost"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_operations.md#预警范围",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [],
+    "rules": [
+      "supply-window"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#需求规则",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [],
+    "rules": [
+      "supply-demand"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#优先级规则",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [],
+    "rules": [
+      "supply-priority"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#分配规则",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [],
+    "rules": [
+      "supply-allocation"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#毛利预警",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [],
+    "rules": [
+      "margin"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#履约预警",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "fulfillment"
+    ],
+    "metrics": [],
+    "rules": [
+      "fulfillment"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#效期预警",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [],
+    "rules": [
+      "half-life"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#呆滞识别",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory"
+    ],
+    "metrics": [],
+    "rules": [
+      "slow-stock"
+    ]
+  },
+  {
+    "locator": "metric_operations.md#ABC 分类",
+    "revision": "5c3a98112b2f",
+    "use": "business",
+    "groups": [
+      "inventory",
+      "finance"
+    ],
+    "metrics": [],
+    "rules": [
+      "abc"
+    ]
+  },
+  {
+    "locator": "metric_sales_amount.md#定义与公式",
+    "revision": "d8424ebb7ecf",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "sales_amount"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_sales_amount.md#范围与来源",
+    "revision": "d8424ebb7ecf",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "sales_amount"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "metric_sales_amount.md#销量",
+    "revision": "d8424ebb7ecf",
+    "use": "business",
+    "groups": [
+      "finance"
+    ],
+    "metrics": [
+      "sales_qty"
+    ],
+    "rules": []
+  },
+  {
+    "locator": "rule_sensitive.md#允许",
+    "revision": "828572fab371",
+    "use": "access_policy",
+    "groups": [],
+    "metrics": [],
+    "rules": []
+  },
+  {
+    "locator": "rule_sensitive.md#拒绝与澄清",
+    "revision": "828572fab371",
+    "use": "access_policy",
+    "groups": [],
+    "metrics": [],
+    "rules": []
+  }
+]

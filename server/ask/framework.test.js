@@ -48,26 +48,26 @@ test('a concrete missing or invalid condition stops execution; model confidence 
   assert.equal(complete.answer?.kind,'analysis',complete.run.error);
   p.filters.product_line='烘焙原料';
   const invalid=await collect(question,{config:real,fetchImpl});
-  assert.equal(invalid.answer?.kind,'clarification',invalid.run.error);
+  assert.equal(invalid.run.errorCode,'INVALID_PLAN');assert.equal(invalid.answer,undefined);
   assert.equal(invalid.events.some(e=>['operations','query'].includes(e.data.id)),false);
 });
 
 test('a metric in the wrong domain uses one structural repair and never reaches calculations', async () => {
-  const p=ruleInterpret('哪些商品缺货');p.confidence=.9;p.metrics.push('sales_amount');
+  const p=ruleInterpret('哪些商品缺货'),bad=queryDraft(p,'哪些商品缺货');bad.understanding.tasks[0].arguments.metric='sales_amount';
   let calls=0;
-  const r=await collect('哪些商品缺货',{config:real,fetchImpl:async()=>{calls++;return Response.json({choices:[{message:{content:JSON.stringify(queryDraft(p,'哪些商品缺货'))}}]});}});
-  assert.equal(calls,2);assert.equal(r.run.status,'DEGRADED');assert.equal(r.answer,undefined);
+  const r=await collect('哪些商品缺货',{config:real,fetchImpl:async()=>{calls++;return Response.json({choices:[{message:{content:JSON.stringify(bad)}}]});}});
+  assert.equal(calls,2);assert.equal(r.run.status,'ERROR');assert.equal(r.run.errorCode,'INVALID_PLAN');assert.equal(r.answer,undefined);
   assert.match(r.run.error,/Planner/);assert.equal(r.events.some(e=>['operations','query'].includes(e.data.id)),false);
 });
 
 test('explicit periods and multiple named regions cannot be silently broadened by a model', async () => {
   const inventory = rulePlan('当前库存分布'); inventory.confidence = 0.9;
   const first = await collect('上月库存分布', { config: real, fetchImpl: async () => Response.json({ choices: [{ message: { content: JSON.stringify(queryDraft(inventory,'上月库存分布')) } }] }) });
-  assert.equal(first.answer.kind, 'clarification'); assert.match(first.answer.content, /日期|期间/);
+  assert.equal(first.run.errorCode,'INVALID_PLAN');assert.equal(first.answer,undefined);
   assert.equal(first.events.some(e=>['query','operations'].includes(e.data.id)),false);
   const sales = rulePlan('上月销售额'); sales.confidence = 0.9;
   const second = await collect('上月华东华南销售额', { config: real, fetchImpl: async () => Response.json({ choices: [{ message: { content: JSON.stringify(queryDraft(sales,'上月华东华南销售额')) } }] }) });
-  assert.equal(second.answer.kind, 'clarification'); assert.equal(second.events.some(e => e.data.id === 'query'), false);
+  assert.equal(second.run.errorCode,'INVALID_PLAN');assert.equal(second.answer,undefined); assert.equal(second.events.some(e => e.data.id === 'query'), false);
 });
 
 test('partial clarification is loaded from the same conversation server record on the next planning call', async () => {
@@ -80,7 +80,7 @@ test('partial clarification is loaded from the same conversation server record o
     const draft=queryDraft({...partial,issue:'',time:{start:'2026-09-01',end:'2026-09-30'}},'上月',{previous:seen.previous.task,action:'answer_clarification'});
     return Response.json({choices:[{message:{content:JSON.stringify(draft)}}]});
   }});
-  assert.equal(seen.previous.question,q);assert.equal(seen.previous.task.calls[0].input.plan.issue,'需要明确指标与时间');
+  assert.equal(seen.previous.question,q);assert.equal(seen.previous.status,'NEEDS_INPUT');assert.deepEqual(seen.previous.task.arguments.metrics,[]);assert.ok(seen.previous.clarifications.length);assert.equal(seen.previous.task.calls,undefined);
 });
 
 test('unsupported explanation references repair once then stop without publishing invented text', async () => {
@@ -144,7 +144,7 @@ test('feedback and execution evidence persist and can be reviewed through HTTP w
   } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 });
 
-test('formal and draft suites separately run all enabled seed categories and store fresh traces', async () => {
+test('suites retain every enabled seed, storing a fresh trace or an explicit semantic-baseline review', async () => {
   assert.ok(evaluationCases().length >= 40);
   const fetchImpl=async(_url,init)=>{
     const input=JSON.parse(JSON.parse(init.body).messages[1].content);
@@ -155,8 +155,21 @@ test('formal and draft suites separately run all enabled seed categories and sto
     const baseline=evaluationCases().filter(c=>(c.status==='draft')===(suite==='draft'));
     assert.equal(report.status,'done',report.failure);assert.equal(report.completed,baseline.length);
     assert.deepEqual(new Set(report.results.map(r=>r.category)),new Set(baseline.map(c=>c.category)));
-    assert.ok(report.results.every(r=>r.runId&&r.status&&store.get('agent_runs',r.runId)));
-    assert.ok(report.results.every(r=>r.events[0]?.event==='run'&&r.ms>=0));
+    for (const c of baseline) {
+      const result = report.results.find(r => r.caseId === c.id);
+      assert.ok(result, c.id);
+      const pinnedVersion = c.rubric?.scope.semanticVersion;
+      if (pinnedVersion && pinnedVersion !== report.snapshot.semanticVersion) {
+        assert.equal(result.status, 'REVIEW', c.id);
+        assert.match(result.reason, /比较基期/);
+        assert.equal(result.executed, false);
+        assert.deepEqual(result.events, []);
+      } else {
+        assert.ok(result.runId && result.status && store.get('agent_runs', result.runId), c.id);
+        assert.equal(result.events[0]?.event, 'run');
+        assert.ok(result.ms >= 0);
+      }
+    }
     assert.match(report.label,/不构成正式产品验收/);
   }
 });

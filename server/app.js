@@ -5,6 +5,7 @@ import { registerDataRoutes } from './data/routes.js';
 import { privateFiles } from './private-files.js';
 import { registerAgentRoutes } from './agent/routes.js';
 import { registerQualityRoutes } from './eval/routes.js';
+import { registerRagRoutes } from './ask/rag-routes.js';
 
 export function createApp({ askOptions } = {}) {
   const app = express();
@@ -19,10 +20,11 @@ export function createApp({ askOptions } = {}) {
     }
     next();
   });
-  app.use(['/api/admin/prompts','/api/admin/preview'], express.json({ limit: '1mb' }));
+  app.use(['/api/admin/prompts','/api/admin/preview','/api/admin/rag'], express.json({ limit: '1mb' }));
   app.use('/api', express.json({ limit: '32kb' }));
 
   registerAskRoutes(app, askOptions);
+  registerRagRoutes(app, askOptions);
   registerQualityRoutes(app, askOptions);
   registerDataRoutes(app, askOptions);
   registerAgentRoutes(app, askOptions);

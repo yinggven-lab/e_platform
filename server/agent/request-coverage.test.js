@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parsedTime } from '../ask/plan.js';
 import { requestCoverageIssues } from './request-coverage.js';
 import { validateConfiguredPlan } from './planning-service.js';
-import { queryDraft } from './test-helpers.js';
+import { executionFixture as queryDraft } from './test-helpers.js';
 import { rulePlan } from '../ask/plan.js';
 import { RuntimeStore } from '../ask/runtime-store.js';
 import { businessDefaults } from '../ask/default-settings.js';

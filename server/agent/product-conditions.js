@@ -2,7 +2,7 @@ import { products } from '../ask/catalog.js';
 import { productMentions } from '../data/entities.js';
 
 const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
-const slots=c=>c.tool==='query_product_supply'?['skuCodes']:record(c.input.plan?.filters)?['plan.filters.product','plan.filters.product_line']:record(c.input.scope)?['scope.product','scope.product_line']:[];
+const slots=c=>record(c.input.plan?.filters)?['plan.filters.product','plan.filters.product_line']:record(c.input.scope)?['scope.product','scope.product_line']:[];
 const entityField=field=>/(?:^|\.)(?:skuCodes?|product|product_line|category|商品|品类|类目)$/iu.test(field);
 
 // Match in the whole original utterance. A model cannot truncate a quote to
@@ -26,12 +26,12 @@ const setEvidence=(task,field,value)=>{
   task.evidence=task.evidence.filter(e=>e.field!==field);
   if(value)task.evidence.push({field,...value});
 };
-const productPrompt=(m,supply)=>{
+const productPrompt=m=>{
   const candidates=m.candidates||[];
   const detail=m.kind==='excluded'?'当前查询不能按排除条件统计，请明确要纳入哪些商品。':
     m.kind==='qualified'?'未匹配到完全一致的登记名称，请确认商品全名或编码。':
     '对应多个商品。请选择具体商品，或输入完整名称或编码。';
-  return {content:m.kind==='category'&&supply?'你想查“'+m.text+'”类目中的哪一款商品？请选择下方商品，或输入完整名称或编码。':'“'+m.text+'”'+detail,choices:m.kind==='excluded'?[]:candidates.slice(0,4).map(p=>({label:p.name+'（'+p.id+'）',question:p.id})),
+  return {content:'“'+m.text+'”'+detail,choices:m.kind==='excluded'?[]:candidates.slice(0,4).map(p=>({label:p.name+'（'+p.id+'）',question:p.id})),
     product:m.kind==='excluded'?null:{text:m.text,start:m.start,end:m.end,candidateIds:candidates.map(p=>p.id)}};
 };
 
@@ -51,29 +51,18 @@ export function bindTaskProducts(task,mentions,resolved,question) {
   for(const [i,c] of task.calls.entries()){
     const keys=slots(c),root='calls.'+i+'.input';
     if(!keys.length||task.bindings.some(b=>keys.some(k=>b.field===root+'.'+k)||b.field===root+'.scope')||keys.some(k=>resolved?.has(root+'.'+k)))continue;
-    const supply=c.tool==='query_product_supply';
-    if(problem||supply&&categories.length||!supply&&(ids.length>1||lines.length>1||ids.length&&lines.length)){
+    if(problem||ids.length>1||lines.length>1||ids.length&&lines.length){
       // Do not quietly substitute a category for a requested SKU, or a single
       // SKU for a category. A pending plan contains no guessed product value.
       const m=problem||categories[0]||{...exact[0],kind:'ambiguous',text:exact.map(x=>x.text).join('、'),candidates:exact.flatMap(x=>x.candidates)};
       const subjects=[...new Set(mentions.map(m=>m.text))];
-      pending||=subjects.length>1?{content:'本次涉及“'+subjects.join('”、“')+'”。请分别明确要查的商品或品类，以便保留每个对象的范围。',choices:[]}:productPrompt(m,supply);
-      if(supply)c.input.skuCodes=[];
-      else {const target=c.input.plan?.filters||c.input.scope;target.product=target.product_line=null;}
+      pending||=subjects.length>1?{content:'本次涉及“'+subjects.join('”、“')+'”。请分别明确要查的商品或品类，以便保留每个对象的范围。',choices:[]}:productPrompt(m);
+      const target=c.input.plan?.filters||c.input.scope;target.product=target.product_line=null;
       for(const key of keys)setEvidence(task,root+'.'+key);
       continue;
     }
     const subject=exact[0]||categories[0];
     if(!subject)continue;
-    if(supply){
-      // Other complete but unregistered SKU codes must still get a real
-      // not-found result from the workflow (not be dropped by this resolver).
-      const codes=c.input.skuCodes||[];
-      if(!Array.isArray(codes))continue;
-      if(codes.some(id=>!ids.includes(id)))continue;
-      if(!codes.length)c.input.skuCodes=ids;
-      canonicalEvidence(root+'.skuCodes',question.slice(exact[0].start,exact.at(-1).end));
-    }else{
       const target=c.input.plan?.filters||c.input.scope,value=ids[0]||lines[0],key=ids.length?'product':'product_line',other=ids.length?'product_line':'product';
       // Resolved catalogue granularity is authoritative. Any other product
       // cannot be allowed to replace the user's named product or category.
@@ -85,7 +74,6 @@ export function bindTaskProducts(task,mentions,resolved,question) {
       }else{
         canonicalEvidence(root+'.scope.'+key,subject.text);
       }
-    }
   }
   // Remove only product slots that the dictionary has settled. Other
   // unresolved fields are still required even if the SKU is now known.
@@ -115,7 +103,7 @@ export function bindTaskProducts(task,mentions,resolved,question) {
 export function productContinuation(input) {
   const text=input.question.trim(),matches=productMentions(text,products);
   if(matches.length!==1||matches[0].kind!=='product'||matches[0].text!==text)return [];
-  const selected=matches[0].candidates[0],pending=(input.candidates?.length?input.candidates:[input.previous]).filter(c=>c?.status==='NEEDS_INPUT');
+  const selected=matches[0].candidates[0],pending=(input.candidates?.length?input.candidates:[input.previous]).filter(c=>c?.status==='NEEDS_INPUT'&&!c.task.supply);
   const offered=pending.flatMap(c=>(c.clarifications||[]).filter(k=>k.product&&(!k.product.candidateIds.length||k.product.candidateIds.includes(selected.id))).map(k=>({c,m:k.product})));
   if(!offered.length||offered.some(({c,m})=>c.runId!==offered[0].c.runId||m.start!==offered[0].m.start||m.end!==offered[0].m.end))return [];
   return offered.map(({c})=>{
@@ -123,8 +111,7 @@ export function productContinuation(input) {
     t.evidence=t.evidence.filter(e=>!entityField(e.field)).map(e=>e.source==='default'?e:{field:e.field,source:'conversation',taskId:t.taskId});
     for(const [i,call] of t.calls.entries()){
       const key=slots(call)[0];if(!key)continue;
-      if(call.tool==='query_product_supply')call.input.skuCodes=[selected.id];
-      else {const target=call.input.plan?.filters||call.input.scope;target.product=selected.id;target.product_line=null;}
+      const target=call.input.plan?.filters||call.input.scope;target.product=selected.id;target.product_line=null;
       setEvidence(t,'calls.'+i+'.input.'+key,{source:'user',quote:text});
     }
     return t;

@@ -4,7 +4,7 @@ import {newRecord,newStep,redact} from './record.ts';
 import {assessInput,publicationText} from './risk.ts';
 import {assertToolEnabled,executeTool} from '../tools/index.js';
 import {workspacePolicy} from '../ask/policy.js';
-const unavailable=message=>Object.assign(new Error(message),{publicMessage:message});
+import {businessFailure,technicalNotice} from './run-notices.js';
 
 // An explicitly selected cloud workspace uses the original workflow directly.
 // Only the private conversation state may hold a remote interruption token.
@@ -23,9 +23,9 @@ export async function executeCozeRun(input,{store,signal,conversationState:state
     if(risk.level==='high'){
       content='这项请求涉及安全风险。请不要转账或提供验证码、密码等敏感信息，请通过官方渠道核实。';
     }else{
-      if(policy.regions||!['inventory','fulfillment'].every(g=>policy.groups.includes(g)))throw unavailable('当前访问范围无法在 Coze 云端核实，未发送查询。');
+      if(policy.regions||!['inventory','fulfillment'].every(g=>policy.groups.includes(g)))throw Object.assign(new Error('当前访问范围无法在 Coze 云端核实，未发送查询。'),{code:'ACCESS_DENIED'});
       const token=coze.token??process.env.COZE_API_TOKEN,workflowId=coze.workflowId??process.env.COZE_WORKFLOW_ID;
-      if(!token||!workflowId)throw unavailable('Coze 查询尚未配置，请在服务端配置工作流后重试。');
+      if(!token||!workflowId)throw new Error('Coze 查询尚未配置，请在服务端配置工作流后重试。');
       step=newStep(0,'workflow',state.resume?'coze-resume':'coze-run',{source:'Coze 云端工作流'});r.steps.push(step);save();
       const messages=new Map();contacted=true;
       for await(const {event,data} of runWorkflow({message:r.question,resume:state.resume,conversationName:state.remoteSession,token,workflowId,signal,fetchImpl:coze.fetchImpl})){
@@ -42,14 +42,16 @@ export async function executeCozeRun(input,{store,signal,conversationState:state
     const checkStart=performance.now();
     r.riskResult=await executeTool('risk-check',{question:r.question,risk,reply:content+'\n'+publicationText(presentation)},{store,signal});
     Object.assign(step,{output:r.riskResult,status:r.riskResult.allowed?'OK':'BLOCKED',durationMs:Math.round(performance.now()-checkStart)});
-    if(!r.riskResult.allowed)throw new Error('Coze 回复未通过发布检查。');
+    if(!r.riskResult.allowed)throw Object.assign(new Error('Coze 回复未通过发布检查。'),{code:'RISK_BLOCK'});
     if(workspacePolicy(store).version!==policy.version)throw new Error('工作区访问范围已变化，请重新查询。');
     r.finalReply=content;r.presentation=presentation;r.status=resume?'NEEDS_INPUT':'SUCCESS';
     update={resume,...(risk.level==='high'?{remoteSession:randomUUID()}:{})};
   }catch(error){
     r.error=redact(error.name==='TypeError'?'Coze 连接失败。':String(error.message)).slice(0,300);
     if(step?.status==='RUNNING')Object.assign(step,{status:'ERROR',error:r.error,durationMs:Math.round(performance.now()-started)});
-    r.finalReply=error.publicMessage||'Coze 查询暂未完成，请重新发送完整问题。';
+    r.finalReply=businessFailure(error)||'';
+    r.errorCode=typeof error.code==='string'?error.code:technicalNotice(error);
+    if(!r.finalReply){const code=technicalNotice(error);r.noticeCodes=[code];emit('notice',{code});}
     r.riskResult||={allowed:false,level:risk.level,reason:'未发布云端业务结果。'};r.status='ERROR';
     // After dispatch, the cloud may already have consumed the interruption.
     if(contacted)update={resume:null,remoteSession:randomUUID()};

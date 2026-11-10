@@ -20,8 +20,7 @@ test('whole names and registered aliases win over nested categories, but ambiguo
 const fixture={provider:'openai-compatible',model:'fixture',baseURL:'https://fixture.invalid',key:'fixture'};
 const mock={provider:'mock'};
 const storeFor=t=>{const store=new RuntimeStore(':memory:');t.after(()=>store.close());return store;};
-const supply=(request,id='s')=>({taskId:id,request,goal:'product_query',dependsOn:[],bindings:[],skills:[],unresolved:[],evidence:[],
-  calls:[{tool:'query_product_supply',input:{skuCodes:[],asOf:null,region:null,warehouseId:null}}]});
+const supply=(request,id='s')=>({taskId:id,request,operation:'product_supply',evidence:[],arguments:{products:[],quantities:['onHand']}});
 function planner(tasks){
   const d=queryDraft(emptyPlan(),'草案');d.understanding.tasks=tasks;
   return async(_url,init)=>{const payload=JSON.parse(JSON.parse(init.body).messages[1].content);
@@ -30,7 +29,7 @@ function planner(tasks){
 test('an empty SKU slot is filled from a unique literal identifier or registered alias; confidence alone cannot block it',async t=>{
   const store=storeFor(t),p=products.find(p=>p.aliases.includes('淡奶油'));
   for(const name of [p.id,'淡奶油']){
-    const q=name+'库存',s=supply(q);s.unresolved=[{field:'calls.0.input.skuCodes',quote:name,reason:'商品待确认'}];
+    const q=name+'库存',s=supply(q);s.evidence=[{field:'products',source:'user',quote:name}];
     const draft=queryDraft(emptyPlan(),q);draft.understanding.tasks=[s];draft.understanding.confidence=0.3;
     const r=await planned({question:q},{store,config:fixture,fetchImpl:async()=>response(draft)});
     assert.equal(r.plan.disposition,'execute',r.plan.response?.content);assert.deepEqual(r.plan.steps[0].input.skuCodes,[p.id]);
@@ -39,17 +38,17 @@ test('an empty SKU slot is filled from a unique literal identifier or registered
 });
 test('resolving one registered SKU cannot discharge an unknown second product',async t=>{
   const store=storeFor(t),q='查淡奶油和目录外样品的库存',s=supply(q);
-  s.unresolved=[{field:'calls.0.input.skuCodes',quote:'目录外样品',reason:'“目录外样品”没有匹配到完整商品。'}];
+  s.arguments.products=['淡奶油','目录外样品'];
   const r=await planned({question:q},{store,config:fixture,fetchImpl:planner([s])});
   assert.equal(r.plan.disposition,'clarify');assert.match(r.plan.response.content,/目录外样品/);
 });
 test('a short quote sliced from an invalid order/SKU token, qualified name, or exclusion cannot authorize lookup',async t=>{
   const store=storeFor(t);
   for(const [token,id,order] of [['01040110019','0104011001'],['XHRXC123','HRXC123',true],['香草淡奶油','0104011001'],['排除淡奶油','0104011001']]){
-    const q='查'+token+(order?'订单':'库存'),s=supply(q),key=order?'orderIds':'skuCodes';
-    if(order){s.goal='order_query';s.calls=[{tool:'query_orders',input:{orderIds:[id],asOf:null}}];}
-    else s.calls[0].input.skuCodes=[id];
-    s.evidence=[{field:'calls.0.input.'+key,source:'user',quote:q.includes(id)?id:'淡奶油'}];
+    const q='查'+token+(order?'订单':'库存');
+    const s=order?{taskId:'s',request:q,operation:'lookup_orders',arguments:{orderIds:[id]}}:supply(q);
+    if(!order)s.arguments.products=[q.includes(id)?id:'淡奶油'];
+    s.evidence=[{field:order?'orderIds':'products',source:'user',quote:q.includes(id)?id:'淡奶油'}];
     const run=await collectRun(q,{store,config:fixture,fetchImpl:planner([s])});
     assert.equal(run.run.status,'NEEDS_INPUT',q+': '+run.run.finalReply);
     assert(!run.run.steps.some(s=>['query_orders','query_product_supply'].includes(s.name)));
@@ -57,8 +56,8 @@ test('a short quote sliced from an invalid order/SKU token, qualified name, or e
 });
 test('a category can aggregate margin while stock waits; a real stock choice retains original date and warehouse only',async t=>{
   const store=storeFor(t),q='2026-10-24 华东仓奶油库存，毛利率怎么样',stock=supply('2026-10-24 华东仓奶油库存');
-  Object.assign(stock.calls[0].input,{asOf:'2026-10-24',warehouseId:'E',region:'华东'});
-  for(const key of ['asOf','warehouseId','region'])stock.evidence.push({field:'calls.0.input.'+key,source:'user',quote:stock.request});
+  Object.assign(stock.arguments,{asOf:'2026-10-24',warehouse:'华东仓',region:'华东'});
+  for(const key of ['asOf','warehouse','region'])stock.evidence.push({field:key,source:'user',quote:stock.request});
   const profit=queryDraft({...emptyPlan(),domain:'sales',metrics:['gross_margin'],analysis:{metric:'gross_margin',focus:'performance',subject:'standard'}},'毛利率怎么样').understanding.tasks[0];
   const r=await collectRun(q,{store,config:fixture,fetchImpl:planner([stock,profit])});
   assert.equal(r.run.status,'PARTIAL',r.run.finalReply);
@@ -79,7 +78,7 @@ test('a clicked SKU fills every active task waiting on the same original mention
   };
   const a=supply('奶油在2026-10-23的库存','first'),b=supply('2026-10-24的库存','second');
   for(const [task,day] of [[a,'2026-10-23'],[b,'2026-10-24']]){
-    task.calls[0].input.asOf=day;task.evidence=[{field:'calls.0.input.asOf',source:'user',quote:day}];
+    task.arguments.asOf=day;task.evidence=[{field:'asOf',source:'user',quote:day}];
   }
   const r=await turn(a.request+'，'+b.request,{config:fixture,fetchImpl:planner([a,b])});
   assert.equal(r.run.status,'NEEDS_INPUT',r.run.finalReply);assert(r.run.tasks.every(t=>t.plan.clarifications[0].product?.start===0));

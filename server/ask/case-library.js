@@ -16,7 +16,7 @@ import {validCoverage} from '../../shared/case-coverage.js';
 export function evaluationCases() {
   const existing=readFileSync(new URL('../../data/eval/eval_set.jsonl', import.meta.url),'utf8').trim().split('\n').map(s=>JSON.parse(s));
   const {cases,references,...policy}=JSON.parse(readFileSync(new URL('../../data/eval/business-rubric.json',import.meta.url),'utf8'));
-  return [...existing,...cases.map(({id,name,category,turns,items})=>{
+  return [...existing,...cases.map(({id,name,category,turns,items,scope})=>{
     const script=turns.map(turn=>turn.question||turn.instruction);
     const reference=references.filter(([label])=>{
       const ids=label.match(/R\d\d/g)||[];
@@ -24,7 +24,7 @@ export function evaluationCases() {
     }).map(([,note])=>note).join('\n');
     return {id,name,category,turns:script,question:script[0],status:'confirmed',difficulty:'复杂',is_demo:true,
       createdAt:policy.confirmedAt,tags:['逐轮百分制'],note:'经确认的逐轮评分标准，按实际答复、业务证据及点击记录核对。',
-      rubric:{...policy,script:turns,reference,items}};
+      rubric:{...policy,scope:{...policy.scope,...scope},script:turns,reference,items}};
   })];
 }
 // Filing a case in the matrix does not change its input or scoring contract.

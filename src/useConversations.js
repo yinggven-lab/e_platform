@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { streamRun, applyAgentEvent } from './agent/client.js';
-import {trackDelivery,endDelivery} from './agent/delivery.js';
+import { streamRun, applyAgentEvent, hasBusinessReply } from './agent/client.js';
+import {trackDelivery,endDelivery,forgetDelivery} from './agent/delivery.js';
+import {runNoticeText} from '../shared/run-notices.js';
 import {
   initialConversations,
   addConversation, selectConversation, switchWorkspace,
@@ -11,16 +12,24 @@ import {
   CONVERSATION_KEY,
 } from "./conversations.js";
 
-export default function useConversations() {
+export default function useConversations(publicDemo) {
   const [state, setState] = useState(() => {
     try {
-      return initialConversations(window.localStorage);
+      const saved = initialConversations(window.localStorage);
+      return publicDemo ? switchWorkspace(saved,'local') : saved;
     } catch {
       return initialConversations(null);
     }
   });
   const [saveError, setSaveError] = useState("");
   const [actionError, setActionError] = useState("");
+  const [notices,setNotices]=useState([]);
+  const notice=notices[0];
+  useEffect(()=>{
+    if(!notice)return;
+    const timer=setTimeout(()=>setNotices(queue=>queue.slice(1)),3000);
+    return ()=>clearTimeout(timer);
+  },[notice]);
   const requests = useRef(new Map());
   const latest = useRef(state);
   latest.current = state;
@@ -49,8 +58,10 @@ export default function useConversations() {
     if(requests.current.has(id))endDelivery(id,'cancelled');
     requests.current.get(id)?.abort();
     try{
-      const response=await fetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
-      if(!response.ok)throw new Error();
+      if(!publicDemo){
+        const response=await fetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
+        if(!response.ok)throw new Error();
+      }
       setState((s) => removeConversation(s, id));setActionError('');
     }catch{setActionError('未能删除这段对话，请重试。');}
   }
@@ -67,6 +78,17 @@ export default function useConversations() {
       return;
 
     const context=options.context;
+    const seen=new Set();
+    const notify=code=>{
+      const key=Object.hasOwn(runNoticeText,code)?code:'SERVICE_FAILED';
+      if(seen.has(key))return;
+      seen.add(key);
+      const item={id:crypto.randomUUID(),text:runNoticeText[key]};
+      setNotices(queue=>[...queue,item]);
+    };
+    const restoreDraft=()=>{
+      if(context===undefined)patch(session.id,s=>s.draft?s:{...s,draft:content});
+    };
     const controller = new AbortController();
     requests.current.set(session.id, controller);
     const turnId = crypto.randomUUID(),
@@ -83,47 +105,34 @@ export default function useConversations() {
       ],
     }));
     try {
-      await streamRun('/api/agent/run',{question:content,workspace:session.workspace,source:context?.kind==='dashboard'?'dashboard':'workbench',conversationId:session.id,...(session.workspace==='local'&&context!==undefined?{context}:{})},
+      await streamRun('/api/agent/run',{question:content,workspace:session.workspace,source:context?.kind==='dashboard'?'dashboard':'workbench',conversationId:session.id,
+        ...(publicDemo&&session.continuation?{continuation:session.continuation}:{}),...(session.workspace==='local'&&context!==undefined?{context}:{})},
         (event,data)=>{
           if(event==='run')trackDelivery(data.id,data.deliveryToken,session.id);
-          patch(session.id,s=>applyAgentEvent(s,turnId,event,data,createdAt));
+          else if(event==='done'&&publicDemo)patch(session.id,s=>({...s,continuation:data.continuation}));
+          else if(event==='notice')notify(data.code);
+          else if(event==='final'){
+            if(hasBusinessReply(data))patch(session.id,s=>applyAgentEvent(s,turnId,event,data,createdAt));
+            else {forgetDelivery(data.id);restoreDraft();}
+          }
         },controller.signal);
     } catch (error) {
-      if(!controller.signal.aborted)endDelivery(session.id,'disconnected');
-      if (!controller.signal.aborted)
-        patch(session.id, (s) => ({
-          ...s,
-          messages: [
-            ...s.messages.map((m) =>
-              m.id.startsWith(`${turnId}-`) && m.streaming
-                ? { ...m, streaming: false, kind: "incomplete" }
-                : m,
-            ),
-            {
-              id: `${turnId}-error`,
-              role: "assistant",
-              kind: "error",
-              content: error.message || "查询暂时未完成，请稍后再试。",
-              createdAt,
-            },
-          ],
-        }));
+      if(!controller.signal.aborted){
+        endDelivery(session.id,'disconnected');
+        if(!seen.size)notify(error.code);
+        restoreDraft();
+      }
     } finally {
       if (requests.current.get(session.id) === controller) {
         requests.current.delete(session.id);
-        patch(session.id, (s) => ({
-          ...s,
-          busy: false,
-          messages: s.messages.map((m) =>
-            m.id.startsWith(`${turnId}-`) ? { ...m, streaming: false } : m,
-          ),
-        }));
+        patch(session.id,s=>({...s,busy:false}));
       }
     }
   }
   return {
     state,
     active,
+    notice,
     saveError: actionError||saveError,
     create,
     rename: (id, title) => setState((s) => renameConversation(s, id, title)),

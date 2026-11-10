@@ -39,23 +39,9 @@ export function initialConversations(storage) {
         sessions: saved.sessions.map((s) => ({
           id:s.id, workspace:s.workspace==='coze'?'coze':'local', title:s.title, customTitle:s.customTitle,
           createdAt:s.createdAt, updatedAt:s.updatedAt, draft:s.draft||'',
+          ...(typeof s.continuation==='string'?{continuation:s.continuation}:{}),
           busy: false,
-          messages: [
-            ...s.messages.map((m) =>
-              m.streaming ? { ...m, streaming: false, kind: "incomplete" } : m,
-            ),
-            ...(s.busy
-              ? [
-                  {
-                    id: crypto.randomUUID(),
-                    role: "assistant",
-                    kind: "incomplete",
-                    content: "上次生成因页面关闭而中断，请重新发送问题。",
-                    createdAt: new Date().toISOString(),
-                  },
-                ]
-              : []),
-          ],
+          messages:s.messages.filter(m=>m.role==='user'||(!m.streaming&&!['incomplete','error'].includes(m.kind))),
         })),
       };
     }
