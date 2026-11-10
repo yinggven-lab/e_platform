@@ -1,14 +1,19 @@
-import {get,put,del,BlobNotFoundError,BlobPreconditionFailedError} from '@vercel/blob';
+import {get,head,put,del,BlobNotFoundError,BlobPreconditionFailedError} from '@vercel/blob';
 
 // Short-lived project identity accesses only the connected private Blob store.
 // Bypass the CDN so an immediately following request sees the committed version.
 export const blobStorage={
   async read(path){
     try{
+      // Conditional writes use the storage API's revision. The HTTP download
+      // may have a quoted/representation-specific ETag. Read metadata first:
+      // if a writer intervenes before the download, our next CAS safely fails.
+      const metadata=await head(path);
       const result=await get(path,{access:'private',useCache:false});
       if(!result)return null;
       if(result.statusCode!==200)throw new Error('Unexpected workspace storage response');
-      return {bytes:Buffer.from(await new Response(result.stream).arrayBuffer()),etag:result.blob.etag};
+      if(!metadata.etag)throw new Error('Missing workspace storage revision');
+      return {bytes:Buffer.from(await new Response(result.stream).arrayBuffer()),etag:metadata.etag};
     }catch(error){if(error instanceof BlobNotFoundError)return null;throw error;}
   },
   async write(path,bytes,etag){

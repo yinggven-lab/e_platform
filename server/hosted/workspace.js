@@ -15,7 +15,7 @@ export function archiveWorkspace(dir){
     if(!row.isFile()||/-(wal|shm)$|\.tmp$|\.lock$/.test(row.name))continue;
     const path=join(row.parentPath,row.name),key=relative(dir,path).split(sep).join('/');
     const data=readFileSync(path);
-    if((bytes+=data.length)>capacity)throw Object.assign(new Error('工作区容量已满，请在评测中心清理不需要的记录后再试。'),{status:413});
+    if((bytes+=data.length)>capacity)throw Object.assign(new Error('工作区已达到托管容量上限，本次修改未保存。'),{status:413});
     files[key]=data;
   }
   return Buffer.from(zipSync(files,{level:2}));

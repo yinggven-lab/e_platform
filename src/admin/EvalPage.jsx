@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {Link,useLocation,useNavigate,useSearchParams} from 'react-router';
 import {ArrowLeft,ChevronRight} from 'lucide-react';
 import {api,useResource,useAction,dateText} from './api.js';
+import {workspaceFetch} from '../hosted.js';
 import {LoadError} from './Admin.jsx';
 import {AdminActions} from './AdminLayout.jsx';
 import {readEvents} from '../../shared/events.js';
@@ -104,7 +105,7 @@ function Report({id}){
 async function streamTrial(body,onJob){
   const trace=[];
   try{
-    const response=await fetch('/api/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const response=await workspaceFetch('/api/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!response.ok)throw new Error('HTTP '+response.status+' · '+((await response.json().catch(()=>null))?.error||'启动测试失败。'));
     let outcome,finalId,doneId;
     for await(const {event,data} of readEvents(response)){

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
-import { hostedWorkspace } from './hosted.js';
+import { hostedWorkspace, workspaceLabel } from './hosted.js';
 import {
   ChevronRight,
   CircleHelp,
@@ -22,7 +22,7 @@ import "./business-chat.css";
 
 const Admin = lazy(() => import('./admin/Admin.jsx'));
 
-export default function App() {
+export default function App({workspaceId}) {
   const catalog=useResource('/api/data/catalog');
   const location = useLocation(), routerNavigate = useNavigate();
   const isAdmin = /^\/runs(?:\/|$)/.test(location.pathname) || location.pathname.startsWith('/admin') || ['/ops','/skills','/tools','/planner'].includes(location.pathname);
@@ -30,9 +30,9 @@ export default function App() {
   const [dashboard, setDashboard] = useState(initialDashboardState);
   const [guide, setGuide] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const chat = useConversations(hostedWorkspace);
+  const chat = useConversations(workspaceId);
   const coze = chat.active.workspace==='coze';
-  const workspaceName=hostedWorkspace?'独立演示工作区':coze?'Coze 查询':'本机工作区';
+  const workspaceName=workspaceLabel(chat.active.workspace);
   const switchLabel='切换到'+(coze?'本机工作区':'Coze 查询');
   function navigate(target) {
     if (location.pathname !== '/') routerNavigate('/');

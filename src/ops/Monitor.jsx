@@ -5,6 +5,7 @@ import {LoadError} from '../admin/Admin.jsx';
 import {dateText,useResource} from '../admin/api.js';
 import {statusLabel} from '../agent/Trace.jsx';
 import RunDialog from '../agent/RunDialog.jsx';
+import {workspaceLabel} from '../hosted.js';
 
 const riskLabel={high:'高风险',medium:'中风险',low:'低风险',unknown:'未知'};
 const pct=n=>n==null?'—':Number(n.toFixed(2))+'%';
@@ -60,7 +61,7 @@ export default function Monitor(){
         <div className="admin-section-title"><h2>问询记录</h2><select aria-label="筛选问询结果" value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}>
           <option value="">全部结果</option>{resultStatuses.map(value=><option key={value} value={value}>{statusLabel(value)}</option>)}</select></div>
         {data.runs.length?<div className="ops-scroll"><table className="admin-table"><thead><tr>{['问题 / 时间','结果','风险','耗时','操作'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{data.runs.map(v=><tr key={v.id}>
-            <td><button type="button" className="monitor-open" aria-haspopup="dialog" onClick={()=>setRunId(v.id)}>{v.question}</button><small>{dateText(v.createdAt)} · {v.workspace==='coze'?'Coze 查询':'本机工作区'}</small></td>
+            <td><button type="button" className="monitor-open" aria-haspopup="dialog" onClick={()=>setRunId(v.id)}>{v.question}</button><small>{dateText(v.createdAt)} · {workspaceLabel(v.workspace)}</small></td>
             <td>{statusLabel(v.status)}{v.handoff&&<small>人工接管</small>}</td><td>{riskLabel[v.riskLevel]||v.riskLevel||'未知'}</td><td>{elapsed(v.durationMs)}</td>
             <td><button type="button" onClick={()=>setRunId(v.id)} aria-haspopup="dialog">查看</button></td></tr>)}</tbody></table></div>:<p className="admin-muted">当前筛选下没有记录。</p>}
       </section>

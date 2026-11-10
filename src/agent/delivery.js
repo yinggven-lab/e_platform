@@ -1,6 +1,7 @@
 // Only current streams can send a receipt. Reopening saved messages never
 // replays telemetry or treats an old answer as a newly delivered one.
 import {SESSION_IDLE_MS} from '../../shared/session-window.js';
+import {workspaceFetch} from '../hosted.js';
 const pending=new Map();
 export const awaitsDisplay=id=>pending.has(id);
 export const forgetDelivery=id=>pending.delete(id);
@@ -11,7 +12,7 @@ export function trackDelivery(runId,token,conversationId){
 }
 async function send(runId,sample,event){
   try{
-    const response=await fetch('/api/runs/'+encodeURIComponent(runId)+'/delivery',{
+    const response=await workspaceFetch('/api/runs/'+encodeURIComponent(runId)+'/delivery',{
       method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({token:sample.token,event}),
     });

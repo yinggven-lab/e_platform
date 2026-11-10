@@ -3,12 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { AdminActions } from '../admin/AdminLayout.jsx';
 import { api, dateText, useResource } from '../admin/api.js';
 import { streamRun } from './client.js';
+import {workspaceLabel} from '../hosted.js';
 import { PlanView, Steps, RiskBadge, statusLabel } from './Trace.jsx';
 import './agent.css';
 function History(){
   const [page,setPage]=useState(1),{data,error}=useResource('/api/runs?page='+page+'&limit=15');
   return <><h1>运行记录</h1><p className="runs-caption">选择一次对话，查看它用了什么数据、得出了什么结论。</p>{error&&<p role="alert">{error}</p>}
-    <div className="runs-list">{data?.runs.map(r=><Link to={'/runs/'+r.id} key={r.id}><span><b>{r.question}</b><small>{dateText(r.createdAt)} · {r.workspace==='coze'?'Coze 查询':'本机工作区'} · {r.source}</small></span><em>{statusLabel(r.status)}</em></Link>)}</div>{data&&!data.total&&<p>还没有运行记录。</p>}
+    <div className="runs-list">{data?.runs.map(r=><Link to={'/runs/'+r.id} key={r.id}><span><b>{r.question}</b><small>{dateText(r.createdAt)} · {workspaceLabel(r.workspace)} · {r.source}</small></span><em>{statusLabel(r.status)}</em></Link>)}</div>{data&&!data.total&&<p>还没有运行记录。</p>}
     <p className="admin-muted">第 {page} 页 · 共 {data?.total??'…'} 条</p><AdminActions label="运行记录翻页"><button disabled={page===1} onClick={()=>setPage(page-1)}>上一页</button><button disabled={!data||page*data.limit>=data.total} onClick={()=>setPage(page+1)}>下一页</button></AdminActions></>;
 }
 function InlineActions({children,label,notice}){

@@ -12,11 +12,13 @@ import {
   CONVERSATION_KEY,
 } from "./conversations.js";
 
-export default function useConversations(localOnly) {
+import {workspaceFetch} from './hosted.js';
+export default function useConversations(workspaceId) {
+  const storageKey=workspaceId?CONVERSATION_KEY+'.'+workspaceId:CONVERSATION_KEY;
   const [state, setState] = useState(() => {
     try {
-      const saved = initialConversations(window.localStorage);
-      return localOnly ? switchWorkspace(saved,'local') : saved;
+      const saved = initialConversations(window.localStorage,storageKey);
+      return workspaceId ? switchWorkspace(saved,'local') : saved;
     } catch {
       return initialConversations(null);
     }
@@ -35,12 +37,12 @@ export default function useConversations(localOnly) {
   latest.current = state;
   useEffect(() => {
     try {
-      localStorage.setItem(CONVERSATION_KEY, JSON.stringify(state));
+      localStorage.setItem(storageKey, JSON.stringify(state));
       setSaveError("");
     } catch {
       setSaveError("浏览器存储不可用或已满，本次新消息尚未保存。");
     }
-  }, [state]);
+  }, [state,storageKey]);
   useEffect(
     () => () => {
       requests.current.forEach((c) => c.abort());
@@ -64,7 +66,7 @@ export default function useConversations(localOnly) {
     if(requests.current.has(id))endDelivery(id,'cancelled');
     requests.current.get(id)?.abort();
     try{
-      const response=await fetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
+      const response=await workspaceFetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
       if(!response.ok)throw new Error();
       setState((s) => removeConversation(s, id));setActionError('');
     }catch{setActionError('未能删除这段对话，请重试。');}

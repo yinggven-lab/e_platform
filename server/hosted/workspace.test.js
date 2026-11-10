@@ -4,6 +4,7 @@ import {once} from 'node:events';
 import {mkdtempSync,cpSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {RuntimeStore} from '../ask/runtime-store.js';
 import {skillsDirectory} from '../skills/registry.js';
 import {operationsPath} from '../data/paths.js';
@@ -47,4 +48,21 @@ test('independent Vercel instances share durable visitor state, without leaking 
   await Promise.all(jobs);
   const {batch}=await json(1,'/api/eval/batch/'+batchId);
   assert.equal(batch.status,'done');assert.equal(batch.completed,1);assert.ok(batch.caseResults[0].runId);
+  // A real rubric turn waits for a UI click; the other instance has no local
+  // handle for this batch and must send the choice back to its live worker.
+  const manual=await json(0,'/api/eval/batch/run',{caseIds:['R04'],interactive:true});
+  const url='/api/eval/batch/'+manual.batchId;
+  try{
+    let pending;
+    for(let i=0;i<30&&!pending;i++){await delay(250);pending=(await json(1,url)).batch.pendingAction;}
+    assert.ok(pending,'应等待用户点击商品');
+    const sku=pending.answer.choices.find(c=>c.label.includes('0104011001'));
+    assert.ok((await json(1,url+'/action',{actionId:pending.id,question:sku.question,context:sku.context})).ok);
+    await Promise.all(jobs);
+    const report=(await json(0,url)).batch;
+    assert.equal(report.status,'done');assert.equal(report.pendingAction,undefined);
+    assert.ok(report.caseResults[0].runIds.length>=3);
+  }finally{
+    if((await json(1,url)).batch.status==='running')await req(1,url+'/stop',{});
+  }
 });

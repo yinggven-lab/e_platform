@@ -13,9 +13,9 @@ export function newConversation(workspace = 'local') {
     busy: false,
   };
 }
-export function initialConversations(storage) {
+export function initialConversations(storage,key=CONVERSATION_KEY) {
   try {
-    const saved = JSON.parse(storage?.getItem(CONVERSATION_KEY));
+    const saved = JSON.parse(storage?.getItem(key));
     if (
       saved?.sessions?.length &&
       saved.sessions.every(

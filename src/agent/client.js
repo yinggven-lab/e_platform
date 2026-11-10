@@ -1,7 +1,8 @@
 import { readEvents } from '../../shared/events.js';
 import {runNoticeText} from '../../shared/run-notices.js';
+import {workspaceFetch} from '../hosted.js';
 const streamError=code=>Object.assign(new Error(runNoticeText[code]),{code});
-export async function streamRun(path,body,onEvent,signal,fetchImpl=fetch){
+export async function streamRun(path,body,onEvent,signal,fetchImpl=workspaceFetch){
   let final,response;
   try{response=await fetchImpl(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});}
   catch(e){if(signal?.aborted)throw e;throw streamError('CONNECTION_FAILED');}

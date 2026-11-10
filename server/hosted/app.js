@@ -30,7 +30,7 @@ export function createHostedApp({database,seed,storage,keepAlive}){
     res.locals.prefix='workspaces/'+createHash('sha256').update(token).digest('hex');
     next();
   });
-  app.post('/api/workspace',(_req,res)=>res.sendStatus(204));
+  app.post('/api/workspace',(_req,res)=>res.set('X-Zhiying-Workspace',res.locals.prefix.slice(-24)).sendStatus(204));
   app.use(['/api/agent/run','/api/eval/batch/:id/action','/api/eval/batch/:id/stop','/api/ab-tests/:id/stop'],express.json({limit:'32kb'}));
   app.use(async(req,res)=>{
     const prefix=res.locals.prefix,path=prefix+'/state.zip',write=req.method!=='GET'&&!safeReads.has(req.path);

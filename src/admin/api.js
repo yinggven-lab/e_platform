@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import {workspaceFetch} from '../hosted.js';
 export async function api(path, body, signal, method = 'POST') {
   let response;
   try {
-    response = await fetch(path, { ...(body !== undefined ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), signal });
+    response = await workspaceFetch(path, { ...(body !== undefined ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), signal });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new Error('暂时无法连接工作区，请稍后重试。');
