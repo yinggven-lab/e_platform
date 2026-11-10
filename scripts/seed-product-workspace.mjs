@@ -57,19 +57,24 @@ export async function seedProductWorkspace(dir,database,destination){
     const vote=await api('/api/feedback',{runId:blocked.id,vote:'down',reason:'数据缺失',comment:'演示反馈：订单号完整，但没有返回发货进度。'});
     const admitted=await api('/api/feedback/'+encodeURIComponent(vote.id)+'/triage',{action:'accept'});
     const reference='调用订单查询工具，按给定单号返回实际发货进度。';
+    const denied=blocked.steps.find(step=>step.status==='BLOCKED');
+    assert.ok(denied?.stepId&&blocked.validationErrors.some(e=>e.code==='DISABLED'&&e.capability===tool));
     const mark=await api('/api/annotations/'+admitted.annotationId,{status:'accepted',verdict:'defect',annotator:'演示运营员',
       expectedAnswer:reference,note:'运行轨迹显示订单工具被关闭，查询降级。',problemType:'工具配置',
+      diagnosis:{stage:'planner',stepId:denied.stepId,action:'在配置中心核对 query_orders 准入；恢复后用原单号复跑，检查实际调用和发货结果。'},
       dimensions:Object.fromEntries(annotationDimensions.map(k=>[k,2]))},'PATCH');
     const entry=saveCase(store,{name:'订单工具准入：指定单号应返回履约结果',turns:[blocked.question],type:'订单查询',
       expectedBehavior:'result',requiredCapabilities:[tool],sourceAnnotation:mark.id,note:'演示回流：验证订单工具真实执行，并返回指定单号的履约事实。'},skillRegistry,database);
     confirmCase(store,entry.revision);
     const failed=await evaluate([entry.id],'演示 · 订单工具关闭时的回归');
     assert.equal(failed.results[0].status,'ERROR');assert.match(failed.results[0].reason,/query_orders/);
-    switchTool(true);
+    const restored=switchTool(true);
     const repaired=await evaluate([entry.id],'演示 · 恢复订单工具后复跑',{rerunOf:failed.id});
     assert.equal(repaired.results[0].status,'REVIEW');
     assert.ok(repaired.results[0].checks.some(c=>c.label.includes(tool)&&c.pass===true));
     await api('/api/admin/badcases/'+admitted.caseId,{status:'处理中',category:'服务异常',
+      fixType:'服务配置',fixVersion:restored.version,fixNote:'重新启用订单事实查询（query_orders）；保持原用例与预期不变。',
+      regressionCaseId:entry.id,verificationId:repaired.id,
       review:'已恢复订单工具；同一用例的工具和结果检查通过，人工参考答法仍待复核，保留修复单。'});
     await ask(demoQuestions.order.question);
     await api('/api/feedback',{runId:finance.id,vote:'down',reason:'解释不清',comment:'演示反馈：看到了各类目的销售额和毛利率，还想知道差异来自哪里。'});
