@@ -6,6 +6,7 @@ import {demoQuestions} from '../shared/demo-questions.js';
 // Exercise the deployed product in a new, isolated visitor workspace.
 const base=new URL(process.argv[2]||'https://zhiying-workbench.vercel.app');
 const first=await fetch(new URL('/api/workspace',base),{method:'POST'});
+if(first.headers.get('x-vercel-mitigated')==='challenge')throw new Error('Vercel 要求此网络通过浏览器验证。请在公网工作台操作；本次命令行核验未执行。');
 assert.equal(first.status,204,'打开托管工作区');
 const cookie=first.headers.getSetCookie()[0].split(';')[0];
 async function request(path,body){
@@ -54,7 +55,9 @@ console.log('工具停用、恢复后前台行为不同；Prompt 保存可读回
 const reports=(await request('/api/admin/evals')).jobs;
 const baselines=reports.filter(r=>r.total===30);assert.equal(baselines.length,2);
 assert.ok(baselines.every(r=>r.passed+r.failed+r.review+r.errors===30));
-const {batchId}=await request('/api/eval/batch/run',{caseIds:['E001','E008'],requestId:randomUUID(),name:'线上工程核对 · 同题复跑'});
+// These cases have execution traces on the hosted warehouse. E001 has a
+// separate fixed-value baseline and may correctly abstain before running.
+const {batchId}=await request('/api/eval/batch/run',{caseIds:['E002','E008'],requestId:randomUUID(),name:'线上工程核对 · 同题复跑'});
 let batch;
 for(let attempt=0;attempt<40;attempt++){
   ({batch}=await request('/api/eval/batch/'+batchId));if(batch.status==='done')break;
