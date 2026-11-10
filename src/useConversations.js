@@ -12,11 +12,11 @@ import {
   CONVERSATION_KEY,
 } from "./conversations.js";
 
-export default function useConversations(publicDemo) {
+export default function useConversations(localOnly) {
   const [state, setState] = useState(() => {
     try {
       const saved = initialConversations(window.localStorage);
-      return publicDemo ? switchWorkspace(saved,'local') : saved;
+      return localOnly ? switchWorkspace(saved,'local') : saved;
     } catch {
       return initialConversations(null);
     }
@@ -64,10 +64,8 @@ export default function useConversations(publicDemo) {
     if(requests.current.has(id))endDelivery(id,'cancelled');
     requests.current.get(id)?.abort();
     try{
-      if(!publicDemo){
-        const response=await fetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
-        if(!response.ok)throw new Error();
-      }
+      const response=await fetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
+      if(!response.ok)throw new Error();
       setState((s) => removeConversation(s, id));setActionError('');
     }catch{setActionError('未能删除这段对话，请重试。');}
   }
@@ -111,10 +109,9 @@ export default function useConversations(publicDemo) {
     }));
     try {
       await streamRun('/api/agent/run',{question:content,workspace:session.workspace,source:context?.kind==='dashboard'?'dashboard':'workbench',conversationId:session.id,
-        ...(publicDemo&&session.continuation?{continuation:session.continuation}:{}),...(session.workspace==='local'&&context!==undefined?{context}:{})},
+        ...(session.workspace==='local'&&context!==undefined?{context}:{})},
         (event,data)=>{
           if(event==='run')trackDelivery(data.id,data.deliveryToken,session.id);
-          else if(event==='done'&&publicDemo)patch(session.id,s=>({...s,continuation:data.continuation}));
           else if(event==='notice')notify(data.code);
           else if(event==='final'){
             if(hasBusinessReply(data))patch(session.id,s=>applyAgentEvent(s,turnId,event,data,createdAt));

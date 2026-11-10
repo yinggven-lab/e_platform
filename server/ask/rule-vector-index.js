@@ -4,10 +4,12 @@ import {dirname} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 import {load as loadVec} from 'sqlite-vec';
-import {encodeRuleQuery, encodeRuleTexts, ruleEmbedding, ruleEncoder} from './rule-embeddings.js';
+import {ruleChunking} from '../../shared/rag-config.js';
+import {encodeRuleQuery, encodeRuleChunks, ruleEmbedding, ruleEncoder} from './rule-embeddings.js';
 
-export const defaultRuleIndexPath = fileURLToPath(new URL('../../data/runtime/rule-vectors.sqlite', import.meta.url));
-const encoderId = JSON.stringify([ruleEmbedding, 'cls', 'l2-normalized']);
+export const ruleIndexFile = 'rule-vectors-'+ruleChunking+'.sqlite';
+export const defaultRuleIndexPath = fileURLToPath(new URL('../../data/runtime/'+ruleIndexFile, import.meta.url));
+const encoderId = JSON.stringify([ruleEmbedding, 'cls', 'l2-normalized', 'complete-passage']);
 export function embeddingFingerprint(text) {
   return createHash('sha256').update(encoderId).update('\0').update(text).digest('hex');
 }
@@ -49,7 +51,7 @@ export async function prepareRuleIndex(chunks, path = defaultRuleIndexPath, {dow
     const changed = chunks.filter(c => stored.get(c.id)?.fingerprint !== c.fingerprint);
     for (let from = 0; from < changed.length; from += 8) {
       const batch = changed.slice(from, from + 8);
-      const vectors = await encodeRuleTexts(batch.map(c => c.embeddingText));
+      const vectors = await encodeRuleChunks(batch);
       batch.forEach((c, i) => stored.set(c.id, {fingerprint:c.fingerprint, embedding:vectors[i]}));
     }
     db.exec('BEGIN IMMEDIATE');

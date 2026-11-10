@@ -14,16 +14,15 @@ import {runtimeStore} from '../server/ask/runtime-store.js';
 const path = file => new URL('../'+file,import.meta.url);
 const read = file => JSON.parse(readFileSync(path(file),'utf8'));
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const reportFile = phase => 'evidence/rule-tuning-'+phase+'.json';
+const reportFile = phase => 'evidence/rule-semantic-tuning-'+phase+'.json';
 const phase = process.argv[2];
 if (!['select','answers','confirm','repeat','context'].includes(phase)) throw new Error('使用 select、answers、confirm、repeat 调参题ID 或 context。除 select 外均调用真实回答模型。');
 
 // Preassigned by family and type before looking at the held-back questions or rankings.
 const calibration = ['R21','R22','R23','R24','R28'];
 const confirmation = ['R25','R26','R27','R29','R30'];
-const layouts = [{size:400,overlap:60},{size:160,overlap:0},{size:160,overlap:24},{size:100,overlap:0},{size:100,overlap:15}];
 const cutoffs = [1,2,3,4,5];
-const baseline = {...layouts[0],topK:3};
+const baseline = {chunking:ruleChunking,topK:ruleRanking.baseK};
 const strategy = 'Keep every tuning question fully covered by the baseline. Maximize fully covered questions, then covered anchors, then minimize K, indexed chunks and exposed source characters.';
 const original = read('evidence/rule-retrieval-hybrid-dev.json');
 const caseText = readFileSync(path('data/eval/drafts/rule-retrieval-cases.jsonl'),'utf8').replaceAll('\r\n','\n').trim();
@@ -43,15 +42,13 @@ if (new Set(all.map(c=>c.id)).size!==all.length || all.some(c=>!group(c) || all.
     [calibration,confirmation].some(ids=>new Set(all.filter(c=>ids.includes(c.id)).map(c=>c.type)).size!==5)) {
   throw new Error('问法族或留出分组与记录不符。');
 }
-const layoutKey = c => c.size+'/'+c.overlap;
 const locator = h => h.doc+'#'+h.section;
-const configKey = c => layoutKey(c)+'@'+c.topK;
 const round = n=>Math.round(n*100)/100;
 const p95 = values => values.length ? round([...values].sort((a,b)=>a-b)[Math.ceil(values.length*0.95)-1]) : null;
-const corpus = ruleChunks(DEFAULT_POLICY,undefined,baseline);
+const corpus = ruleChunks();
 const corpusSha256 = hash([knowledgeInventory(),corpus.map(c=>[c.id,c.fingerprint])]);
 const protocol = {caseSetSha256,corpusSha256,model:ruleEmbedding,channelK:ruleRanking.channelK,rrfConstant:ruleRanking.rrfConstant,
-  baseline,layouts,cutoffs,calibration,confirmation,strategy,tuningAnchorsSha256:hash(tuneCases.map(c=>[c.id,anchors[c.id]]))};
+  baseline,cutoffs,calibration,confirmation,strategy,tuningAnchorsSha256:hash(tuneCases.map(c=>[c.id,anchors[c.id]]))};
 
 function validateAnchors(cases) {
   const bodies=new Map(corpus.map(c=>[locator(c.section),c.body]));
@@ -64,12 +61,10 @@ function validateAnchors(cases) {
   }
 }
 
-async function rankLayout(cases, layout, dir) {
-  const chunking={size:layout.size,overlap:layout.overlap};
-  const chunks=ruleChunks(DEFAULT_POLICY,undefined,chunking);
-  const indexPath=join(dir,layout.size+'-'+layout.overlap+'.sqlite');
-  await prepareRuleIndex(chunks,indexPath);
-  const options={chunking,indexPath};
+async function rankCorpus(cases, dir) {
+  const indexPath=join(dir,'semantic.sqlite');
+  await prepareRuleIndex(corpus,indexPath);
+  const options={indexPath};
   await rankRuleCandidates('规则口径',options); // Warm up before measuring on the same CPU.
   const ranks=new Map(), timings=[];
   for (const c of cases) {
@@ -77,13 +72,8 @@ async function rankLayout(cases, layout, dir) {
     const {hybrid}=await rankRuleCandidates(c.question,options);
     timings.push(performance.now()-started);
     ranks.set(c.id,hybrid);
-    if (c.split==='development' && layoutKey(layout)===layoutKey(baseline)) {
-      const frozen=original.rows.find(r=>r.id===c.id).candidates;
-      if (hash(hybrid.map(h=>[locator(h),h.start,h.end,h.hash,h.keywordRank,h.vectorRank]))!==
-          hash(frozen.map(h=>[h.locator,h.start,h.end,h.revision,h.keywordRank,h.vectorRank]))) throw new Error('4.3 基线排序改变 '+c.id);
-    }
   }
-  return {chunks:chunks.length,ranks,retrievalP95Ms:p95(timings)};
+  return {chunks:corpus.length,ranks,retrievalP95Ms:p95(timings)};
 }
 
 function missingEvidence(id, units) {
@@ -112,15 +102,13 @@ function save(report) {
 
 async function select(dir) {
   const experiments=[];
-  for (const layout of layouts) {
-    const data=await rankLayout(tuneCases,layout,dir);
-    for (const topK of cutoffs) {
-      const rows=tuneCases.map(c=>inspect(c,data.ranks.get(c.id).slice(0,topK)));
-      experiments.push({config:{...layout,topK},chunks:data.chunks,retrievalP95Ms:data.retrievalP95Ms,
-        scores:summarize(rows),groups:byGroup(rows,summarize),rows});
-    }
+  const data=await rankCorpus(tuneCases,dir);
+  for (const topK of cutoffs) {
+    const rows=tuneCases.map(c=>inspect(c,data.ranks.get(c.id).slice(0,topK)));
+    experiments.push({config:{chunking:ruleChunking,topK},chunks:data.chunks,retrievalP95Ms:data.retrievalP95Ms,
+      scores:summarize(rows),groups:byGroup(rows,summarize),rows});
   }
-  const before=experiments.find(e=>configKey(e.config)===configKey(baseline));
+  const before=experiments.find(e=>e.config.topK===baseline.topK);
   const protectedIds=new Set(before.rows.filter(r=>r.required&&!r.missingAnchors.length).map(r=>r.id));
   const eligible=experiments.filter(e=>!e.rows.some(r=>protectedIds.has(r.id)&&r.missingAnchors.length));
   eligible.sort((a,b)=>b.scores.allAnchors-a.scores.allAnchors || b.scores.foundAnchors-a.scores.foundAnchors ||
@@ -132,7 +120,7 @@ async function select(dir) {
     cases:tuneCases.map((c,i)=>({id:c.id,question:c.question,before:before.rows[i],after:winner.rows[i]}))});
 }
 
-async function replayAnswer(c, passages, config, defaults, chunking) {
+async function replayAnswer(c, passages, config, defaults) {
   const usage={requests:0,promptTokens:0,completionTokens:0};
   const started=performance.now();
   try {
@@ -147,7 +135,7 @@ async function replayAnswer(c, passages, config, defaults, chunking) {
         }
         return response;
       }});
-    verifyRuleResult(result,DEFAULT_POLICY,defaults,chunking);
+    verifyRuleResult(result,DEFAULT_POLICY,defaults);
     const units=result.claims.map(claim=>({statement:claim.statement,sources:result.sources.filter(s=>claim.sourceIds.includes(s.id))}));
     return {claims:units.map(u=>({text:u.statement,citations:u.sources.map(s=>s.id)})),uncovered:result.uncovered,
       missingAnchors:missingEvidence(c.id,units),verifiedClaims:result.claims.length,durationMs:round(performance.now()-started),usage};
@@ -168,22 +156,17 @@ async function compare(dir, cases) {
   const lock=read(reportFile('select'));
   const {selected,selectionId}=lock;
   if (hash([protocol,selected])!==selectionId) throw new Error('选型、语料或调参标注已变化，请重新建立对照。');
-  if (phase==='context' && (layoutKey(selected)!==layoutKey(ruleChunking) ||
-      selected.topK!==ruleRanking.topK || baseline.topK!==ruleRanking.baseK)) {
-    throw new Error('工作台切片或上下文上限与锁定对照不符。');
-  }
   const store=runtimeStore(), config=providerConfig(process.env,store), defaults=businessDefaults(store);
   if(!publicConfig(config).realModel) throw new Error('需要已配置的真实回答模型。');
-  const baseData=await rankLayout(cases,baseline,dir);
-  const data=layoutKey(baseline)===layoutKey(selected)?baseData:await rankLayout(cases,selected,dir);
+  const data=await rankCorpus(cases,dir);
   if (phase==='repeat') {
     const c=cases[0],trials=[];
     for (let i=0;i<4;i++) {
       const trial={};
       for (const side of i%2?['after','before']:['before','after']) {
         const chosen=side==='before'?baseline:selected;
-        const hits=(side==='before'?baseData:data).ranks.get(c.id).slice(0,chosen.topK);
-        trial[side]=await replayAnswer(c,hits,config,defaults,chosen);
+        const hits=data.ranks.get(c.id).slice(0,chosen.topK);
+        trial[side]=await replayAnswer(c,hits,config,defaults);
       }
       trials.push(trial);
     }
@@ -195,11 +178,11 @@ async function compare(dir, cases) {
   const rows=[];
   for (let i=0;i<cases.length;i+=2) {
     const batch=await Promise.all(cases.slice(i,i+2).map(async c=>{
-      const oldHits=baseData.ranks.get(c.id).slice(0,baseline.topK),ranked=data.ranks.get(c.id);
+      const ranked=data.ranks.get(c.id),oldHits=ranked.slice(0,baseline.topK);
       const {passages:newHits,expansionReference}=phase==='context' ? selectRulePassages(ranked) : {passages:ranked.slice(0,selected.topK)};
       const reusedAnswer=hash(oldHits.map(h=>h.id))===hash(newHits.map(h=>h.id));
-      const before=await replayAnswer(c,oldHits,config,defaults,baseline);
-      const after=reusedAnswer && !before.error ? before : await replayAnswer(c,newHits,config,defaults,selected);
+      const before=await replayAnswer(c,oldHits,config,defaults);
+      const after=reusedAnswer && !before.error ? before : await replayAnswer(c,newHits,config,defaults);
       return {id:c.id,question:c.question,split:group(c),required:c.required.length,expansionReference,reusedAnswer:reusedAnswer&&!before.error,
         retrieval:{before:inspect(c,oldHits),after:inspect(c,newHits)},before,after};
     }));
@@ -211,7 +194,7 @@ async function compare(dir, cases) {
   const contextPolicy=phase==='context'?{ranking:ruleRanking,chunking:ruleChunking,selectionCodeSha256:hash(selectRulePassages.toString()),
     supplementSha256:hash(supplement),expanded:rows.filter(r=>r.expansionReference).map(r=>r.id)}:undefined;
   save({selectionId,selected,contextPolicy,caseSetSha256,corpusSha256,anchorsSha256:hash(cases.map(c=>[c.id,anchors[c.id]])),
-    answerModel:config.model,baseline,retrievalP95Ms:{before:baseData.retrievalP95Ms,after:data.retrievalP95Ms},summary,rows});
+    answerModel:config.model,baseline,retrievalP95Ms:data.retrievalP95Ms,summary,rows});
 }
 
 const cases=phase==='context'?[...all,...supplement]:phase==='confirm'?checkCases:phase==='repeat'?tuneCases.filter(c=>c.id===process.argv[3]):tuneCases;

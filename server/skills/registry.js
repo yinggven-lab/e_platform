@@ -64,7 +64,9 @@ function parse(text, filename) {
 // Each Markdown file is the sole source of both configuration and prompt text.
 // No runtime database override, silent default, or second prompt copy is used.
 export class SkillRegistry {
-  constructor(directory = skillsDirectory) { this.directory = resolve(directory); }
+  constructor(directory = skillsDirectory, displayDirectory = relative(projectRoot,resolve(directory))) {
+    this.directory = resolve(directory);this.displayDirectory=displayDirectory;
+  }
   files() {
     try { return readdirSync(this.directory).filter(f => f.endsWith('.md')).sort(); }
     catch { throw new SkillError('REGISTRY_UNAVAILABLE', 'Skill 目录无法读取，请检查服务端文件。', 500); }
@@ -81,7 +83,7 @@ export class SkillRegistry {
       throw new SkillError('REGISTRY_UNAVAILABLE', 'Skill 文件无法读取，请检查服务端文件。', 500);
     }
     const { metadata, systemPrompt } = parse(text, filename);
-    return { ...metadata,allowedTools:[...(skillToolGrants[metadata.id]||[])], filePath: relative(projectRoot, path).replaceAll('\\', '/'), systemPrompt, revision: revision(text) };
+    return { ...metadata,allowedTools:[...(skillToolGrants[metadata.id]||[])], filePath: join(this.displayDirectory,filename).replaceAll('\\', '/'), systemPrompt, revision: revision(text) };
   }
   list() { return this.files().map(file => this.read(file)); }
   get(id) {

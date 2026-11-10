@@ -1,10 +1,9 @@
 import {createReadStream,createWriteStream,existsSync} from 'node:fs';
 import {cp, mkdir, mkdtemp, readdir, rm, stat, writeFile} from 'node:fs/promises';
-import {randomBytes} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {createRequire} from 'node:module';
-import {DatabaseSync} from 'node:sqlite';
+import {DatabaseSync,backup} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 import {pipeline} from 'node:stream/promises';
 import {createGzip} from 'node:zlib';
@@ -18,7 +17,7 @@ const scratch=await mkdtemp(join(tmpdir(),'zhiying-build-'));
 const require=createRequire(import.meta.url);
 const copy=(from,to=from)=>cp(resolve(root,from),join(fn,to),{recursive:true,
   filter:path=>!path.endsWith('.test.js')&&!path.endsWith('.test.ts')});
-process.env.VITE_PUBLIC_DEMO='1';
+process.env.VITE_HOSTED_WORKSPACE='1';
 process.env.ZHIYING_DATA_DIR=scratch;
 try {
   await rm(output,{recursive:true,force:true});
@@ -31,20 +30,24 @@ try {
   const {operationsPath}=await import('../server/data/paths.js');
   seedDatabase(operationsPath,step=>console.log(step));
   await pipeline(createReadStream(operationsPath),createGzip({level:6}),createWriteStream(join(fn,'hosted-assets','operations.gz')));
-  await writeFile(join(fn,'hosted-assets','session.key'),randomBytes(32));
 
   const {ruleChunks}=await import('../server/ask/rule-knowledge.js');
-  const {prepareRuleIndex}=await import('../server/ask/rule-vector-index.js');
+  const {prepareRuleIndex,ruleIndexFile,defaultRuleIndexPath}=await import('../server/ask/rule-vector-index.js');
   const {ruleEmbedding}=await import('../server/ask/rule-embeddings.js');
   const {repository}=await import('../server/data/repository.js');
-  const ruleIndex=join(fn,'data/runtime/rule-vectors.sqlite');
-  try {console.log(await prepareRuleIndex(ruleChunks(),ruleIndex));}
-  finally {repository().close();}
+  const ruleIndex=join(fn,'data/runtime',ruleIndexFile);
+  console.log(await prepareRuleIndex(ruleChunks(),defaultRuleIndexPath));
   // A Lambda package is read-only. Publish one self-contained SQLite file,
   // with no need for the reader to create WAL or shared-memory sidecars.
+  await mkdir(join(fn,'data/runtime'),{recursive:true});
+  const sourceIndex=new DatabaseSync(defaultRuleIndexPath,{readOnly:true});
+  try{await backup(sourceIndex,ruleIndex);}finally{sourceIndex.close();}
   const index=new DatabaseSync(ruleIndex);
   try {index.exec('PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode=DELETE;');}
   finally {index.close();}
+  const {seedProductWorkspace}=await import('./seed-product-workspace.mjs');
+  try{await seedProductWorkspace(join(scratch,'visitor'),operationsPath,join(fn,'hosted-assets','workspace.zip'));}
+  finally{repository(operationsPath).close();}
   const model='data/runtime/rag-models/'+ruleEmbedding.model+'/'+ruleEmbedding.revision;
   for(const file of ['config.json','tokenizer.json','tokenizer_config.json','onnx/model_int8.onnx'])await copy(model+'/'+file);
 

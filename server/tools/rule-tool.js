@@ -1,6 +1,6 @@
 import {catalogSource, costSettingSource, rankRuleCandidates, selectRulePassages} from '../ask/rule-knowledge.js';
 import {activeRag} from '../ask/rag-settings.js';
-import {ragLimits} from '../../shared/rag-config.js';
+import {ragLimits,ruleChunking} from '../../shared/rag-config.js';
 import {ruleEmbedding} from '../ask/rule-embeddings.js';
 import {businessDefaults} from '../ask/default-settings.js';
 import {operationContracts} from '../../contracts/business-operations.js';
@@ -21,8 +21,8 @@ export const ruleToolDefinition={
   outputSchema:object({
     retrieval:object({method:{const:'rrf'},model:text,revision:text,channelK:integer,baseK:integer,topK:integer,rrfConstant:integer,
       returnedK:integer,expansionReference:{type:['string','null']},
-      chunking:object({size:integer,overlap:integer})}),
-    passages:{type:'array',maxItems:ragLimits.baseMax+1,items:object({id:text,doc:text,section:text,index:integer,hash:text,excerpt:text,text,
+      chunking:{const:ruleChunking}}),
+    passages:{type:'array',maxItems:ragLimits.baseMax+1,items:object({id:text,doc:text,section:text,topic:text,index:integer,hash:text,excerpt:text,text,
       scopeNotes:{type:'array',items:text},start:integer,end:integer,bodyOffset:integer,exact:{type:'boolean'},
       catalogRefs:{type:'array',items:text},phraseHits:{type:'array',items:text},
       matchedAliases:integer,catalogPriority:{type:'boolean'},bm25Score:{type:'number'},keywordRank:rank,vectorRank:rank,
@@ -44,6 +44,6 @@ export async function searchRuleKnowledge({question,topic,reference},{store,poli
   const checks=[{label:'引用位置与本次可见章节原文一致',passed:passages.every(p=>p.hash&&p.excerpt.slice(p.bodyOffset+p.start,p.bodyOffset+p.end)===p.text)}];
   if(checks.some(check=>!check.passed))throw new ToolError('CHECK_FAILED','检索片段与来源不一致。');
   return {ranks,result:{retrieval:{method:'rrf',model:ruleEmbedding.model,revision:ruleEmbedding.revision,...config.ranking,
-    chunking:config.chunking,returnedK:passages.length,expansionReference},passages,authorities,checks}};
+    chunking:ruleChunking,returnedK:passages.length,expansionReference},passages,authorities,checks}};
 }
 export async function retrieveRules(input,context) {return (await searchRuleKnowledge(input,context)).result;}

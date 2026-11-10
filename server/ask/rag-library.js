@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
 import {knowledgeRoot} from './knowledge-passages.js';
-import {heading,ragLimits,ruleChunking,ruleRanking,sectionText,splitRuleBody} from '../../shared/rag-config.js';
+import {heading,ragLimits,ruleRanking,sectionText,splitRuleBody} from '../../shared/rag-config.js';
 import {metrics,rules} from '../../shared/metrics.js';
 import {metricGroup,POLICY_GROUPS} from './policy.js';
 
@@ -26,7 +26,7 @@ export function factoryRagConfig() {
     });
     return {id,header,sections};
   });
-  return {documents,chunking:{...ruleChunking},ranking:{...ruleRanking}};
+  return {documents,ranking:{...ruleRanking}};
 }
 
 export function scopedRagConfig(config,policy) {
@@ -92,10 +92,9 @@ const exactKeys=(obj,keys)=>obj && typeof obj==='object' && !Array.isArray(obj) 
   Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k));
 const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
 export function validateRagConfig(config,policy) {
-  if(!exactKeys(config,['documents','chunking','ranking'])||!Array.isArray(config.documents)||config.documents.length>100 ||
+  if(!exactKeys(config,['documents','ranking'])||!Array.isArray(config.documents)||config.documents.length>100 ||
     Buffer.byteLength(JSON.stringify(config))>700000)throw configError('知识库格式不正确或超过 700 KB。');
-  const c=config.chunking,r=config.ranking,l=ragLimits;
-  if(!exactKeys(c,['size','overlap'])||!integer(c.size,l.sizeMin,l.sizeMax)||!integer(c.overlap,0,c.size-1))throw configError('窗口须为 32–512 字，重叠长度须小于窗口。');
+  const r=config.ranking,l=ragLimits;
   if(!exactKeys(r,['channelK','baseK','topK','rrfConstant'])||!integer(r.channelK,1,l.channelMax)||!integer(r.baseK,1,l.baseMax)||
     !integer(r.topK,r.baseK,Math.min(r.baseK+1,r.channelK))||!integer(r.rrfConstant,1,l.rrfMax))throw configError('每路召回须覆盖回答上限；上限可等于默认段数，或比它多一段。');
   const ids=new Set(['dict_tables.md','rule_sensitive.md']), knownRules=new Map();
@@ -120,8 +119,10 @@ export function validateRagConfig(config,policy) {
       if(s.metrics.some(id=>!Object.hasOwn(metrics,id)||!s.groups.includes(metricGroup(id)))||
         s.rules.some(id=>!Object.hasOwn(rules,id)||!knownRules.has(id)||!knownRules.get(id).every(g=>s.groups.includes(g))))throw configError('关联指标或规则与章节的权限组不匹配。');
       if(s.scopeNotes.some(note=>!body.includes(note)))throw configError('“'+name+'”的边界说明必须能在正文中找到。');
-      count+=splitRuleBody(body,c.size,c.overlap).length;
-      if(count>1500)throw configError('切片超过 1500 段，请减小重叠或增加窗口。');
+      const slices=splitRuleBody(body);
+      if(!slices.length)throw configError('“'+name+'”需要至少一条有正文的条款。');
+      count+=slices.length;
+      if(count>1500)throw configError('知识库最多可包含 1500 个业务片段。');
     }
   }
   return config;

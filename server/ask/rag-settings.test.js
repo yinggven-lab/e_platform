@@ -10,7 +10,7 @@ import {RuntimeStore} from './runtime-store.js';
 import {activeRag} from './rag-settings.js';
 import {factoryRagConfig,scopedRagConfig} from './rag-library.js';
 import {DEFAULT_POLICY} from './policy.js';
-import {splitRuleBody} from '../../shared/rag-config.js';
+import {ruleChunking} from '../../shared/rag-config.js';
 
 const question='周转箱归还时限怎么计算？';
 const clause='蓝色周转箱须在签收后五个工作日内归还收货仓。';
@@ -44,12 +44,8 @@ async function setup(t,options={}) {
 test('draft comparison writes nothing; publication, normal run, deletion, reset and undo share one library',async t=>{
   const {store,ok,request}=await setup(t);
   const initial=await ok(),draft=structuredClone(initial.active.config);
-  const text='📦'.repeat(33);
-  const windows=splitRuleBody(text,33,32);
-  assert.ok(windows.length>1&&windows.every(w=>w.text===text.slice(w.start,w.end)&&w.text.isWellFormed()));
   assert.equal(draft.documents.length,5);assert.equal(draft.documents.flatMap(d=>d.sections).length,35);
   draft.documents.push(document());
-  draft.chunking={size:96,overlap:12};
   draft.ranking={channelK:6,baseK:2,topK:2,rrfConstant:25};
   const changes=()=>store.db.prepare('SELECT total_changes() AS n').get().n;
   const before=changes();
@@ -57,7 +53,7 @@ test('draft comparison writes nothing; publication, normal run, deletion, reset 
   assert.equal(changes(),before);assert.equal(preview.left.label,'当前生效');assert.equal(preview.right.label,'编辑草稿');
   assert.ok(!preview.left.answer.includes(clause));assert.ok(preview.right.answer.includes(clause));
   assert.ok(preview.right.candidates.some(c=>c.doc==='借箱细则.md'&&c.selected&&c.cited&&c.fusedRank===1));
-  assert.deepEqual(preview.right.retrieval.chunking,draft.chunking);
+  assert.equal(preview.right.retrieval.chunking,ruleChunking);
   assert.equal(preview.right.counts.selected,2);assert.equal(preview.right.counts.vector,6);
   assert.deepEqual((await ok()).active,initial.active);
   const saved=await ok('save',{expectedVersion:initial.version,draft});
@@ -107,6 +103,34 @@ test('scope applies to both sides, hidden sections survive edits, and stale or i
   const undone=await ok('rollback',{expectedVersion:saved.version});
   assert.deepEqual(undone.active.config,scopedRagConfig(factoryRagConfig(),policy));
   assert.deepEqual(activeRag(store).config,all.active.config);
+});
+
+test('preview, citations and the live tool agree on full semantic units and reject partial indexing',async t=>{
+  const {store,ok,request}=await setup(t);
+  const initial=await ok(),draft=structuredClone(initial.active.config),doc=document();
+  const rule='归还时需要核对包装记录。'+'包装需要逐项核对。'.repeat(44)+'\n\n但封签破损须先验收。';
+  const other='运输费按实际路线结算。';
+  const body='### 包装归还\n'+rule+'\n\n### 运费\n'+other;
+  doc.sections[0].markdown='## 周转箱归还时限\n'+body+'\n';
+  draft.documents.push(doc);
+  const probe='包装归还需要核对什么？';
+  const preview=await ok('preview',{expectedVersion:initial.version,question:probe,draft});
+  const selected=preview.right.candidates.find(p=>p.topic==='包装归还');
+  assert.ok(selected?.selected&&selected.cited);
+  assert.equal(selected.text,rule);
+  assert.equal(selected.text,body.slice(selected.start,selected.end));
+  assert.ok(preview.right.evidence.claims.some(c=>c.statement===rule&&c.sourceIds.includes(selected.id)));
+  await ok('save',{expectedVersion:initial.version,draft});
+  const live=await executeTool('retrieve_rules',{question:probe,topic:probe},{store});
+  assert.ok(live.passages.some(p=>p.id===selected.id&&p.text===rule));
+  const before=await ok(),oversize=structuredClone(before.active.config);
+  oversize.documents.at(-1).sections[0].markdown='## 归还\n### 包装归还\n'+'核对包装记录'.repeat(140)+'。';
+  const trial=await ok('preview',{expectedVersion:before.version,question:probe,draft:oversize});
+  assert.equal(trial.right.error.code,'RULE_TOO_LONG');
+  assert.match(trial.right.error.message,/包装归还/);
+  const failed=await request('save',{expectedVersion:before.version,draft:oversize});
+  assert.equal(failed.status,400);
+  assert.equal((await ok()).version,before.version);
 });
 
 test('concurrent saves compare-and-swap; preview retains retrieval on answer failures and never records a failed run',async t=>{

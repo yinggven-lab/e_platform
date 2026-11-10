@@ -1,4 +1,3 @@
-import {ruleStatements} from '../ask/rule-knowledge.js';
 import {evidenceSelectionSettings} from '../ask/model-settings.js';
 import {jsonModel} from '../ask/provider.js';
 
@@ -21,7 +20,7 @@ export function ruleEvidenceOptions(retrieved) {
     if(hit.excerpt.slice(hit.bodyOffset+hit.start,hit.bodyOffset+hit.end)!==hit.text)
       throw Object.assign(new Error('规则切片和文档位置不一致。'),{code:'INVALID_RESULT'});
     const source={id:hit.id,kind:'document',locator:hit.doc+'#'+hit.section,revision:hit.hash,excerpt:hit.excerpt};
-    for(const unit of ruleStatements(hit))add(unit,source,hit.scopeNotes.some(note=>unit.includes(note)));
+    add(hit.text,source,hit.scopeNotes.some(note=>hit.text.includes(note)));
   }
   for(const source of retrieved.authorities)add(source.excerpt,source);
   return candidates;
@@ -51,7 +50,10 @@ export async function answerRule({question,topic,retrieved,config,fetchImpl,sign
     else {
       selection=await jsonModel({config,fetchImpl,signal,...evidenceSelectionSettings(config),
         messages:[{role:'system',content:selectEvidencePrompt},{role:'user',content:JSON.stringify({
-          question,topic,passages:options.map(o=>({id:o.id,locations:o.sources.map(s=>s.locator),text:o.statement,scopeNote:o.scopeNote})),
+          question,topic,passages:options.map(o=>({id:o.id,locations:o.sources.map(s=>{
+            const title=retrieved.passages.find(hit=>hit.id===s.id)?.topic;
+            return title?s.locator+' › '+title:s.locator;
+          }),text:o.statement,scopeNote:o.scopeNote})),
         })}],validate:value=>validSelection(question,options,value)});
       if(!selection)throw Object.assign(new Error('未能生成引用本轮依据的规则回答。'),{code:'INVALID_RESULT'});
     }

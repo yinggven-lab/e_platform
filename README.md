@@ -2,7 +2,7 @@
 
 React + Vite 单页应用。智能对话承接同源订单、商品供给查询与经营分析；运营监控分为经营情况、订单履约、库存与供应三个主题。
 
-[浏览器演示任务单](https://zhiying-workbench.vercel.app/demo) · [文字版](static/demo-tasks.md)。六项现场查询及下钻与五项只读运营记录可直接在浏览器体验；经营数据截止 2026-10-28。后台记录不会切换公网配置。维护者可用 `node scripts/capture-demo-evidence.mjs` 在隔离运行库重采澄清轨迹、工具准入对照和同版失败样本复跑；历史版本摘录与原评测批次保留原貌。
+[打开知营工作台](https://zhiying-workbench.vercel.app/) · [运营后台](https://zhiying-workbench.vercel.app/ops) · [评测中心](https://zhiying-workbench.vercel.app/admin/evals)。公网和本机使用同一套业务页面、API、查询和评测执行器。公网工作区采用虚构经营数据（截至 2026-10-28）与内置规则计算，不接入外部模型或 Coze。每位访客独立保存配置、运行和反馈；首次打开就有在同一产品内实际生成的 30 条回归结果和一条订单工具故障的处理记录。通过浏览器的工作区 Cookie 找回记录。
 
 ## 三个监控主题
 

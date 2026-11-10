@@ -41,14 +41,14 @@ async function previewSide({store,policy,snapshot,config,model,defaults,question
       const {ranks,result}=await searchRuleKnowledge(args,{store,policy,rag:{config,indexPath},defaults});
       const retrievalMs=Math.round(performance.now()-t);
       const sent=new Set(result.passages.map(p=>p.id));
-      const candidates=ranks.hybrid.map((p,i)=>({id:p.id,doc:p.doc,section:p.section,text:p.text,revision:p.hash,
+      const candidates=ranks.hybrid.map((p,i)=>({id:p.id,doc:p.doc,section:p.section,topic:p.topic,text:p.text,revision:p.hash,
         start:p.start,end:p.end,keywordRank:p.keywordRank,vectorRank:p.vectorRank,fusedRank:i+1,
         bm25Score:p.bm25Score,cosineDistance:p.cosineDistance,rrfScore:p.rrfScore,catalogPriority:p.catalogPriority,
         selected:sent.has(p.id),cited:false}));
       retrieved={candidates,retrieval:result.retrieval,retrievalMs,
         counts:{keyword:ranks.keyword.length,vector:ranks.vector.length,union:candidates.length,selected:sent.size,cited:null}};
       const evidence=await answerRule({...args,retrieved:result,config:model,defaults,fetchImpl,signal});
-      verifyRuleResult(evidence,policy,defaults,config.chunking,config);
+      verifyRuleResult(evidence,policy,defaults,config);
       const answer=presentRule(evidence,result.passages).content;
       if(!screenReply(question,answer+'\n'+publicationText(evidence),inputRisk(question)).allowed)
         return {...retrieved,error:{code:'RISK_BLOCK',message:'回复未通过发布检查，请核对引用的原文。'}};
@@ -59,6 +59,7 @@ async function previewSide({store,policy,snapshot,config,model,defaults,question
     });
   }catch(error) {
     if(signal.aborted&&signal.reason?.name!=='TimeoutError')throw signal.reason;
+    if(error.code==='RULE_TOO_LONG')return {error:{code:error.code,message:error.message}};
     const code=signal.reason?.name==='TimeoutError'?'TIMEOUT':runNoticeText[error.code]?error.code:'KNOWLEDGE_UNAVAILABLE';
     return {...retrieved,error:{code,message:runNoticeText[code]}};
   }

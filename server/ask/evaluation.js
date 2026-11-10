@@ -299,6 +299,7 @@ export function startEvaluation({store,config,promptId,baselineId,caseIds,trialR
     if(job.status==='queued')finishBatch(store,job,'cancelled','排队中的批次已取消。');
   }};
   handles.set(id,handle);promise.then(()=>handles.delete(id),()=>handles.delete(id));
+  store.onEvaluation?.(handle);
   return handle;
 }
 export function publicationEvidence(store, config, promptId, evaluationId, database, skillRegistry) {

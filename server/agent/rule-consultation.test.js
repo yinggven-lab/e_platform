@@ -70,7 +70,7 @@ test('the normal rule tool can supply both clauses of a compound question withou
   assert.equal(out.retrieval.returnedK,4);
 });
 
-test('overlapping windows cannot masquerade as two sections to admit a fourth source',()=>{
+test('two semantic rules from the same section cannot admit a fourth source by themselves',()=>{
   const hit=(section,catalogRefs)=>({doc:'scope.md',section,catalogRefs});
   const one=hit('公式',['metric:sales']),same={...one},other=hit('库存',['metric:stock']),extra=hit('期间',['metric:sales']);
   const ranked=[one,same,other,extra];
@@ -79,16 +79,22 @@ test('overlapping windows cannot masquerade as two sections to admit a fourth so
   assert.equal(selectRulePassages([...ranked.slice(0,3),same],{kind:'metric',id:'sales'}).passages.length,3);
 });
 
-test('short clauses stay whole; long clauses overlap with no lost text and citations retain original offsets',()=>{
-  assert.deepEqual(splitRuleBody('定义。条件。'),[{start:0,end:6,text:'定义。条件。'}]);
-  const body=Array.from({length:18},(_,i)=>'第'+i+'款，'+'适用条件'.repeat(9)+'。').join('');
-  const slices=splitRuleBody(body);
-  assert.ok(slices.length>1);
-  assert.equal(slices[0].start,0);assert.equal(slices.at(-1).end,body.length);
-  for(const [i,s] of slices.entries()){
-    assert.equal(s.text,body.slice(s.start,s.end));assert.ok(s.text.length<=400);
-    if(i){assert.ok(s.start<slices[i-1].end);assert.ok(s.end>slices[i-1].end);assert.equal(body[s.start-1],'。');}
-  }
+test('topic boundaries preserve complete rules, common conditions and exact source offsets',()=>{
+  const longRule='适用条件'.repeat(120)+'。';
+  const qualified=longRule+'\r\n\r\n但库存冻结时除外。';
+  const named='### 库存\n#### 放行\n'+qualified+'\n\n#### 复核\n先核对订单。\n\n### 到货\n📦 签收后确认。';
+  const pieces=splitRuleBody(named);
+  assert.deepEqual(pieces.map(s=>[s.topic,s.text]),[['库存 › 放行',qualified],['库存 › 复核','先核对订单。'],['到货','📦 签收后确认。']]);
+  assert.ok(pieces.every(s=>named.slice(s.start,s.end)===s.text));
+  assert.deepEqual(splitRuleBody(qualified+'\n\n单独核算费用。').map(p=>p.text),[qualified,'单独核算费用。']);
+  const shared='仅对已签约客户适用。\n\n### 本地\n发往本省。\n### 异地\n发往外省。';
+  assert.deepEqual(splitRuleBody(shared).map(p=>p.text),[shared]);
+  const list='发货须满足：\n\n- 有订单\n- 已付款\n\n否则暂缓发货。';
+  assert.deepEqual(splitRuleBody(list).map(p=>p.text),[list]);
+  const clauses='第一条 以签收为准。\r\n第二条 成本按批次计算。第三条 但成本缺失时待复核。';
+  assert.deepEqual(splitRuleBody(clauses).map(p=>p.text),['第一条 以签收为准。','第二条 成本按批次计算。第三条 但成本缺失时待复核。']);
+  const exception='### 归还\n签收后归还。\n\n### 例外\n节假日顺延。\n\n### 发货\n验收后发货。';
+  assert.deepEqual(splitRuleBody(exception).map(p=>p.text),['签收后归还。\n\n### 例外\n节假日顺延。','验收后发货。']);
 });
 
 test('a rule turn publishes cited clauses with no warehouse SQL and rejects tampered source material',async t=>{

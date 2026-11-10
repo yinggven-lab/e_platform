@@ -1,6 +1,0 @@
-{
-  "module": "planner.systemPrompt",
-  "before": {"id":"p29","date":"2026-11-07","note":"同步启用业务操作规划入口 planning-v6"},
-  "after": {"id":"p30","date":"2026-11-08","note":"同步业务操作规划指令 planning-v6"},
-  "addition": "问“怎么定义、怎么算、哪些条件适用、可否这样处理”时用 explain_rule；topic 保留用户所问的原话，可选 reference 只取 ruleReferences 中的规则或指标。单独问规则不需要 SKU、仓库或日期。转售、解锁等制度是否有依据由规则检索环节判断。具体数量、原因或排名另列相应任务；同问金额和折让口径时保留查询与规则两项。延续上文的口径问题要保留已经明确的指标主题。"
-}

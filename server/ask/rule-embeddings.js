@@ -47,6 +47,20 @@ export async function encodeRuleTexts(texts) {
   }
 }
 
+export async function encodeRuleChunks(chunks) {
+  const {tokenizer}=await ruleEncoder();
+  const texts=chunks.map(chunk=>chunk.embeddingText);
+  const {input_ids}=tokenizer(texts,{truncation:false,padding:false,return_tensor:false});
+  const over=input_ids.findIndex(ids=>ids.length>tokenizer.model_max_length);
+  if(over!==-1){
+    const {section,slice}=chunks[over];
+    const location=[section.docTitle,section.section,slice.topic].filter(Boolean).join(' › ');
+    throw Object.assign(new Error('“'+location+'”超出向量模型能完整读取的范围。请按独立业务含义添加子标题，或拆成独立章节后重试。'),
+      {code:'RULE_TOO_LONG',status:400});
+  }
+  return encodeRuleTexts(texts);
+}
+
 export async function encodeRuleQuery(query) {
   const [vector] = await encodeRuleTexts(['为这个句子生成表示以用于检索相关文章：' + query]);
   return vector;

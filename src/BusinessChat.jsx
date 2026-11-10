@@ -15,7 +15,6 @@ import AnswerCard from "./ask/AnswerCard.jsx";
 import { answerBody, copyableAnswer } from "./ask/answer-display.js";
 import Feedback from './ask/Feedback.jsx';
 import { useResource } from './admin/api.js';
-import { publicDemo } from './public-demo.js';
 import {acknowledgeDisplay,awaitsDisplay} from './agent/delivery.js';
 
 function ReplyText({ content }) {
@@ -107,7 +106,7 @@ function Message({ message, onOpen, onAsk, busy, active }) {
             >
               {copied ? <Check size={16} /> : <Copy size={16} />}
             </button>
-            {!publicDemo && (message.runId || answer?.requestId) &&
+            {(message.runId || answer?.requestId) &&
               <Feedback key={message.runId||answer.requestId} runId={message.runId} requestId={answer?.requestId}/>}
             {copied && <span className="sr-only" role="status">已复制回复</span>}
             {copyError && <span className="reply-action-error" role="alert">{copyError}</span>}
@@ -169,7 +168,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
             </span>
             <h2>{coze?'用 Coze 查询订单和商品':'把业务问题，变成有依据的答案'}</h2>
             <p>{coze?'查看订单进度、商品库存和预计来货。这里使用 Coze 工作流自己的数据。':'说清你想看的数据，结论、明细和统计口径一起交给你。'}</p>
-            {!publicDemo && <div className={'welcome-options'+(coze?' coze-options':'')}>
+            <div className={'welcome-options'+(coze?' coze-options':'')}>
               <button onClick={() => choose("demo-order")}>
                 <Truck size={20} />
                 <strong>订单查询</strong>
@@ -187,7 +186,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
                 <strong>经营分析</strong>
                 <span>先看异常，再查原因</span>
               </button>}
-            </div>}
+            </div>
             {examples.length > 0 && <div className="ask-examples">
               <span>从一个问题开始</span>
               {examples.map(({label,question}) => <button key={question} onClick={() => ask(question, null)}>
@@ -226,7 +225,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
         )}
       </div>
       <div className="composer-area">
-        {!publicDemo&&(!coze||!session.messages.length)&&<div className="quick-questions">
+        {(!coze||!session.messages.length)&&<div className="quick-questions">
           <span className="quick-label">快捷入口</span>
           {[
             { id: "demo-order", text: "订单查询", Icon: Truck },

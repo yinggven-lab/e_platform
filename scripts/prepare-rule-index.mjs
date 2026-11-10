@@ -6,5 +6,5 @@ import {runtimeStore} from '../server/ask/runtime-store.js';
 
 knowledgeInventory();
 const rag=activeRag(runtimeStore());
-const result = await prepareRuleIndex(ruleChunks(undefined,undefined,rag.config.chunking,rag.config),rag.indexPath);
+const result = await prepareRuleIndex(ruleChunks(undefined,undefined,rag.config),rag.indexPath);
 console.log(JSON.stringify({model:ruleEmbedding.model, revision:ruleEmbedding.revision, ...result}, null, 2));

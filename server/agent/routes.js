@@ -16,13 +16,13 @@ const integer=(v,def,max)=>{if(v===undefined)return def;const n=Number(v);if(!Nu
 export function registerAgentRoutes(app,options={}){
   const store=options.store||runtimeStore(),opts={...options,store};
   // A previous process cannot finish its pending runs after restart.
-  for(const {body} of store.db.prepare("SELECT body FROM records WHERE kind=? AND json_extract(body,'$.status')='RUNNING'").all(RUNS)){
+  if(options.recoverLocalJobs!==false)for(const {body} of store.db.prepare("SELECT body FROM records WHERE kind=? AND json_extract(body,'$.status')='RUNNING'").all(RUNS)){
     const r=JSON.parse(body);if(r.ownerPid){try{process.kill(r.ownerPid,0);continue;}catch(e){if(e.code!=='ESRCH')continue;}}
     r.status='ERROR';r.errorCode='SERVICE_RESTART';r.error='服务重启，原运行已中断。';r.finalReply='';r.noticeCodes=['DISCONNECTED'];
     r.riskResult={allowed:false,level:r.plan?.risk.level||'unknown',reason:'中断前未发布结果。'};for(const s of r.steps)if(s.status==='RUNNING'){s.status='ERROR';s.error=r.error;}
     store.put(RUNS,r.id,r);
   }
-  for(const row of store.list('answer_delivery')){
+  if(options.recoverLocalJobs!==false)for(const row of store.list('answer_delivery')){
     if(row.finishedAt)continue;
     const run=store.get(RUNS,row.id);
     if(run?.status==='RUNNING')continue;
@@ -34,7 +34,7 @@ export function registerAgentRoutes(app,options={}){
   const stream=async(req,res,input,parent)=>{
     const state=parent?null:beginTurn(store,input.conversationId,input.workspace,workspacePolicy(store).version);
     let delivery,stopReason;
-    const measured=!options.continuation&&!parent&&['workbench','dashboard'].includes(input.source);
+    const measured=!parent&&['workbench','dashboard'].includes(input.source);
     const c=new AbortController();
     const interrupt=reason=>{
       stopReason||=reason;
@@ -73,7 +73,6 @@ export function registerAgentRoutes(app,options={}){
       finishDelivery(store,delivery,run,state,stopReason);
       if(state){released=endTurn(store,state,update);if(!released)return;}
       for(const [event,data] of terminal){
-        if(event==='done'&&options.continuation)data.continuation=options.continuation(store,input.conversationId);
         write(event,data);
       }
     }finally{

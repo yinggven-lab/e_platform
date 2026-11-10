@@ -47,31 +47,22 @@ function phrases(entry) {
   return [...new Set([entry.section,...entry.section.split(/[与及、]/u),...(entry.aliases||[]),...(entry.metrics||[]).flatMap(id=>[metrics[id].label,...(metrics[id].aliases||[])])])];
 }
 
-// A retrieval window can start inside a long sentence. The publishable unit is
-// the complete original sentence, including a dependent exception that follows it.
-export function ruleStatements(hit) {
-  const body=sectionText(hit.excerpt);
-  const units=[];
-  for(const match of body.matchAll(/[^。！？\r\n]+[。！？]*/gu)){
-    const text=match[0].trim();
-    if(!text)continue;
-    const end=match.index+match[0].length;
-    if(units.length && /^(?:但|除非|否则|上述|此时|其中|还须|同级)/u.test(text))units.at(-1).end=end;
-    else units.push({start:match.index,end});
-  }
-  return units.filter(unit=>unit.start<hit.end&&unit.end>hit.start).map(unit=>body.slice(unit.start,unit.end).trim());
-}
-
-export function ruleChunks(policy = DEFAULT_POLICY, reference, chunking = ruleChunking, config=factoryRagConfig()) {
+export function ruleChunks(policy = DEFAULT_POLICY, reference, config=factoryRagConfig()) {
   const sections=librarySections(config,policy).filter(s=>!reference||refsOf(s.entry,reference.kind).includes(reference.id));
   if(reference&&!sections.length)throw new PolicyError('当前工作区未开放所选口径。');
   return sections.flatMap(section=>{
     const {entry,body}=section;
     const labels = [...new Set([...(entry.metrics||[]).map(id=>metrics[id].label),
       ...(entry.rules||[]).map(id=>rules[id].label), ...(entry.aliases||[])])];
-    return splitRuleBody(body,chunking.size,chunking.overlap).map(slice=>{
-      const embeddingText = [section.docTitle, section.section, labels.join('、'), slice.text].filter(Boolean).join('\n');
-      return {id:sectionKey(section)+'@'+slice.start+'-'+slice.end, section, entry, slice, body,
+    const slices = splitRuleBody(body);
+    return slices.map(slice=>{
+      // Keep curated chapter synonyms for lookup. Use the child's own rule
+      // text to decide which inherited metric labels describe its content.
+      const content = [slice.topic,slice.text].filter(Boolean).join('\n');
+      const represents = label => slices.length===1 || content.includes(label);
+      const terms = [...new Set([slice.topic,...phrases(entry).filter(represents),...entry.aliases].filter(Boolean))];
+      const embeddingText = [section.docTitle, section.section, slice.topic, labels.filter(represents).join('、'), slice.text].filter(Boolean).join('\n');
+      return {id:sectionKey(section)+'@'+slice.start+'-'+slice.end, section, entry, slice, body, terms,
         embeddingText, fingerprint:embeddingFingerprint(embeddingText)};
     });
   });
@@ -99,17 +90,17 @@ function matchedAliasCount(aliases, query) {
 }
 
 export async function rankRuleCandidates(question, {
-  reference, policy=DEFAULT_POLICY, topic=question, keywordsOnly=false, config=factoryRagConfig(), chunking=config.chunking, indexPath,
+  reference, policy=DEFAULT_POLICY, topic=question, keywordsOnly=false, config=factoryRagConfig(), indexPath,
 } = {}) {
-  const chunks = ruleChunks(policy, reference, chunking,config),ranking=config.ranking;
+  const chunks = ruleChunks(policy, reference, config),ranking=config.ranking;
   const query = question.includes(topic) ? question : question+'\n'+topic;
   const searchable = query.toLowerCase();
   const terms = words(searchable).filter(significant);
-  const scores=rankPassages(chunks,terms,c=>phrases(c.entry).join(' ')+' '+c.slice.text);
-  const hits = chunks.map(({id,section,entry,slice,body},i) => {
-    const phraseHits=phrases(entry).filter(p=>p.length>=2 && searchable.includes(p.toLowerCase()));
+  const scores=rankPassages(chunks,terms,c=>c.terms.join(' ')+' '+c.slice.text);
+  const hits = chunks.map(({id,section,entry,slice,body,terms:labels},i) => {
+    const phraseHits=labels.filter(p=>p.length>=2 && searchable.includes(p.toLowerCase()));
     return {id,doc:section.doc,section:section.section,index:section.index,hash:section.hash,excerpt:section.excerpt,
-      text:slice.text,scopeNotes:entry.scopeNotes||[],start:slice.start,end:slice.end,bodyOffset:section.excerpt.indexOf(body,section.excerpt.indexOf('\n')+1),
+      text:slice.text,topic:slice.topic||'',scopeNotes:entry.scopeNotes||[],start:slice.start,end:slice.end,bodyOffset:section.excerpt.indexOf(body,section.excerpt.indexOf('\n')+1),
       exact:!!reference,catalogRefs:[...(entry.metrics||[]).map(id=>'metric:'+id),...(entry.rules||[]).map(id=>'rule:'+id)],
       phraseHits,matchedAliases:matchedAliasCount(entry.aliases,searchable),catalogPriority:false,
       bm25Score:scores.get(i)||0,keywordRank:null,vectorRank:null,cosineDistance:null,rrfScore:0};
@@ -132,7 +123,7 @@ export async function rankRuleCandidates(question, {
   for (const hit of hybrid) hit.rrfScore = reciprocal(hit.keywordRank) + reciprocal(hit.vectorRank);
   // Preserve one unambiguous catalogue match when independent business aliases agree.
   const lead = keyword[0];
-  if (lead && lead.matchedAliases >= 2 && hits.every(h => h === lead || h.matchedAliases < lead.matchedAliases)) {
+  if (lead && lead.matchedAliases >= 2 && hits.every(h => sectionKey(h)===sectionKey(lead) || h.matchedAliases < lead.matchedAliases)) {
     lead.catalogPriority = true;
   }
   hybrid.sort((a,b) => Number(b.catalogPriority)-Number(a.catalogPriority) || b.rrfScore-a.rrfScore ||
@@ -146,7 +137,7 @@ export function costSettingSource(defaults) {
 }
 
 const validResult=new Ajv({strict:true}).compile(operationContracts.explain_rule.result);
-export function verifyRuleResult(result,policy,defaults,chunking=ruleChunking,config=factoryRagConfig()) {
+export function verifyRuleResult(result,policy,defaults,config=factoryRagConfig()) {
   const invalid=()=>{throw Object.assign(new Error('规则回答的引用与本次有效依据不符。'),{code:'INVALID_RESULT'});};
   if(!validResult(result))invalid();
   const sources=new Map(result.sources.map(source=>[source.id,source]));
@@ -162,10 +153,9 @@ export function verifyRuleResult(result,policy,defaults,chunking=ruleChunking,co
       const section=live.get(source.locator);
       if(!section||source.revision!==section.hash||source.excerpt!==section.excerpt)invalid();
       const body=sectionText(section.excerpt);
-      const slice=splitRuleBody(body,chunking.size,chunking.overlap).find(slice=>source.id===source.locator+'@'+slice.start+'-'+slice.end);
+      const slice=splitRuleBody(body).find(slice=>source.id===source.locator+'@'+slice.start+'-'+slice.end);
       if(!slice)invalid();
-      const statements=ruleStatements({...section,...slice});
-      if(result.claims.some(claim=>claim.sourceIds.includes(source.id)&&!statements.includes(claim.statement)))invalid();
+      if(result.claims.some(claim=>claim.sourceIds.includes(source.id)&&claim.statement!==slice.text))invalid();
     }else{
       const current=source.kind==='workspace_setting' && policy.groups.includes('finance') ? costSettingSource(defaults) :
         ['metric','rule'].includes(source.kind) ? catalogSource({kind:source.kind,id:source.locator},policy,config) : null;

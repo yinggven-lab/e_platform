@@ -1,16 +1,21 @@
 import {createHash} from 'node:crypto';
-import {closeSync,openSync,readSync} from 'node:fs';
+import {closeSync,fstatSync,openSync,readSync} from 'node:fs';
 import {AS_OF,DATA_VERSION} from './catalog.js';
 import {operationsPath} from '../data/paths.js';
 import {metricGroup} from './policy.js';
 
+const fingerprints=new Map();
 export function warehouseFingerprint(path=operationsPath){
-  const hash=createHash('sha256'), buffer=Buffer.allocUnsafe(1024*1024);
   const fd=openSync(path,'r');
   try{
+    const stat=fstatSync(fd,{bigint:true}),stamp=[stat.dev,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
+    if(fingerprints.get(path)?.stamp===stamp)return fingerprints.get(path).hash;
+    const hash=createHash('sha256'), buffer=Buffer.allocUnsafe(1024*1024);
     let read;
     while((read=readSync(fd,buffer,0,buffer.length,null))>0)hash.update(buffer.subarray(0,read));
-    return hash.digest('hex');
+    const value=hash.digest('hex');
+    fingerprints.set(path,{stamp,hash:value});
+    return value;
   }finally{closeSync(fd);}
 }
 

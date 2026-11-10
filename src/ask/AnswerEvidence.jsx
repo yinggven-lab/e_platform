@@ -3,7 +3,6 @@ import {createPortal} from 'react-dom';
 import {ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, Database, FileText, X} from 'lucide-react';
 import {knowledgeTitles, SEMANTIC_VERSION} from '../../shared/metrics.js';
 import {DATA_PROFILE} from '../../shared/data-profile.js';
-import {publicDemo} from '../public-demo.js';
 import {reasonLabels} from '../../shared/diagnostic-findings.js';
 import {answerProvenance} from '../../shared/answer-provenance.js';
 import {answerQueries, answerSections, dataDateText, groupReferences, parameterText, sourceName, tableNames} from './answer-display.js';
@@ -29,7 +28,7 @@ function ReferenceReader({document}) {
         <p>{lines.join('\n').trim() || '这条记录没有保存该段正文。'}</p></section>;
     })}
     <footer className="evd-footnote">{document.doc}{document.hash && ' · 引用版本 ' + document.hash}</footer>
-    {!publicDemo && current && !document.snapshotOnly && <a className="evd-link" href={'/admin/data-management/knowledge?' + new URLSearchParams({item:document.doc})} target="_blank" rel="noreferrer">打开当前完整文档 <ArrowUpRight size={14}/></a>}
+    {current && !document.snapshotOnly && <a className="evd-link" href={'/admin/data-management/knowledge?' + new URLSearchParams({item:document.doc})} target="_blank" rel="noreferrer">打开当前完整文档 <ArrowUpRight size={14}/></a>}
   </>;
 }
 
@@ -71,7 +70,7 @@ function SourceOverview({entries, documents, onRead}) {
     {[...databases].map(([file,{warehouse,tables}])=><section className="evd-source" key={file}>
       <Database size={19}/><div><h3>{warehouse?.label || '本次使用的业务记录'}</h3>
       <div className="evd-table-links">{[...tables.values()].map(t=>{
-        if(publicDemo || !t.catalogId)return <span key={t.id}>{t.label}</span>;
+        if(!t.catalogId)return <span key={t.id}>{t.label}</span>;
         const areas=new Set(datasets.filter(e=>(e.provenance.warehouse?.file || '')===file && e.provenance.tables.some(table=>table.id===t.id))
           .map(e=>DATA_PROFILE.regions.find(region=>e.provenance.scope.split(' · ').includes(region)) || ''));
         const params=new URLSearchParams({type:t.catalogId});

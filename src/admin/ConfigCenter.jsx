@@ -9,7 +9,7 @@ export default function ConfigCenter({page='prompts'}) {
   const [dirty,setDirty]=useState(false),[pending,setPending]=useState(null), navigate=useNavigate();
   function switchTab(e,to) { if(dirty){e.preventDefault();setPending(to);} }
   return <>
-    <header className="admin-heading"><div><h1>配置中心</h1><p>管理工作台使用的工具、技能、规划策略、提示词与检索知识库。</p></div></header>
+    <header className={'admin-heading'+(page==='rag'?' rag-config-heading':'')}><div><h1>配置中心</h1>{page!=='rag'&&<p>管理工作台使用的工具、技能、规划策略、提示词与检索知识库。</p>}</div></header>
     <nav className="admin-section-tabs" aria-label="配置分类">{[['/tools','Tool'],['/skills','Skill'],['/planner','Planner'],['/admin/config/prompts','Prompt'],['/admin/config/rag','RAG']].map(([path,label])=>
       <NavLink key={path} to={path} onClick={e=>switchTab(e,path)} className={({isActive})=>isActive?'active':undefined}>{label}</NavLink>
     )}</nav>

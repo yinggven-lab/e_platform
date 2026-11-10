@@ -5,7 +5,7 @@ export async function api(path, body, signal, method = 'POST') {
     response = await fetch(path, { ...(body !== undefined ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), signal });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error('无法连接本机服务，请检查服务后重试。');
+    throw new Error('暂时无法连接工作区，请稍后重试。');
   }
   const value = await response.json().catch(()=>{throw new Error('服务响应未能读取，请刷新后重试。');});
   if (!response.ok) { const error = new Error(value?.error || '操作未完成，请重试。'); error.status = response.status; error.code = value?.code; error.details = value?.details; error.payload = value; throw error; }

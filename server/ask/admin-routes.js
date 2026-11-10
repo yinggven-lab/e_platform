@@ -32,10 +32,10 @@ import { caseDislikeId,registerReviewRoutes,requireReviewAccess } from '../ops/r
 import {annotationCaseSource} from '../ops/case-replay.js';
 import { registerImprovementRoutes } from '../ops/improvements.js';
 
-export function registerAdminRoutes(app, { store, config, database, fetchImpl, skillRegistry } = {}) {
+export function registerAdminRoutes(app, { store, config, database, fetchImpl, skillRegistry, recoverLocalJobs=true } = {}) {
   const connectionHash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
   // Interrupted jobs must not remain permanently "running" after a server restart.
-  for(const {body} of store.db.prepare("SELECT body FROM records WHERE kind='evals' AND json_extract(body,'$.status') IN ('queued','running')").all()){
+  if(recoverLocalJobs)for(const {body} of store.db.prepare("SELECT body FROM records WHERE kind='evals' AND json_extract(body,'$.status') IN ('queued','running')").all()){
     const job=JSON.parse(body);
     if(job.ownerPid){try{process.kill(job.ownerPid,0);continue;}catch(e){if(e.code!=='ESRCH')continue;}}
     finishBatch(store,job,'error','服务重启，原批次已中断。');

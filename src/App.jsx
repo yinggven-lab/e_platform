@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
-import { publicDemo } from './public-demo.js';
+import { hostedWorkspace } from './hosted.js';
 import {
   ChevronRight,
   CircleHelp,
@@ -10,7 +10,7 @@ import {
   Plus,
   Sparkles,
   ArrowLeftRight,
-  BookOpen,
+  Settings2,
 } from "lucide-react";
 import BusinessChat from "./BusinessChat";
 import ConversationHistory from "./ConversationHistory";
@@ -18,12 +18,9 @@ import useConversations from "./useConversations";
 import Dashboard, { initialDashboardState, MetricGuide } from "./analytics/Dashboard";
 import { metricTopic, validFilters } from "../shared/dashboard-config.js";
 import { useResource } from './admin/api.js';
-import DemoGuide from './demo/DemoGuide.jsx';
-import { demoQuestions } from '../shared/demo-questions.js';
-import { liveTasks } from './demo/tasks.js';
 import "./business-chat.css";
 
-const Admin = publicDemo ? null : lazy(() => import('./admin/Admin.jsx'));
+const Admin = lazy(() => import('./admin/Admin.jsx'));
 
 export default function App() {
   const catalog=useResource('/api/data/catalog');
@@ -33,10 +30,9 @@ export default function App() {
   const [dashboard, setDashboard] = useState(initialDashboardState);
   const [guide, setGuide] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const [lastDemo, setLastDemo] = useState('');
-  const chat = useConversations(publicDemo);
+  const chat = useConversations(hostedWorkspace);
   const coze = chat.active.workspace==='coze';
-  const workspaceName=publicDemo?'演示工作区':coze?'Coze 查询':'本机工作区';
+  const workspaceName=hostedWorkspace?'独立演示工作区':coze?'Coze 查询':'本机工作区';
   const switchLabel='切换到'+(coze?'本机工作区':'Coze 查询');
   function navigate(target) {
     if (location.pathname !== '/') routerNavigate('/');
@@ -51,27 +47,12 @@ export default function App() {
     navigate("overview");
   }
   function ask(question, context) {
-    if ((lastDemo==='dashboard' && context===null) || coze || chat.active.busy) chat.startExample(question, context);
+    if (coze || chat.active.busy) chat.startExample(question, context);
     else chat.send(question, { context });
     navigate("chat");
   }
-  if (location.pathname === '/demo') return <DemoGuide hash={location.hash}
-    onHome={()=>navigate('chat')} onStart={id=>{
-      setLastDemo(id);
-      if(id==='dashboard'){
-        setDashboard({...initialDashboardState,topic:'fulfillment',metric:'overdue_orders',filters:{...initialDashboardState.filters,region:'华东'}});
-        navigate('overview');
-      } else {
-        chat.startExample(demoQuestions[id].question);
-        navigate('chat');
-      }
-    }} />;
   const isChat = page === "chat" && !isAdmin;
-  const demoIndex=liveTasks.findIndex(t=>t.id===lastDemo);
-  const demoTask=liveTasks[demoIndex];
-  const guided=demoTask && (lastDemo==='dashboard' ? page==='overview' && dashboard.metric==='overdue_orders'
-    : isChat && chat.active.messages[0]?.content===demoTask.question);
-  if (publicDemo && location.pathname !== '/') return <Navigate to="/" replace />;
+  if (!isAdmin && location.pathname !== '/') return <Navigate to="/" replace />;
   return (
     <><div className="workbench" hidden={isAdmin}>
       {navOpen && (
@@ -126,10 +107,11 @@ export default function App() {
           onRename={chat.rename}
           onDelete={chat.remove}
         />
-        {!publicDemo && <div className="sidebar-bottom">
+        <div className="sidebar-bottom">
           {!coze && (
             <Link className="admin-entry" to="/ops">运营中心 <span>↗</span></Link>
           )}
+          {hostedWorkspace ? <div className="profile"><span>营</span><div>企业运营空间<small>{workspaceName}</small></div></div> :
           <button type="button" className="profile" aria-label={workspaceName+'，'+switchLabel} title={switchLabel}
             onClick={()=>{chat.switchWorkspace();setGuide(false);navigate('chat');}}>
             <span>{coze?'C':'营'}</span>
@@ -137,8 +119,8 @@ export default function App() {
               企业运营空间<small>{workspaceName}</small>
             </div>
             <ArrowLeftRight size={15} aria-hidden="true"/>
-          </button>
-        </div>}
+          </button>}
+        </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
@@ -157,7 +139,7 @@ export default function App() {
             </strong>
           </div>
           <div className="topbar-actions">
-            {!coze && <Link className="demo-return" to={'/demo'+(lastDemo?'#'+lastDemo:'')}><BookOpen size={15}/>演示任务</Link>}
+            {!coze && <Link className="admin-entry-link" to="/ops"><Settings2 size={15}/>运营后台</Link>}
             <span className="online-dot" />
             <span>{workspaceName}</span>
             {!coze && <button
@@ -169,7 +151,6 @@ export default function App() {
             </button>}
           </div>
         </header>
-        {guided && <aside className="dg-hint" aria-label="当前演示任务"><b>演示 0{demoIndex+1}</b><span>{demoTask.steps[1]}</span><Link to={'/demo#'+(liveTasks[demoIndex+1]?.id||'trace')}>下一项 →</Link></aside>}
         <main className={`main-content ${isChat ? "chat-main" : ""}`}>
           {!isChat && !isAdmin && <Dashboard state={dashboard} onState={setDashboard} onAsk={ask} />}
           <div className="unified-chat" hidden={!isChat}>
@@ -184,6 +165,6 @@ export default function App() {
       )}
       {chat.notice && <div key={chat.notice.id} className="query-toast" role="alert">{chat.notice.text}</div>}
       {guide && <MetricGuide onClose={() => setGuide(false)} />}
-    </div>{isAdmin && Admin && <Suspense fallback={<p role="status">正在打开运营中心…</p>}><Admin /></Suspense>}</>
+    </div>{isAdmin && <Suspense fallback={<p role="status">正在打开运营中心…</p>}><Admin /></Suspense>}</>
   );
 }

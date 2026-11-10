@@ -181,7 +181,7 @@ export async function executeRun(request,options={},emit=()=>{}) {
     if(!answer?.trim())throw hardStop('没有可发布的回复。','BLOCKED','INVALID_REPLY');
     stillAuthorized();await checkReply(answer,extra);stillAuthorized();
     for(const task of scheduled.results){
-      if(task.plan.route==='rule-consultation'&&task.operationResult)verifyRuleResult(task.operationResult,policy,defaults,rag.config.chunking,rag.config);
+      if(task.plan.route==='rule-consultation'&&task.operationResult)verifyRuleResult(task.operationResult,policy,defaults,rag.config);
     }
     for(const [s,out]of candidateSteps)s.output=out;
     for(const record of queryRecords){record.elapsedMs=elapsed(start);if(options.record!==false&&options.recordQueries!==false)store.recordRequest(record);}

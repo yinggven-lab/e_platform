@@ -4,21 +4,29 @@ import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {isDeepStrictEqual as same} from 'node:util';
 import {runtimePath} from '../data/paths.js';
+import {ruleChunking} from '../../shared/rag-config.js';
 import {DEFAULT_POLICY,workspacePolicy} from './policy.js';
 import {defaultRuleIndexPath,indexMatches,prepareRuleIndex} from './rule-vector-index.js';
 import {canRestoreRagConfig,configError,factoryRagConfig,fingerprint,mergeScopedConfig,scopedRagConfig,validateRagConfig} from './rag-library.js';
 import {ruleChunks} from './rule-knowledge.js';
 
-const sameIndex=(a,b)=>same(a.documents,b.documents)&&same(a.chunking,b.chunking);
-const indexPath=(store,key)=>key?join(dirname(store.db.location()||runtimePath),'rag-indexes',key+'.sqlite'):defaultRuleIndexPath;
+const sameIndex=(a,b)=>same(a.documents,b.documents);
+const indexPath=(store,key)=>key?join(dirname(store.db.location()||runtimePath),'rag-indexes',ruleChunking+'-'+key+'.sqlite'):defaultRuleIndexPath;
 function factorySnapshot() {
   const config=factoryRagConfig();
   return {id:'factory-'+fingerprint(JSON.stringify(config)),config,indexKey:null,parent:null,at:null};
 }
+function readSnapshot(store,id) {
+  const saved=store.get('rag_configs',id);
+  if(!saved)return null;
+  // Documents and ranking are operator settings. Segmentation belongs to the indexer.
+  const {documents,ranking}=saved.config;
+  return {...saved,config:{documents,ranking}};
+}
 function readHead(store) {
   const head=store.get('settings','rag');
   if(!head){const current=factorySnapshot();return {token:current.id,current};}
-  const current=store.get('rag_configs',head.id);
+  const current=readSnapshot(store,head.id);
   if(!current)throw new Error('当前知识配置未找到。');
   return {token:head.token,current};
 }
@@ -28,7 +36,7 @@ export function activeRag(store) {
 }
 export function ragToken(store) { return store.get('settings','rag')?.token??factorySnapshot().id; }
 export function ragState(store) {
-  const {token,current}=readHead(store),previous=current.parent?store.get('rag_configs',current.parent):null;
+  const {token,current}=readHead(store),previous=current.parent?readSnapshot(store,current.parent):null;
   return {token,current,previous};
 }
 export function clientToken(state,policy) {return state.token+'@'+policy.version;}
@@ -52,7 +60,7 @@ export async function changeRag(store,action,{expectedVersion,draft}) {
   const target=action==='rollback'?previous.config:editableConfig(current.config,
     action==='reset'?scopedRagConfig(factoryRagConfig(),policy):draft,policy);
   if(action!=='rollback'&&same(target,current.config))return;
-  const chunks=ruleChunks(DEFAULT_POLICY,undefined,target.chunking,target);
+  const chunks=ruleChunks(DEFAULT_POLICY,undefined,target);
   const known=[current,previous,factorySnapshot()].find(s=>s&&sameIndex(s.config,target)&&indexMatches(chunks,indexPath(store,s.indexKey)));
   const id=randomUUID(),key=known?known.indexKey:id,path=indexPath(store,key);
   try {
@@ -74,10 +82,12 @@ export async function changeRag(store,action,{expectedVersion,draft}) {
 }
 
 export async function withPreviewIndex(store,snapshot,config,callback) {
-  if(sameIndex(snapshot.config,config))return callback(indexPath(store,snapshot.indexKey));
+  const chunks=ruleChunks(DEFAULT_POLICY,undefined,config);
+  const storedPath=indexPath(store,snapshot.indexKey);
+  if(sameIndex(snapshot.config,config)&&indexMatches(chunks,storedPath))return callback(storedPath);
   const dir=mkdtempSync(join(tmpdir(),'rag-preview-')),path=join(dir,'draft.sqlite');
   try {
-    await prepareRuleIndex(ruleChunks(DEFAULT_POLICY,undefined,config.chunking,config),path,{download:false});
+    await prepareRuleIndex(chunks,path,{download:false});
     return await callback(path);
   }finally{for(const item of readdirSync(dir))unlinkSync(join(dir,item));rmdirSync(dir);}
 }
