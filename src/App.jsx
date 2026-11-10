@@ -10,6 +10,7 @@ import {
   Plus,
   Sparkles,
   ArrowLeftRight,
+  BookOpen,
 } from "lucide-react";
 import BusinessChat from "./BusinessChat";
 import ConversationHistory from "./ConversationHistory";
@@ -17,6 +18,9 @@ import useConversations from "./useConversations";
 import Dashboard, { initialDashboardState, MetricGuide } from "./analytics/Dashboard";
 import { metricTopic, validFilters } from "../shared/dashboard-config.js";
 import { useResource } from './admin/api.js';
+import DemoGuide from './demo/DemoGuide.jsx';
+import { demoQuestions } from '../shared/demo-questions.js';
+import { liveTasks } from './demo/tasks.js';
 import "./business-chat.css";
 
 const Admin = publicDemo ? null : lazy(() => import('./admin/Admin.jsx'));
@@ -29,12 +33,13 @@ export default function App() {
   const [dashboard, setDashboard] = useState(initialDashboardState);
   const [guide, setGuide] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [lastDemo, setLastDemo] = useState('');
   const chat = useConversations(publicDemo);
   const coze = chat.active.workspace==='coze';
   const workspaceName=publicDemo?'演示工作区':coze?'Coze 查询':'本机工作区';
   const switchLabel='切换到'+(coze?'本机工作区':'Coze 查询');
   function navigate(target) {
-    if (isAdmin) routerNavigate('/');
+    if (location.pathname !== '/') routerNavigate('/');
     setPage(target);
     setNavOpen(false);
   }
@@ -46,10 +51,26 @@ export default function App() {
     navigate("overview");
   }
   function ask(question, context) {
-    chat.send(question, { context });
+    if ((lastDemo==='dashboard' && context===null) || coze || chat.active.busy) chat.startExample(question, context);
+    else chat.send(question, { context });
     navigate("chat");
   }
+  if (location.pathname === '/demo') return <DemoGuide hash={location.hash}
+    onHome={()=>navigate('chat')} onStart={id=>{
+      setLastDemo(id);
+      if(id==='dashboard'){
+        setDashboard({...initialDashboardState,topic:'fulfillment',metric:'overdue_orders',filters:{...initialDashboardState.filters,region:'华东'}});
+        navigate('overview');
+      } else {
+        chat.startExample(demoQuestions[id].question);
+        navigate('chat');
+      }
+    }} />;
   const isChat = page === "chat" && !isAdmin;
+  const demoIndex=liveTasks.findIndex(t=>t.id===lastDemo);
+  const demoTask=liveTasks[demoIndex];
+  const guided=demoTask && (lastDemo==='dashboard' ? page==='overview' && dashboard.metric==='overdue_orders'
+    : isChat && chat.active.messages[0]?.content===demoTask.question);
   if (publicDemo && location.pathname !== '/') return <Navigate to="/" replace />;
   return (
     <><div className="workbench" hidden={isAdmin}>
@@ -136,6 +157,7 @@ export default function App() {
             </strong>
           </div>
           <div className="topbar-actions">
+            {!coze && <Link className="demo-return" to={'/demo'+(lastDemo?'#'+lastDemo:'')}><BookOpen size={15}/>演示任务</Link>}
             <span className="online-dot" />
             <span>{workspaceName}</span>
             {!coze && <button
@@ -147,6 +169,7 @@ export default function App() {
             </button>}
           </div>
         </header>
+        {guided && <aside className="dg-hint" aria-label="当前演示任务"><b>演示 0{demoIndex+1}</b><span>{demoTask.steps[1]}</span><Link to={'/demo#'+(liveTasks[demoIndex+1]?.id||'trace')}>下一项 →</Link></aside>}
         <main className={`main-content ${isChat ? "chat-main" : ""}`}>
           {!isChat && !isAdmin && <Dashboard state={dashboard} onState={setDashboard} onAsk={ask} />}
           <div className="unified-chat" hidden={!isChat}>

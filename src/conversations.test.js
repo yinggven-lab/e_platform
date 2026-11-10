@@ -96,7 +96,7 @@ test('workspace switching and reload restore each selected conversation, includi
   let s=fixture();const original=s.activeId;
   s=switchWorkspace(s,'coze');const cloud=s.activeId;
   s=updateConversation(s,cloud,c=>({...c,draft:'待补的订单号'}));
-  s=addConversation(s,'coze');const other=s.activeId;
+  s=addConversation(s,newConversation('coze'));const other=s.activeId;
   s=selectConversation(s,cloud);s=switchWorkspace(s,'local');assert.equal(s.activeId,original);
   s=initialConversations({getItem:()=>JSON.stringify(s)});
   s=switchWorkspace(s,'coze');assert.equal(s.activeId,cloud);assert.equal(s.sessions.find(c=>c.id===cloud).draft,'待补的订单号');

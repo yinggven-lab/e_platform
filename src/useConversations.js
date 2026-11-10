@@ -3,7 +3,7 @@ import { streamRun, applyAgentEvent, hasBusinessReply } from './agent/client.js'
 import {trackDelivery,endDelivery,forgetDelivery} from './agent/delivery.js';
 import {runNoticeText} from '../shared/run-notices.js';
 import {
-  initialConversations,
+  initialConversations, newConversation,
   addConversation, selectConversation, switchWorkspace,
   updateConversation,
   renameConversation,
@@ -52,7 +52,13 @@ export default function useConversations(publicDemo) {
     setState((s) => updateConversation(s, id, update));
   const active = state.sessions.find((s) => s.id === state.activeId);
   function create() {
-    setState(s=>addConversation(s,active.workspace));
+    const session=newConversation(active.workspace);
+    setState(s=>addConversation(s,session));
+  }
+  function startExample(question, context=null) {
+    const session=newConversation('local');
+    setState(s=>addConversation(s,session));
+    return send(question,{context},session);
   }
   async function remove(id) {
     if(requests.current.has(id))endDelivery(id,'cancelled');
@@ -69,10 +75,9 @@ export default function useConversations(publicDemo) {
     if (active.busy) return;
     send(({ 'demo-order': '查询订单', 'product-supply': '查询商品供给', analysis: '有什么值得关注的经营问题' })[kind], { context: null });
   }
-  async function send(text, options = {}) {
-    const session = latest.current.sessions.find(
+  async function send(text, options = {}, session = latest.current.sessions.find(
       (s) => s.id === latest.current.activeId,
-    );
+    )) {
     const content = text.trim();
     if (!content || content.length > 7900 || requests.current.has(session.id))
       return;
@@ -134,7 +139,7 @@ export default function useConversations(publicDemo) {
     active,
     notice,
     saveError: actionError||saveError,
-    create,
+    create, startExample,
     rename: (id, title) => setState((s) => renameConversation(s, id, title)),
     remove,
     choose,

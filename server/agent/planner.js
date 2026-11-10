@@ -126,7 +126,11 @@ export function mockExecutionDraft(input,defaults=INITIAL_DEFAULTS) {
 export function mockDraft(input,defaults=INITIAL_DEFAULTS){
   const d=mockExecutionDraft(input,defaults);
   const from=input.previous?.runId&&{runId:input.previous.runId,taskId:input.previous.task.taskId};
-  return {...d,understanding:{...d.understanding,tasks:d.understanding.tasks.map(t=>taskFromExecution(t,d.understanding.action==='new_task'?undefined:from))}};
+  // Independently parsed clauses start with the same provisional ID. Keep the
+  // ID assigned by the combined draft when projecting a rule or supply task.
+  return {...d,understanding:{...d.understanding,tasks:d.understanding.tasks.map(t=>({
+    ...taskFromExecution(t,d.understanding.action==='new_task'?undefined:from),taskId:t.taskId
+  }))}};
 }
 export function plannerInput({input,skills,tools,defaults,policy=DEFAULT_POLICY,ragConfig},catalog=operationCatalog(skills,tools,policy,ragConfig)){
   const candidate=c=>c?{runId:c.runId,task:taskFromExecution(c.task),status:c.status,question:c.question||c.task.request,clarifications:c.clarifications?.map(v=>v.question)}:null;

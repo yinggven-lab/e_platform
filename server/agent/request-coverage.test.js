@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parsedTime } from '../ask/plan.js';
-import { requestCoverageIssues } from './request-coverage.js';
+import { literalScope, requestCoverageIssues } from './request-coverage.js';
 import { validateConfiguredPlan } from './planning-service.js';
 import { executionFixture as queryDraft } from './test-helpers.js';
 import { rulePlan } from '../ask/plan.js';
@@ -19,6 +19,17 @@ const query=(request,metrics,{period=null,region=null,cost=null}={})=>({
 const check=(question,...tasks)=>requestCoverageIssues(question,{understanding:{action:'new_task',tasks}});
 const pending=(request,quote=request)=>({goal:'unsupported',request,calls:[],unresolved:[{quote,reason:'该口径暂时无法查询'}]});
 const missing=(question,...tasks)=>assert(check(question,...tasks).some(i=>i.code==='REQUEST_COVERAGE'));
+
+test('dashboard order references preserve the order and snapshot without interpreting characters inside other IDs as warehouses',()=>{
+  const order='OUBWJ0000031148', question='查询订单 '+order+'，截至 2026-10-28';
+  const args={orderIds:[order],asOf:'2026-10-28'};
+  const task={goal:'order_query',request:question,calls:[{tool:'query_orders',input:args}],bindings:[]};
+  assert.deepEqual(check(question,task),[]);
+  args.asOf='2026-10-27';missing(question,task);
+  args.asOf='2026-10-28';args.orderIds=['OUBWJ0000031176'];missing(question,task);
+  assert.deepEqual(literalScope('查 W2 仓库存').warehouses,['W2']);
+  assert.deepEqual(literalScope('查 W 仓库存，不查 W2').warehouses,['W']);
+});
 
 test('whole-question text and auxiliary calls cannot satisfy a missing metric',()=>{
   const question='上月销售额和毛利率',sales=query(question,['sales_amount'],{period:'上月'});

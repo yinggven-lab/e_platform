@@ -55,15 +55,14 @@ export function selectConversation(state,id){
   const session=state.sessions.find(s=>s.id===id);
   return session?{...state,activeId:id,lastActive:{...state.lastActive,[session.workspace]:id}}:state;
 }
-export function addConversation(state,workspace){
-  const session=newConversation(workspace);
+export function addConversation(state,session){
   return selectConversation({...state,sessions:[session,...state.sessions]},session.id);
 }
 export function switchWorkspace(state,workspace){
   const current=selectConversation(state,state.activeId);
   const sessions=current.sessions.filter(s=>s.workspace===workspace);
   const target=sessions.find(s=>s.id===current.lastActive?.[workspace])||sessions[0];
-  return target?selectConversation(current,target.id):addConversation(current,workspace);
+  return target?selectConversation(current,target.id):addConversation(current,newConversation(workspace));
 }
 export function updateConversation(state, id, update) {
   return {
@@ -87,6 +86,6 @@ export function removeConversation(state, id) {
   const next={...state,sessions};
   if(state.activeId!==id)return next;
   const target=sessions.filter(s=>s.workspace===old.workspace).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0];
-  return target?selectConversation(next,target.id):addConversation(next,old.workspace);
+  return target?selectConversation(next,target.id):addConversation(next,newConversation(old.workspace));
 }
 

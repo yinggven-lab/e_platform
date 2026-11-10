@@ -23,6 +23,17 @@ const approval='谁有权批准解除占用并转售？';
 const model={provider:'openai-compatible',model:'rule-test',key:'fixture',baseURL:'https://fixture.invalid'};
 const completion=value=>Response.json({choices:[{message:{content:typeof value==='string'?value:JSON.stringify(value)}}]});
 
+test('offline cross-domain questions publish both the queried amount and its retrieved definition with separate evidence',async t=>{
+  const run=await executeRun({question:'上月华东销售额是多少；含税销售额怎么计算？'},{store:setup(t),config:mock,observeSql:true});
+  assert.equal(run.status,'SUCCESS');
+  assert.match(run.finalReply,/2,493,742\.66/);assert.match(run.finalReply,/含税售后折让/);
+  const query=run.steps.find(s=>s.name==='query_database'),rule=run.steps.find(s=>s.name==='retrieve_rules');
+  assert.ok(query&&rule);assert.notEqual(query.taskId,rule.taskId);
+  const answers=run.presentation.answer.details.map(d=>d.answer);
+  assert.ok(answers.some(a=>a.queryEvidence?.length));
+  assert.ok(answers.some(a=>a.ruleEvidence?.sources.length));
+});
+
 test('catalogue covers current chapters; hybrid candidates respect the workspace and supplied reference',async t=>{
   const store=setup(t),inventory=knowledgeInventory();
   assert.equal(new Set(inventory.map(s=>s.locator)).size,41);

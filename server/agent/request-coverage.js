@@ -23,10 +23,13 @@ const groupings = {region:/(?:按|各)(?:区域|地区)/u, warehouse:/(?:按|各
   product:/(?:按|各)商品(?!编码)/u, sku:/(?:按|各)(?:SKU|商品编码)/iu,
   product_line:/(?:按|各)(?:类目|品类|产品线)/u,month:/按月|各月|每月/u};
 const negated=(text,at)=>/(?:不(?:要|用|想|需要|是要|是|看|查|做|算)|无需|排除|去掉)(?:再|去|按|用|查|看|分析|计算|使用|采用)?\s*$/u.test(text.slice(0,at));
-function requested(text,term) {
+function requested(text,term,code=false) {
   let at=text.indexOf(term);
   while (at>=0) {
-    if (!negated(text,at) && !/^\s*(?:除外|以外)/u.test(text.slice(at+term.length))) return true;
+    const end=at+term.length;
+    // A warehouse code is a whole identifier: W is neither the W in an order ID nor the prefix of W2.
+    const entire=!code || !/[A-Za-z0-9_]/u.test(text.charAt(at-1)) && !/[A-Za-z0-9_]/u.test(text.charAt(end));
+    if (entire && !negated(text,at) && !/^\s*(?:除外|以外)/u.test(text.slice(end))) return true;
     at=text.indexOf(term,at+term.length);
   }
   return false;
@@ -47,7 +50,7 @@ export function literalScope(text) {
     business:/商品(?:与)?供给(?:查询|情况|事实|明细)?$/u.test(text)?'query_product_supply':/(?:查(?:询|看)?(?:一下)?(?:这笔|该)?订单(?:号|$)|订单(?:查询|进度|状态))/u.test(text)?'query_orders':null,
     dimensions:Object.entries(groupings).filter(([,term])=>term.test(text)).map(([id])=>id),
     regions:DATA_PROFILE.regions.filter(r=>requested(text,r)),
-    warehouses:warehouses.filter(w=>requested(text,w.name)||requested(text,w.id)).map(w=>w.id),
+    warehouses:warehouses.filter(w=>requested(text,w.name)||requested(text,w.id,true)).map(w=>w.id),
     products:distinct([...ids.skuCodes,...mentions.filter(m=>m.kind==='product').map(m=>m.candidates[0].id)]),
     lines:mentions.filter(m=>m.kind==='category').map(m=>m.category),
     orders:ids.orderIds, time:parsedTime(text),
