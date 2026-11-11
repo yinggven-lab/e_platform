@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { streamRun, applyAgentEvent, hasBusinessReply } from './agent/client.js';
+import {createTracePlayback} from './agent/orchestration-playback.js';
 import {trackDelivery,endDelivery,forgetDelivery} from './agent/delivery.js';
 import {runNoticeText} from '../shared/run-notices.js';
 import {
@@ -108,6 +109,12 @@ export default function useConversations(workspaceId) {
     const turnId = crypto.randomUUID(),
       createdAt = new Date().toISOString();
     const progress=update=>{const receivedAt=Date.now();setStreams(s=>({...s,[session.id]:{turnId,receivedAt,...update}}));};
+    let playback;
+    function showTrace(view){
+      if(view.mode!=='rules'){progress({view});return;}
+      playback??=createTracePlayback((frame,playing)=>progress({view:frame,playing}),controller.signal);
+      playback.update(view);
+    }
     progress({});
     patch(session.id, (s) => ({
       ...s,
@@ -122,7 +129,7 @@ export default function useConversations(workspaceId) {
     }));
     try {
       const path=options.retryOf?'/api/conversations/'+encodeURIComponent(session.id)+'/runs/'+encodeURIComponent(options.retryOf)+'/retry':'/api/agent/run';
-      await streamRun(path,options.retryOf?{}:{question:content,workspace:session.workspace,source:context?.kind==='dashboard'?'dashboard':'workbench',conversationId:session.id,
+      const end=await streamRun(path,options.retryOf?{}:{question:content,workspace:session.workspace,source:context?.kind==='dashboard'?'dashboard':'workbench',conversationId:session.id,
         ...(session.workspace==='local'&&context!==undefined?{context}:{})},
         (event,data)=>{
           if(event==='run'){
@@ -130,14 +137,15 @@ export default function useConversations(workspaceId) {
             // A failed run can have no assistant reply. Anchor it to the question.
             patch(session.id,s=>({...s,messages:s.messages.map(m=>m.id===turnId?{...m,runId:data.id}:m)}));
           }
-          else if(event==='orchestration')progress({view:data});
-          else if(event==='done'&&data.orchestration)progress({view:data.orchestration});
+          else if(event==='orchestration')showTrace(data);
+          else if(event==='done'&&data.orchestration)showTrace(data.orchestration);
           else if(event==='notice')notify(data.code);
           else if(event==='final'){
             if(hasBusinessReply(data))patch(session.id,s=>applyAgentEvent(s,turnId,event,data,createdAt));
             else {forgetDelivery(data.id);restoreDraft();}
           }
         },controller.signal);
+      if(end?.orchestration?.mode==='rules')await playback.finished;
     } catch (error) {
       if(!controller.signal.aborted){
         endDelivery(session.id,'disconnected');
@@ -150,6 +158,7 @@ export default function useConversations(workspaceId) {
         if(options.retryOf)patch(session.id,s=>({...s,messages:s.messages.filter(m=>m.id!==turnId||m.runId)}));
       }
     } finally {
+      playback?.stop();
       if (requests.current.get(session.id) === controller) {
         requests.current.delete(session.id);
         patch(session.id,s=>({...s,busy:false}));

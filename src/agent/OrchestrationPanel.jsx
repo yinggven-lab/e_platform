@@ -27,11 +27,23 @@ export function PanelToggle({open,onClick,buttonRef}){
   return <button ref={buttonRef} type="button" className="orch-toggle" aria-label={label} title={label} aria-expanded={open} aria-controls="chat-orchestration" onClick={onClick}><Icon size={16}/></button>;
 }
 
+function ReplayTime({replay,measured}){
+  const [tick,setTick]=useState(()=>performance.now());
+  useEffect(()=>{
+    const id=setInterval(()=>setTick(performance.now()),100);
+    return ()=>clearInterval(id);
+  },[]);
+  const elapsed=Math.min(replay.span??Infinity,Math.max(0,tick-replay.start));
+  const seconds=ms=>(ms/1000).toFixed(1);
+  return <span title={measured==null?'本节点的演示用时':'本步实测耗时：'+duration(measured)}>
+    演示 {seconds(elapsed)}{replay.span!=null&&' / '+seconds(replay.span)} 秒</span>;
+}
+
 function Timeline({view,now,interrupted}){
   const [expanded,setExpanded]=useState(null);
   return <ol className="orch-timeline" aria-label="本轮业务步骤">{view.nodes.map((n,i)=>{
     const [Icon,label]=kinds[n.kind],open=expanded===n.id,current=n.state==='running';
-    const elapsed=current?(now==null?null:(n.durationMs||0)+(since(n.startedAt,now)||0)):n.durationMs;
+    const elapsed=current&&now!=null?(n.durationMs||0)+(since(n.startedAt,now)||0):n.durationMs;
     const stateText=current&&interrupted?'中断前进行中':states[n.state];
     const detail=n.note||(n.capability?'本轮实际调用的'+(n.kind==='tool'?'工具。':'业务 Skill。'):n.kind==='route'?(n.destination?'处理路径：'+n.destination:'正在判断这轮问题的处理方式。'):'本轮实际执行的业务步骤。');
     return <li key={n.id} className={'orch-step '+n.state+' orch-'+n.kind}>
@@ -42,7 +54,7 @@ function Timeline({view,now,interrupted}){
           {n.destination&&<span className="orch-destination">{n.destination}</span>}
           {n.sections?.length>0&&<span className="orch-source-preview">{n.sections[0]}{n.sections.length>1&&' 等 '+n.sections.length+' 段'}</span>}
           <span className="orch-step-meta"><span className="orch-kind">{label}</span>
-            {elapsed!=null&&<span>{duration(elapsed)}</span>}
+            {n.replay&&!interrupted?<ReplayTime replay={n.replay} measured={n.durationMs}/>:elapsed!=null&&<span title="本步实测耗时">{duration(elapsed)}</span>}
             {['running','failed','stopped'].includes(n.state)&&<b>{stateText}</b>}
           </span></span>
         <ChevronDown className="orch-chevron" size={13} aria-hidden="true"/>
@@ -62,12 +74,13 @@ function Contents({turn,sessionId,stream,busy,latest,onLatest}){
   const [tick,setNow]=useState(Date.now);
   const interruption=stream?.turnId===turn?.id&&stream?.interruption||runNoticeText[turn?.connectionNotice];
   const lost=view?.status==='RUNNING'&&!working&&!!interruption;
-  const now=lost?(stream?.turnId===turn?.id?stream.interruptedAt:null):Math.max(tick,stream?.receivedAt||0);
+  const playing=working&&stream?.playing;
+  const now=playing?null:lost?(stream?.turnId===turn?.id?stream.interruptedAt:null):Math.max(tick,stream?.receivedAt||0);
   useEffect(()=>{
-    if(view?.status!=='RUNNING'||lost)return;
+    if(view?.status!=='RUNNING'||lost||playing)return;
     const timer=setInterval(()=>setNow(Date.now()),350);
     return ()=>clearInterval(timer);
-  },[view?.status,lost]);
+  },[view?.status,lost,playing]);
   useEffect(()=>{
     if(!path||error||data?.status!=='RUNNING')return;
     const id=setTimeout(reload,1800);return ()=>clearTimeout(id);
@@ -82,7 +95,7 @@ function Contents({turn,sessionId,stream,busy,latest,onLatest}){
   }
   const running=view.status==='RUNNING',failed=view.nodes.find(n=>n.state==='failed');
   const current=view.nodes.findLast(n=>n.state==='running');
-  const top=lost?'连接中断':statuses[view.status]||'已结束';
+  const top=lost?'连接中断':playing?'演示回放中':statuses[view.status]||'已结束';
   const total=running?(now==null?null:since(view.startedAt,now)):view.durationMs;
   const calls=[['tool','Tool'],['skill','Skill']].flatMap(([kind,label])=>{
     const count=view.nodes.filter(n=>n.kind===kind).length;return count?[label+' '+count+' 次']:[];
@@ -94,7 +107,7 @@ function Contents({turn,sessionId,stream,busy,latest,onLatest}){
     <p role="status">{lost?'显示中断前最后收到的步骤。':running&&current?'当前步骤：'+current.title:failed?'卡在：'+failed.title:running?'正在衔接下一步':outcome||calls||view.route||'本轮处理记录'}</p>
     {!latest&&<small>{turn.question}</small>}
   </div>
-  {view.nodes.length?<Timeline view={view} now={now} interrupted={lost}/>:empty('没有步骤明细','这次运行没有留下可展示的业务步骤。')}
+  {view.nodes.length?<Timeline view={view} now={now} interrupted={lost}/>:!running&&empty('没有步骤明细','这次运行没有留下可展示的业务步骤。')}
   </>;
 }
 

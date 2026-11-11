@@ -104,5 +104,5 @@ export function chatOrchestration(run,documentTitle=()=>null){
   const route=nodes.find(n=>n.kind==='route')?.destination||(steps.some(s=>s.type==='planner')?routes.planner:run.workspace==='coze'?'Coze 云端工作流':null);
   const status=run.status==='SUCCESS'&&states.length&&states.every(t=>t.status==='NO_DATA')?
     (states.every(t=>t.presentation?.answer?.emptyResult)?'EMPTY':'NO_DATA'):run.status;
-  return {id:run.id,status,route,startedAt:run.createdAt,durationMs:live?null:run.durationMs,nodes};
+  return {id:run.id,mode:run.provider==='mock'?'rules':'live',status,route,startedAt:run.createdAt,durationMs:live?null:run.durationMs,nodes};
 }

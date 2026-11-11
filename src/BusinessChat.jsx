@@ -124,6 +124,8 @@ function Message({ message, onOpen, onAsk, busy, active, onInspect, inspected, s
 }
 export default function BusinessChat({ chat, active, onOpen }) {
   const { active: session, send, choose } = chat;
+  // The durable answer is already saved if the visitor reloads mid-replay.
+  const replayRun=session.busy&&chat.activeStream?.playing?chat.activeStream.view.id:null;
   const compactView=useCompactOrchestration(),[panelPreference,setPanelPreference]=useState(null),[selection,setSelection]=useState(null);
   const turns=useMemo(()=>questionTurns(session.messages),[session.messages]);
   const latest=turns.at(-1);
@@ -215,7 +217,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
             </span>
           </div>
         )}
-        {session.messages.map((message) => (
+        {session.messages.filter(m=>!(replayRun&&m.role==='assistant'&&m.runId===replayRun)).map((message) => (
           <Message
             key={message.id}
             message={message}

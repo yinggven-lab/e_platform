@@ -108,9 +108,6 @@ export default function App({workspaceId}) {
           onDelete={chat.remove}
         />
         <div className="sidebar-bottom">
-          {!coze && (
-            <Link className="admin-entry" to="/ops">运营中心 <span>↗</span></Link>
-          )}
           <button type="button" className="profile" aria-label={workspaceName+'，'+switchLabel} title={switchLabel}
             disabled={hostedWorkspace}
             onClick={()=>{chat.switchWorkspace();setGuide(false);navigate('chat');}}>

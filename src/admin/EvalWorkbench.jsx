@@ -17,7 +17,7 @@ function Overview({summary,status,select}){
     {label:'待复核',value:count(by?.REVIEW),hint:'还需人工判断',icon:Clock,filter:'REVIEW'},
   ];
   return <div className="ev-metrics" aria-label="评测概况"><div className="ev-metric ev-metric-all">
-    <span>评测数量<Activity size={16}/></span><strong>{count(summary?.evaluationCount)}</strong><small>已执行的用例次数 · 不含真实会话</small>
+    <span>评测数量<Activity size={16}/></span><strong>{count(summary?.evaluationCount)}</strong><small>已执行的用例次数</small>
   </div>{cards.map(({label,value,hint,icon:Icon,filter})=>
     <button key={label} className={'ev-metric ev-metric-'+(filter||'all')} aria-pressed={status===filter} onClick={()=>select(filter)}>
       <span>{label}<Icon size={16}/></span><strong>{value}</strong><small>{hint}</small></button>)}
