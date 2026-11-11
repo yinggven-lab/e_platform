@@ -20,7 +20,7 @@ export function createApp({ askOptions, hosted = false } = {}) {
     }
     next();
   });
-  app.use(['/api/admin/prompts','/api/admin/preview','/api/admin/rag'], express.json({ limit: '1mb' }));
+  app.use(['/api/admin/prompts','/api/admin/preview','/api/admin/rag','/api/planner/preview'], express.json({ limit: '1mb' }));
   app.use('/api', express.json({ limit: '32kb' }));
   if(hosted){
     app.post('/api/admin/model{/:action}',(_req,res)=>res.status(403).json({error:'公网访客工作区使用内置规则计算，不接入外部模型密钥。'}));

@@ -11,6 +11,7 @@ import {savedCalibrations} from './score-calibration.js';
 import {caseLibrary} from './case-library.js';
 import {caseResultKey} from './eval-history.js';
 import {assessSample,sampleMetric} from './sample-accuracy.js';
+import {assessRoutes,routeCounts} from '../eval/routing-accuracy.js';
 import {environment} from './ops-context.js';
 import {providerConfig} from './provider.js';
 
@@ -158,12 +159,14 @@ function caseRows(store,policy,links){
       json_extract(s.value,'$.error') error,json_extract(s.value,'$.unverified') unverified,json_extract(s.value,'$.reason') reason,
       json_extract(s.value,'$.incident') incident,
       json_extract(s.value,'$.runId') runId,json_extract(s.value,'$.runIds') runIds,
-      s.value->>'executed' executed, s.value->>'revision' resultRevision, c.value->>'revision' caseRevision,
+      coalesce(s.value->>'executed',s.value->>'runId' IS NOT NULL OR json_array_length(s.value,'$.events')>0) executed,
+      s.value->>'revision' resultRevision, c.value->>'revision' caseRevision,
       (SELECT json_group_array(json_extract(a.value,'$.data.requestId')) FROM json_each(s.value,'$.events') a
         WHERE json_extract(s.value,'$.runId') IS NULL AND json_extract(a.value,'$.event')='answer' AND json_type(a.value,'$.data.requestId')='text') requestIds,
       coalesce(json_extract(s.value,'$.durationMs'),json_extract(s.value,'$.ms')) durationMs,
       json_extract(c.value,'$.name') caseName,json_extract(c.value,'$.type') type,json_extract(c.value,'$.category') caseCategory,
       json_extract(c.value,'$.sourceRunId') sourceRunId,json_extract(c.value,'$.tags') caseTags,
+      json_extract(c.value,'$.measurement.routes') expectedRoutes,
       json_array_length(c.value,'$.turns') turnCount,
       (SELECT json_group_array(json_object('label',json_extract(k.value,'$.label'),'pass',json_extract(k.value,'$.pass'),
        'optional',json_extract(k.value,'$.optional'),'method',json_extract(k.value,'$.method'),'dimension',json_extract(k.value,'$.dimension')))
@@ -175,7 +178,7 @@ function caseRows(store,policy,links){
       const turnRuns=parse(r.runIds);
       const record=resultRow({...r,id:r.batchId,name:r.batchName,caseStatuses:parse(r.caseStatuses)},{...r,incident:parse(r.incident,null),runIds:turnRuns,pass:bool(r.pass),blockingItems:parse(r.blockingItems),rubricDimensions:parse(r.rubricDimensions)},
         {name:r.caseName,type:r.type,category:r.caseCategory,sourceRunId:r.sourceRunId,tags:parse(r.caseTags),turnCount:r.turnCount},side,checks,links,reviewIds(r.runId,turnRuns,parse(r.requestIds)));
-      rows.push({...record,turnRuns,sequence:r.sequence,caseRevision:r.caseRevision,
+      rows.push({...record,turnRuns,expectedRoutes:parse(r.expectedRoutes),sequence:r.sequence,caseRevision:r.caseRevision,
         evaluatorHash:r.evaluatorHash,environmentFingerprint:r.environmentFingerprint,
         matchingRevision:!!r.resultRevision&&r.resultRevision===r.caseRevision,executed:r.executed===1});
     }
@@ -206,7 +209,7 @@ function recordPage(store,records,policy){
       issues.get(recordId).push(step);
     }
   }
-  return records.map(({checks:_checks,marks:_marks,votes:_votes,turnRuns:_turnRuns,sequence:_sequence,matchingRevision:_match,caseRevision:_version,executed:_ran,
+  return records.map(({checks:_checks,marks:_marks,votes:_votes,turnRuns:_turnRuns,expectedRoutes:_routes,sequence:_sequence,matchingRevision:_match,caseRevision:_version,executed:_ran,
     evaluatorHash:_evaluator,environmentFingerprint:_environment,...row})=>({...row,stepIssues:issues.get(row.id)||[]}));
 }
 
@@ -234,13 +237,18 @@ function accuracySummary(store,rows,heads,suite,term,policy) {
   }
   const group = () => ({hit:0,miss:0,pending:0,total:0,samples:[]});
   const stats = {suite,scope:group(),refusal:group()};
+  const routes = [];
   for (const head of heads) {
     const item = suiteCase(head,suite);
     if (!item) continue;
     const metric = sampleMetric(item.expectedBehavior);
-    if (!metric) continue;
     const row = latest.get(caseResultKey(suite,item.id,item.revision));
     if (term && ![item.id,item.name,item.question,item.category,...(item.tags||[]),row?.batchName,...(row?recordTags(row):[])].some(v=>v?.toLowerCase().includes(term))) continue;
+    const annotated=row?{...item,measurement:{routes:row.expectedRoutes}}:item;
+    for(const turn of assessRoutes(annotated,row&&{...row,runIds:row.turnRuns},store,policy)){
+      routes.push({caseId:item.id,name:item.name||item.question,recordId:row?.id||null,...turn});
+    }
+    if (!metric) continue;
     const run = row?.runId && row.status!=='ERROR' ? store.get('agent_runs',row.runId) : null;
     const visible = run?.source==='evaluation' && run.policyVersion===policy ? run : null;
     const result = assessSample(item,row,visible);
@@ -252,7 +260,7 @@ function accuracySummary(store,rows,heads,suite,term,policy) {
   for (const counts of [stats.scope,stats.refusal]) {
     counts.rate = counts.total && !counts.pending ? counts.hit/counts.total : null;
   }
-  return stats;
+  return {...stats,route:{...routeCounts(routes),samples:routes}};
 }
 
 export function evaluationRecords(store,{source,status,suite,q='',page='1'}={},options={}){
@@ -284,7 +292,8 @@ export function evaluationRecords(store,{source,status,suite,q='',page='1'}={},o
   const filtered=scoped.filter(r=>!status||r.status===status).sort(order);
   const pages=Math.max(1,Math.ceil(filtered.length/pageSize)),current=Math.min(p,pages);
   const accuracy=accuracySummary(store,eligible,heads,qualityScope,term,policy);
-  return {summary:{total:scoped.length,bySource,byStatus,quality,accuracy},total:filtered.length,page:current,pages,pageSize,
+  const evaluationCount=matching.filter(r=>r.source==='evaluation'&&r.executed&&(!suite||r.suite===suite)).length;
+  return {summary:{evaluationCount,bySource,byStatus,quality,accuracy},total:filtered.length,page:current,pages,pageSize,
     items:recordPage(store,filtered.slice((current-1)*pageSize,current*pageSize),policy)};
 }
 

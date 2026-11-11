@@ -1,4 +1,5 @@
 import { explainMetric, rules } from './metrics.js';
+import {emptyRecords} from './query-outcomes.js';
 
 // Shared by the offline interpreter and literal coverage checks. The model
 // still chooses the purpose for expressions that do not have an explicit cue.
@@ -25,8 +26,9 @@ export function presentAnswer({ metricIds = [], ruleIds = [], methods = {}, inte
 }
 
 const format = (value, unit) => `${new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(value)}${unit}`;
+const missingMetric=column=>column.label+(column.unit==='%'?'没有足够的有效数据可计算比率':'取数不完整，无法给出数值');
 function changeInMetric(column, current, previous) {
-  if(!Number.isFinite(current))return column.label+'暂无法计算';
+  if(!Number.isFinite(current))return missingMetric(column);
   const value=column.label+'为 '+format(current,column.unit);
   if(!Number.isFinite(previous))return value+'，缺少可比的前期数据';
   const delta=current-previous;
@@ -48,6 +50,7 @@ function salesExplanation(effects,delta) {
 function groupedResult(result,plan,numeric){
   if(plan.dimensions.length!==1||numeric.length!==1||result.truncated)return '';
   const dimension=plan.dimensions[0],column=numeric[0];
+  if(!Number.isFinite(result.totals[column.key]) || result.rows.some(r=>!Number.isFinite(r[column.key])))return '';
   const groups=result.rows.filter(r=>r[dimension]!=null&&Number.isFinite(r[column.key])).sort((a,b)=>b[column.key]-a[column.key]);
   if(!groups.length)return '';
   const name=id=>result.columns.find(c=>c.key===id)?.label||id;
@@ -62,9 +65,13 @@ export function presentQueryResult(result, plan, {correctPremise=false,summaryMe
   const numeric = result.columns.filter(c => c.type === 'number' && summaryMetrics.includes(c.key));
   const compare=plan.intent==='performance'||plan.intent==='attribution';
   const summary = numeric.map(c => compare?changeInMetric(c,result.totals[c.key],result.previousTotals?.[c.key]):
-    result.totals[c.key] == null ? `${c.label}暂无法计算` : `${c.label}为 ${format(result.totals[c.key], c.unit)}`).join('，');
+    !Number.isFinite(result.totals[c.key]) ? missingMetric(c) : `${c.label}为 ${format(result.totals[c.key], c.unit)}`).join('，');
   let content=(plan.dimensions.length?'整体':'')+summary+'。';
   if(!compare&&plan.dimensions.length)content=groupedResult(result,plan,numeric)||content;
+  if(plan.dimensions.length){
+    const gaps=result.rows.filter(row=>numeric.some(c=>!Number.isFinite(row[c.key])));
+    if(gaps.length)content+=' 未取得完整数值的分组：'+gaps.slice(0,4).map(r=>plan.dimensions.map(k=>r[k]).join(' / ')).join('、')+(gaps.length>4?'等 '+gaps.length+' 组':'')+'。';
+  }
   if(plan.intent==='attribution' && result.rows.length) {
     const delta=result.totals.sales_amount-result.previousTotals?.sales_amount;
     const cause=summaryMetrics.includes('sales_amount')?salesExplanation(result.salesEffects,delta):'';
@@ -72,9 +79,11 @@ export function presentQueryResult(result, plan, {correctPremise=false,summaryMe
     content=(correctPremise?'实际查到的':'')+content+'\n\n'+cause+unknown;
   }
   return presentAnswer({
-    ...result, metricIds: plan.metrics, methods: plan.methods,intent:compare?plan.intent:'result',
-    content: result.rows.length ? content
-      : '没有查到符合条件的记录，可以换个时间或查询对象。',
+    ...result,kind:numeric.some(c=>Number.isFinite(result.totals[c.key]) || result.rows.some(r=>Number.isFinite(r[c.key])))?'result':'no_data',
+    emptyResult:!result.rows.length&&!result.missingData,
+    metricIds: plan.metrics, methods: plan.methods,intent:compare?plan.intent:'result',
+    content: result.rows.length ? content : result.missingData ||
+      emptyRecords+'所选范围的'+(numeric.map(c=>c.label).join('、')||'指标')+'没有可返回的数值。',
     hideChart: !plan.dimensions.length, detailTitle: '分组明细',
   });
 }

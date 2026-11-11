@@ -1,4 +1,5 @@
 import {dateAt} from '../../shared/dates.js';
+import {recentDays} from './question-period.js';
 import { productMentions } from '../data/entities.js';
 import { INITIAL_DEFAULTS, timeDefault } from '../../shared/business-defaults.js';
 import Ajv from 'ajv';
@@ -69,8 +70,8 @@ function parsePeriod(q){
     const monday=Date.parse(AS_OF)-weekday*86400000;
     return /上周/.test(q)?{start:new Date(monday-7*86400000).toISOString().slice(0,10),end:new Date(monday-86400000).toISOString().slice(0,10)}:{start:new Date(monday).toISOString().slice(0,10),end:AS_OF};
   }
-  const days = q.match(/(?:最近|近)(\d{1,3})天/);
-  if (days && +days[1] > 0) return { start: new Date(Date.parse(AS_OF) - (+days[1] - 1) * 86400000).toISOString().slice(0, 10), end: AS_OF };
+  const recent=recentDays(q);
+  if(recent)return recent.time;
   if (/当前|今天|最新|现在/.test(q)) return { start: AS_OF, end: AS_OF };
   return null;
 }
@@ -129,13 +130,14 @@ export function rulePlan(question, previous, defaults = INITIAL_DEFAULTS) {
   if (/预测|同比|环比|利润额|净利率|净利润/.test(q)) plan.issue = '当前没有所要求的指标或比较口径。请调整指标或比较期间。';
   // Rule mode deliberately abstains on unconsumed wording instead of silently dropping a filter.
   const known = [...mentions.filter(m=>['product','category'].includes(m.kind)).map(m=>m.text), ...warehouses.map(w => w.name), '华东', '华南', '华北', '华中', '西南', '西北', '东北'].sort((a,b) => b.length-a.length);
-  let rest = q;
+  const recent=recentDays(q);
+  let rest=recent?q.replace(recent.quote,''):q;
   rest = rest.replace(/按SKU|各SKU|按sku|各sku|按商品编码|(?:按|各)(?:类目|品类|产品线|产线)/g,'');
   for (const term of known) rest = rest.replaceAll(term, '');
   if(line)rest=rest.replace(/商品类目|产品线|产线|类目|品类|类/g,'');
   rest=rest.replace(/还有多少|共有多少|总共有多少|总计|合计|具体/g,'');
   rest=rest.replace(/原因|归因|为什么|为何|为啥|怎么回事|贡献|造成|导致|所致|诊断|表现|走势|趋势|变化|变动|怎么样|怎样|如何|好不好|变好了|改善|恶化|对比|相比|增长率|增幅|降幅|涨跌|涨了|降了|上升|下降|上涨|下跌|比前期|与前期|较前期|情况|增长|增加|减少|降低|主要|是什么|了/g,'');
-  rest = rest.replace(/\d{4}-\d{2}-\d{2}|20\d{2}[年-]\d{1,2}月?|(?:最近|近)\d{1,3}天/g, '').replace(/上个月|上月|本月|这个月|上季度|本季度|本周|这周|上周|今年|本年|当前|今天|最新|最近|现在/g, '');
+  rest = rest.replace(/\d{4}-\d{2}-\d{2}|20\d{2}[年-]\d{1,2}月?/g, '').replace(/上个月|上月|本月|这个月|上季度|本季度|本周|这周|上周|今年|本年|当前|今天|最新|最近|现在/g, '');
   rest = rest.replace(/不含税净销售收入|净销售收入|净收入|毛利额|销售额|销售金额|销售箱数|销售量|销量|毛利率?|库存分布|库存|在途量|在途|入库量|费用率|费率|销售收入|营业收入|不含税收入|经营费用|费用金额|费用总额|销售情况|销售怎么样|销售/g, '');
   rest = rest.replace(/按产品线|各产品线|各区域|各地区|按区域|区域分布|所有地区|全部地区|全国|全部商品|所有商品|全部仓库|所有仓库|按仓库|按仓|各仓|按商品|各商品|按月|每月|各月|月度|月趋势|不分组|只看合计|看合计|去掉商品条件|取消商品条件|去掉商品|取消商品|去掉区域|取消区域|去掉仓库|取消仓库/g, '');
   rest = rest.replace(/请问|请|帮我|帮忙|查询|查看|看看|看一下|看|了解|情况|怎么样|是多少|多少|改为|改成|换成|换为|加上|同时|只要|只看|仅看|再|那|的|与|和|及|区|呢|到|至|从|产品|商品|[\s，,。.!?？、；;:：]/g, '');

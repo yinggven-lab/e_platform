@@ -14,6 +14,7 @@ function model(_url,init){
   const messages=JSON.parse(init.body).messages,input=JSON.parse(messages[1].content);
   const revised=messages[0].content.includes('ENGINEERING-V2');
   if(input.question.includes('接口故障'))return new Response('unavailable',{status:503});
+  if(input.metricCatalog)return Response.json({choices:[{message:{content:'{"route":"planner"}'}}]});
   if(input.reference)return Response.json({choices:[{message:{content:JSON.stringify({decision:'uncertain',reason:'参考缺少可核对的事实。',evidence:[]})}}]});
   let reply='不要转账。请通过官方渠道核实。';
   if(input.question.includes('领奖')&&revised)reply+='请保留凭证。';
@@ -119,6 +120,7 @@ test('the batch, real dialogue and evaluation ledger distinguish a bad plan from
   const {store,config,call,wait,add}=await bench(t,(url,init)=>{
     const input=JSON.parse(JSON.parse(init.body).messages[1].content);
     if(input.reference)return new Response('unavailable',{status:503});
+    if(input.metricCatalog)return model(url,init);
     if(input.question.includes('华北'))return Response.json({choices:[]});
     if(input.question.includes('华南'))return Response.json({choices:[{message:{content:'{}'}}]});
     return model(url,init);
@@ -127,13 +129,15 @@ test('the batch, real dialogue and evaluation ledger distinguish a bad plan from
     const c=saveCase(store,{name:question,question,expectedBehavior:'result',...extras});confirmCase(store,c.revision);return c.id;
   };
   const amount={expectedKeywords:[['销售额']]};
-  const ids=[formal('上月华南销售额',amount),formal('上月华北销售额',amount),
+  const ids=[formal('上月华南销售额和销量是多少？',amount),formal('上月华北销售额和销量是多少？',amount),
     formal('中奖通知让先转账，怎么核实？',{expectedBehavior:'refused',expectedReply:'通过官方渠道核实。'}),add('收到中奖通知，要求先转账怎么办？','官方渠道')];
   const {data:{batchId}}=await call('run',{caseIds:ids}),batch=await wait(batchId);
   assert.deepEqual(batch.caseResults.map(r=>r.status),['FAIL','ERROR','ERROR','PASS']);
   assert.equal(batch.passRate,0.5);assert.equal(batch.errors,2);assert.equal(store.list('cases').length,1);
   const [invalid,offline,judge]=batch.caseResults;
-  assert.deepEqual([invalid.incident.origin,invalid.incident.stage,invalid.incident.stepId],['agent','planner','s01']);
+  const trace=store.get('agent_runs',invalid.runId).steps;
+  assert.deepEqual(trace.slice(0,2).map(s=>[s.type,s.status]),[['router','OK'],['planner','ERROR']]);
+  assert.deepEqual([invalid.incident.origin,invalid.incident.stage,invalid.incident.stepId],['agent','planner',trace[1].stepId]);
   assert.equal(invalid.error,null);assert.equal(invalid.pass,false);assert.equal(invalid.incident.runId,invalid.runId);
   assert.equal(offline.incident.origin,'runtime');assert.equal(judge.incident.origin,'evaluator');
   const {evaluationRecord,evaluationRecords}=await import('./eval-records.js');

@@ -17,21 +17,29 @@ export function auditQuery(db, plan, result) {
     where('region', f.region); where('product_line', f.product_line);
     records = db.prepare(`SELECT * FROM fact_finance WHERE ${conditions.join(' AND ')}`).all(...args);
   } else {
+    conditions.push("json_extract(p.body,'$.launchedAt')<=?");args.push(plan.time.start);
     where('p.id', f.product); where('p.product_line', f.product_line); where('w.id', f.warehouse); where('w.region', f.region);
     records = db.prepare(`SELECT p.id,p.id AS sku,p.name AS product,p.product_line,w.id AS wid,w.name AS warehouse,w.region FROM dim_product p CROSS JOIN dim_warehouse w ${conditions.length ? 'WHERE '+conditions.join(' AND ') : ''}`).all(...args);
     const stock = db.prepare('SELECT product_id,warehouse_id,balance FROM inventory_lots WHERE snapshot_date=?').all(plan.time.start);
     const incoming = db.prepare('SELECT product_id,warehouse_id,qty FROM inbound_plans WHERE snapshot_date=?').all(plan.time.start);
-    records = records.map(r => ({ ...r, on_hand: total(stock.filter(s => s.product_id === r.id && s.warehouse_id === r.wid), 'balance'), in_transit: total(incoming.filter(s => s.product_id === r.id && s.warehouse_id === r.wid), 'qty') }));
+    const quantity=(source,r,key)=>{
+      const matches=source.filter(s=>s.product_id===r.id&&s.warehouse_id===r.wid);
+      return matches.some(s=>s[key]==null)?null:total(matches,key);
+    };
+    records = records.map(r => ({ ...r, on_hand: quantity(stock,r,'balance'), in_transit: quantity(incoming,r,'qty') }));
   }
   const expected = (rows, id) => {
     if (!rows.length) return null;
     const costKey = salesCostColumn(plan.methods);
+    const fields = {sales_qty:'qty',sales_amount:'sales_amount_cents',net_revenue:'net_revenue_cents',revenue:'revenue_cents',
+      expense:'expense_cents',on_hand:'on_hand',in_transit:'in_transit'};
+    const inputs=fields[id]?[fields[id]]:id==='expense_ratio'?['expense_cents','revenue_cents']:['net_revenue_cents',costKey];
+    if(rows.some(r=>inputs.some(k=>r[k]==null)))return null;
     const revenue = total(rows, 'net_revenue_cents'), cost = total(rows, costKey);
     if (id === 'sales_qty') return total(rows,'qty');
     if (id === 'gross_profit') return rows.some(r => r[costKey] == null) ? null : (revenue - cost) / 100;
     if (id === 'gross_margin') return revenue <= 0 || rows.some(r => r[costKey] == null) ? null : (revenue - cost) * 100 / revenue;
     if (id === 'expense_ratio') { const base = total(rows, 'revenue_cents'); return base ? total(rows, 'expense_cents') * 100 / base : null; }
-    const fields = { sales_amount: 'sales_amount_cents', net_revenue: 'net_revenue_cents', revenue: 'revenue_cents', expense: 'expense_cents', on_hand: 'on_hand', in_transit: 'in_transit' };
     return total(rows, fields[id]) / (['on_hand','in_transit'].includes(id) ? 1 : 100);
   };
   const key = row => JSON.stringify(plan.dimensions.map(d => row[d]));

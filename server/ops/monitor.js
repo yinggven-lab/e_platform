@@ -20,7 +20,7 @@ export function runMonitor(store, query = {}) {
   if (end && start && end < start) throw new Error('结束日期不能早于开始日期。');
   if (!Number.isSafeInteger(page) || page < 1 || page > 100000) throw new Error('页码无效。');
   const status=query.status||'';
-  if(status&&!statuses.has(status))throw new Error('运行结果筛选无效。');
+  if(status&&status!=='pending-support'&&!statuses.has(status))throw new Error('运行结果筛选无效。');
 
   const filters = ["r.kind='agent_runs'", "json_extract(r.body,'$.policyVersion')=?", "json_extract(r.body,'$.archivedAt') IS NULL", "COALESCE(json_extract(r.body,'$.source'),'')!='evaluation'"];
   const params = [workspacePolicy(store).version];
@@ -38,7 +38,8 @@ export function runMonitor(store, query = {}) {
       json_extract(r.body,'$.status') status, json_extract(r.body,'$.createdAt') createdAt,
       json_extract(r.body,'$.durationMs') durationMs,
       COALESCE(json_extract(r.body,'$.riskResult.level'),json_extract(r.body,'$.plan.risk.level'),'unknown') riskLevel,
-      json_extract(r.body,'$.handoff.at') handoff, json_extract(r.body,'$.handoff.previousStatus') previousStatus
+      json_extract(r.body,'$.handoff.at') handoff, json_extract(r.body,'$.handoff.previousStatus') previousStatus,
+      json_extract(r.body,'$.supportRequest.kind') supportKind
     FROM records r WHERE ${where} ORDER BY createdAt DESC, r.rowid DESC`).all(...params);
   const summary = {total:rows.length, finished:0, successes:0, handoffs:0, timed:0};
   const levels = new Map();
@@ -63,7 +64,7 @@ export function runMonitor(store, query = {}) {
     groups.get(key).count++;
   }
   const offset = (page - 1) * pageSize;
-  const filtered=status?rows.filter(row=>row.status===status):rows;
+  const filtered=status==='pending-support'?rows.filter(row=>row.supportKind&&!row.handoff):status?rows.filter(row=>row.status===status):rows;
   return {
     observed:{...observed,sql:{count:sql.ok,total:sql.ok+sql.failed,percent:percent(sql.ok,sql.ok+sql.failed)}},
     summary:{...summary, successRate:percent(summary.successes, summary.finished),

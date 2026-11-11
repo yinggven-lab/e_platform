@@ -18,7 +18,8 @@ const order = { anyOf: [object({ orderId: text, status: { const: 'not_found' } }
   shipments: records, allocations: records, deliveries: records, failures: records, limitations: strings,
 })] };
 const quantities = object({ physical: qty, onHand: qty, frozen: qty, reserved: qty, unreserved: qty, inTransit: qty });
-const supply = { anyOf: [object({ sku: text, status: {const:'not_found'} }), object({
+const supply = { anyOf: [object({ sku: text, status: {const:'not_found'} }),
+  object({sku:text,name:text,unit:text,status:{const:'incomplete'},warehouses:records,missingWarehouses:{...strings,minItems:1,uniqueItems:true},reason:text}), object({
   sku: text, status: {const:'found'}, name: text, unit: text, specification: text, warehouses: records, totals: quantities, limitations: strings,
 })] };
 export const businessToolDefinitions = [

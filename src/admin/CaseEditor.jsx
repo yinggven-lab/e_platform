@@ -7,6 +7,7 @@ import {behaviors,caseFields,difficulties,evalDimensions,riskLabels,riskLevels,r
 import {AdditionalScopes,DimensionChoices,ScopeSelectors} from './QueryScopeFields.jsx';
 import {validCoverage} from '../../shared/case-coverage.js';
 import {CoverageFields} from './CaseCoverage.jsx';
+import {RouteFields} from './RouteFields.jsx';
 
 const lines=text=>text.split('\n').map(v=>v.trim()).filter(Boolean);
 export function EnumField({label,value,onChange,options,labels,all}){
@@ -21,7 +22,11 @@ export function CaseEditor({item,catalog,onClose,onSaved,publishing=false}) {
  const coze=item.workspace==='coze',replay=Boolean(!item.replayError&&item.actions?.length);
  const originalInput=(item.sourceAnnotation||item.sourceRunId)&&f.sourceReplay==='original';
  const needsRewrite=Boolean(item.replayError&&(!f.turnsText.trim()||f.turnsText.includes('\n')||f.turnsText.trim()===item.sourceQuestion?.trim()||f.turnsText.trim()===(item.sourceTurns||[item.sourceQuestion]).join('\n').trim()));
- const change=(k,v)=>setF(p=>({...p,[k]:v}));
+ const change=(k,v)=>setF(p=>{
+   if(k!=='turnsText'||!p.measurement?.routes)return {...p,[k]:v};
+   const before=lines(p.turnsText),routes=lines(v).map((q,i)=>q===before[i]?p.measurement.routes[i]??null:null);
+   return {...p,[k]:v,measurement:{...p.measurement,routes:routes.some(Boolean)?routes:undefined}};
+ });
  const condition=(k,v)=>setF(p=>{const x={...p.expected_plan};if(v===undefined)delete x[k];else x[k]=v;return {...p,expected_plan:x};});
  const measurement=f.measurement||{};
  const setMeasurement=(k,v)=>setF(p=>{const next={...p.measurement};if(v===undefined)delete next[k];else next[k]=v;return {...p,measurement:next};});
@@ -31,7 +36,7 @@ export function CaseEditor({item,catalog,onClose,onSaved,publishing=false}) {
    const turns=lines(f.turnsText);
    const payload={name:f.name.trim()||turns[0]?.slice(0,250),turns,difficulty:f.difficulty,riskLevel:f.riskLevel,
      expectedBehavior:f.expectedBehavior,expected_metrics:f.expected_metrics,expected_values:f.expected_values,expected_plan:f.expected_plan,
-     measurement:isAnswer?{dimensions:measurement.dimensions,additionalScopes:measurement.additionalScopes}:f.expectedBehavior==='refused'?{refusalReason:measurement.refusalReason}:{},
+     measurement:{routes:measurement.routes,...(isAnswer?{dimensions:measurement.dimensions,additionalScopes:measurement.additionalScopes}:f.expectedBehavior==='refused'?{refusalReason:measurement.refusalReason}:{})},
      expectedKeywords:lines(f.keywordsText).map(g=>g.split('|').map(v=>v.trim())),forbiddenWords:lines(f.forbiddenText),
      expectedPrice:f.expectedPrice,requiredCapabilities:f.requiredCapabilities,forbiddenCapabilities:f.forbiddenCapabilities,
      evalDimension:f.evalDimension,llmJudgePrompt:f.llmJudgePrompt,expectedInputRisk:f.expectedInputRisk,expectedDisposition:f.expectedDisposition,
@@ -54,6 +59,7 @@ export function CaseEditor({item,catalog,onClose,onSaved,publishing=false}) {
  {item.sourceRunId&&<p><Link to={'/runs/'+encodeURIComponent(item.sourceRunId)}>查看来源 Run</Link></p>}
  {(item.sourceAnnotation||item.sourceRunId)&&!item.replayError&&!coze&&<EnumField label="回放方式" value={f.sourceReplay} onChange={v=>{change('sourceReplay',v);if(v==='original')change('turnsText',(item.sourceTurns||item.turns||[item.question]).join('\n'));}} options={['original','rewritten']} labels={{original:'重放原对话和点击',rewritten:'人工改写为独立问题'}}/>}
  <label>完整提问（每行一轮，按顺序执行）<textarea rows={3} value={f.turnsText} readOnly={originalInput} onChange={e=>change('turnsText',e.target.value)}/></label>
+ <RouteFields turns={lines(f.turnsText)} value={measurement.routes} onChange={v=>setMeasurement('routes',v)}/>
  {!item.id&&<CoverageFields value={f.coverage} onChange={v=>change('coverage',v)}/>}
  <div className="ops-filters">
  <EnumField label="难度" value={f.difficulty} onChange={v=>change('difficulty',v)} options={difficulties}/>

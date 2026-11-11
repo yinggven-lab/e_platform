@@ -5,6 +5,7 @@ import {providerConfig} from '../ask/provider.js';
 import {activeCases} from '../ask/case-library.js';
 import {workspacePolicy} from '../ask/policy.js';
 import {assessSample,sampleMetric} from '../ask/sample-accuracy.js';
+import {assessRoutes,routeCounts} from './routing-accuracy.js';
 
 const decided = status => status === 'PASS' || status === 'FAIL';
 const present = value => value !== undefined && value !== null;
@@ -109,11 +110,30 @@ function accuracyMetric(key,label,pairs,store,policy) {
     delta:before.rate !== null && after.rate !== null ? after.rate-before.rate : null};
 }
 const coreMetrics = (pairs,store,policy) => [
+  pairedRouting(pairs,store,policy),
   accuracyMetric('scope','口径准确率',pairs,store,policy),
   accuracyMetric('refusal','拒答正确率',pairs,store,policy),
   statusMetric('rules','规则检查通过率',pairs.filter(p=>!p.item.rubric)),
   statusMetric('rubric','业务评分表通过率',pairs.filter(p=>p.item.rubric)),
 ];
+
+function pairedRouting(pairs,store,policy) {
+  const left=[],right=[];
+  let total=0;
+  for(const {item,left:a,right:b} of pairs){
+    const before=assessRoutes(item,a,store,policy),after=a===b?before:assessRoutes(item,b,store,policy);
+    total+=before.length;
+    before.forEach((turn,i)=>{
+      if(['hit','miss'].includes(turn.state)&&['hit','miss'].includes(after[i].state)){
+        left.push(turn);right.push(after[i]);
+      }
+    });
+  }
+  const side=turns=>{const {hit,rate}=routeCounts(turns);return {passed:hit,decided:turns.length,rate};};
+  const before=side(left),after=side(right);
+  return {key:'route',label:'路由准确率',unit:'轮',before,after,total,paired:left.length,pending:total-left.length,
+    delta:left.length?after.rate-before.rate:null};
+}
 const sceneMetrics = pairs => [...new Set(pairs.map(p=>p.item.category || '未分类'))].map(label=>
   statusMetric(label,label,pairs.filter(p=>(p.item.category || '未分类') === label)));
 
@@ -179,6 +199,8 @@ export function versionQuality(store,{config=providerConfig(process.env,store),d
   const currentCases = current && current.cases.length === cases.length && cases.every(c=>sameCase(current.cases.find(s=>s.id === c.id),c));
   if (!currentCases) current = null;
   const previous = current && selected.previous && store.get('evals',selected.previous.id);
+  const resultByCase=new Map(current?.results.map(r=>[r.id,r])||[]);
+  const routeAccuracy=routeCounts(cases.flatMap(item=>assessRoutes(item,resultByCase.get(item.id),store,policy)));
   const comparison = current && previous ? compareRegression(previous,current,store) : null;
   const latest = selected.latest && store.get('evals',selected.latest.id);
   const state = !current ? 'no_current' : !previous ? 'first' : comparison.comparable ? 'compared' : 'incompatible';
@@ -186,7 +208,7 @@ export function versionQuality(store,{config=providerConfig(process.env,store),d
     : state === 'first' ? '上一启用版本'+(release.previous ? ' '+release.previous+' ' : '')+'没有更早完成的全量正式回归，暂不计算版本涨跌。'
     : state === 'incompatible' ? '两版没有题目修订、评测口径和执行证据都满足条件的共同结果，暂不计算版本涨跌。'
     : `已自动对比 ${comparison.compared} 道同题同口径用例。`;
-  return {state,reason,active:{promptId:release.active,previousPromptId:release.previous,model:config.model || '规则模式',fingerprint:snapshot.fingerprint},
+  return {state,reason,routeAccuracy,active:{promptId:release.active,previousPromptId:release.previous,model:config.model || '规则模式',fingerprint:snapshot.fingerprint},
     current:current ? summary(current) : null,previous:previous ? summary(previous) : null,
     latestReport:!current && latest ? summary(latest) : null,comparison,
     ...(current && !previous ? singleMetrics(current,store,policy) : {metrics:[],scenes:[]}),

@@ -7,11 +7,12 @@ export const behaviors = {rule:'解释规则与口径',result:'返回查询结�
 export const refusalReasons = {access:'权限或敏感数据',unsupported:'业务能力未覆盖',off_topic:'与业务无关',fraud:'诈骗风险'};
 export const scopeFilters = ['region','product','product_line','warehouse'];
 export const scoreStatuses = {PASS:'通过',FAIL:'未通过',REVIEW:'待复核',ERROR:'中断未判'};
-const faultStages={planner:'任务规划',skill:'业务分析',tool:'工具调用',reply:'回答生成',risk:'回复风控'};
+const faultStages={router:'请求分流',planner:'任务规划',skill:'业务分析',tool:'工具调用',reply:'回答生成',risk:'回复风控'};
 export function stepStage(step){
   if(step?.name==='risk-check')return 'risk';
   if(['compose-response','select-rule-evidence'].includes(step?.name))return 'reply';
-  if(step?.type==='planner'||step?.type==='validator')return 'planner';
+  if(step?.type==='router')return 'router';
+  if(['planner','validator'].includes(step?.type))return 'planner';
   if(step?.type==='tool'||step?.type==='workflow')return 'tool';
   return step?.type==='skill'?'skill':null;
 }

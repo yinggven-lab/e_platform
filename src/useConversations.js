@@ -26,6 +26,8 @@ export default function useConversations(workspaceId) {
   const [saveError, setSaveError] = useState("");
   const [actionError, setActionError] = useState("");
   const [notices,setNotices]=useState([]);
+  // Live steps belong to the sidebar, not to the messages saved in local storage.
+  const [streams,setStreams]=useState({});
   const notice=notices[0];
   useEffect(()=>{
     if(!notice)return;
@@ -69,11 +71,18 @@ export default function useConversations(workspaceId) {
       const response=await workspaceFetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
       if(!response.ok)throw new Error();
       setState((s) => removeConversation(s, id));setActionError('');
+      setStreams(s=>{const next={...s};delete next[id];return next;});
     }catch{setActionError('未能删除这段对话，请重试。');}
   }
   function choose(kind) {
     if (active.busy) return;
     send(({ 'demo-order': '查询订单', 'product-supply': '查询商品供给', analysis: '有什么值得关注的经营问题' })[kind], { context: null });
+  }
+  function retry(runId){
+    const session=latest.current.sessions.find(s=>s.id===latest.current.activeId);
+    const question=session.messages.find(m=>m.role==='user'&&m.runId===runId);
+    if(!question)throw new Error('当前对话里找不到原问题。');
+    return send(question.content,{retryOf:runId},session);
   }
   async function send(text, options = {}, session = latest.current.sessions.find(
       (s) => s.id === latest.current.activeId,
@@ -92,17 +101,19 @@ export default function useConversations(workspaceId) {
       setNotices(queue=>[...queue,item]);
     };
     const restoreDraft=()=>{
-      if(context===undefined)patch(session.id,s=>s.draft?s:{...s,draft:content});
+      if(context===undefined&&!options.retryOf)patch(session.id,s=>s.draft?s:{...s,draft:content});
     };
     const controller = new AbortController();
     requests.current.set(session.id, controller);
     const turnId = crypto.randomUUID(),
       createdAt = new Date().toISOString();
+    const progress=update=>{const receivedAt=Date.now();setStreams(s=>({...s,[session.id]:{turnId,receivedAt,...update}}));};
+    progress({});
     patch(session.id, (s) => ({
       ...s,
       title: !s.customTitle && s.title === "新对话" ? content.slice(0, 24) : s.title,
       updatedAt: createdAt,
-      draft: "",
+      draft: options.retryOf?s.draft:"",
       busy: true,
       messages: [
         ...s.messages,
@@ -110,10 +121,17 @@ export default function useConversations(workspaceId) {
       ],
     }));
     try {
-      await streamRun('/api/agent/run',{question:content,workspace:session.workspace,source:context?.kind==='dashboard'?'dashboard':'workbench',conversationId:session.id,
+      const path=options.retryOf?'/api/conversations/'+encodeURIComponent(session.id)+'/runs/'+encodeURIComponent(options.retryOf)+'/retry':'/api/agent/run';
+      await streamRun(path,options.retryOf?{}:{question:content,workspace:session.workspace,source:context?.kind==='dashboard'?'dashboard':'workbench',conversationId:session.id,
         ...(session.workspace==='local'&&context!==undefined?{context}:{})},
         (event,data)=>{
-          if(event==='run')trackDelivery(data.id,data.deliveryToken,session.id);
+          if(event==='run'){
+            trackDelivery(data.id,data.deliveryToken,session.id);
+            // A failed run can have no assistant reply. Anchor it to the question.
+            patch(session.id,s=>({...s,messages:s.messages.map(m=>m.id===turnId?{...m,runId:data.id}:m)}));
+          }
+          else if(event==='orchestration')progress({view:data});
+          else if(event==='done'&&data.orchestration)progress({view:data.orchestration});
           else if(event==='notice')notify(data.code);
           else if(event==='final'){
             if(hasBusinessReply(data))patch(session.id,s=>applyAgentEvent(s,turnId,event,data,createdAt));
@@ -123,8 +141,13 @@ export default function useConversations(workspaceId) {
     } catch (error) {
       if(!controller.signal.aborted){
         endDelivery(session.id,'disconnected');
+        const code=Object.hasOwn(runNoticeText,error.code)?error.code:'CONNECTION_FAILED';
+        const interruptedAt=Date.now();
+        setStreams(s=>({...s,[session.id]:{...s[session.id],turnId,interruptedAt,interruption:runNoticeText[code]}}));
+        patch(session.id,s=>({...s,messages:s.messages.map(m=>m.id===turnId?{...m,connectionNotice:code}:m)}));
         if(!seen.size)notify(error.code);
         restoreDraft();
+        if(options.retryOf)patch(session.id,s=>({...s,messages:s.messages.filter(m=>m.id!==turnId||m.runId)}));
       }
     } finally {
       if (requests.current.get(session.id) === controller) {
@@ -136,12 +159,14 @@ export default function useConversations(workspaceId) {
   return {
     state,
     active,
+    activeStream:streams[active.id],
     notice,
     saveError: actionError||saveError,
     create, startExample,
     rename: (id, title) => setState((s) => renameConversation(s, id, title)),
     remove,
     choose,
+    retry,
     send,
     select: (id) => setState((s) => selectConversation(s,id)),
     switchWorkspace: () => setState(s=>switchWorkspace(s,s.sessions.find(x=>x.id===s.activeId).workspace==='local'?'coze':'local')),

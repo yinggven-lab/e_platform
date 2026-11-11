@@ -53,7 +53,7 @@ function SkillEditor({ skill, tools, onDirty, onSaved, onBusy, notice }) {
           <input type="checkbox" checked={draft.requiredTools.includes(tool.id)} onChange={e => change('requiredTools', e.target.checked ? [...draft.requiredTools, tool.id] : draft.requiredTools.filter(id => id !== tool.id))}/>
           <span>{tool.name}<small><code>{tool.id}</code></small></span><EnabledDot enabled={tool.enabled}/><Link to={'/tools?tool=' + tool.id}>查看工具</Link>
         </label>)}</fieldset>
-        <label>skill.md<textarea className="skill-prompt" spellCheck={false} required rows={22} maxLength={8000} value={draft.systemPrompt} onChange={e => change('systemPrompt', e.target.value)}/></label>
+        <label>此 Skill 的业务指令<textarea className="skill-prompt" spellCheck={false} required rows={22} maxLength={8000} value={draft.systemPrompt} onChange={e => change('systemPrompt', e.target.value)}/></label>
         <p className="admin-muted">{draft.systemPrompt.length} / 8000 字符 · 保存前创建版本快照，再原子更新 Markdown 文件。</p>
         <label>变更说明 changeNote<input required maxLength={300} value={changeNote} onChange={e=>setChangeNote(e.target.value)}/></label>
         {dirty && <p className="admin-muted">有未保存修改，请保存或放弃后再切换 Skill。</p>}

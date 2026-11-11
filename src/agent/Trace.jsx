@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { sourceName } from '../ask/answer-display.js';
+import {routingStepName} from '../../shared/ask-stages.js';
+import { StepInputOutput } from './StepPayload.jsx';
 const labels={RUNNING:'执行中',OK:'完成',SUCCESS:'成功',NO_DATA:'无数据',PARTIAL:'部分完成',NEEDS_INPUT:'待补充',ERROR:'错误',BLOCKED:'未执行',DEGRADED:'未完成',HANDOFF:'已标记人工接管'};
 export const statusLabel=s=>labels[s]||s;
 const names={ask:'指标查询工作流','demo-order':'订单事实查询','product-supply':'商品供给查询','rule-consultation':'规则与指标口径问答',skills:'经营分析',safety:'风险回应',off_topic:'非业务问题',handoff:'人工处理',cancel:'查询已结束',composite:'组合查询'};
@@ -24,13 +27,19 @@ function RetrievalTrace({output, selection}) {
         <td>{p.keywordRank??'未入围'}</td><td>{p.vectorRank??'未入围'}</td><td>{chosen?(chosen.has(p.id)?'已选用':'未选用'):'未记录'}</td></tr>)}</tbody></table>
   </details>;
 }
+function StepDetails({step}) {
+  const [open,setOpen]=useState(false);
+  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>查看输入与输出</summary>
+    {open&&<>{step.type&&<small>步骤类型：{step.type}</small>}<StepInputOutput step={step}/></>}
+  </details>;
+}
 export function Steps({steps=[],detail=false}){
   return <ol className="agent-steps">{steps.map(s=><li key={s.stepId} className={['ERROR','BLOCKED'].includes(s.status)?'agent-danger':''}>
-    <div><b>{s.taskId?s.taskId+' / ':''}{s.stepId}</b><span>{s.name}</span><small>{statusLabel(s.status)} · {s.durationMs} ms</small></div>
+    <div><b>{s.taskId?s.taskId+' / ':''}{s.stepId}</b><span>{s.type==='router'?routingStepName(s):s.name}</span><small>{statusLabel(s.status)} · {s.durationMs} ms</small></div>
     {s.error&&<p>{s.error}</p>}
     {detail&&s.name==='retrieve_rules'&&s.output?.retrieval&&<RetrievalTrace output={s.output}
       selection={steps.find(next=>next.taskId===s.taskId&&next.name==='select-rule-evidence'&&next.status==='OK')?.output}/>}
-    {detail&&<details><summary>查看输入与输出</summary><pre>{JSON.stringify({type:s.type,input:s.input,output:s.output,error:s.error},null,2)}</pre></details>}
+    {detail&&<StepDetails step={s}/>}
   </li>)}</ol>;
 }
 export function RiskBadge({risk}){

@@ -52,11 +52,13 @@ test('demo order details reconcile each line to the same persisted shipments and
     assert.ok((old.shipments||[]).every(s=>s.at.slice(0,10)<='2026-10-05'));
   }finally{db.close();store.close();}
 });
-test('all business query goals run through Planner and Validator over shared data',async()=>{
+test('fixed order and product queries use the same Validator and business data',async()=>{
   const store=new RuntimeStore(':memory:');
   try { for(const question of ['HRXC12345678','0104011001']) {
     const {run}=await collectRun(question,{store,config:{provider:'mock'}});
-    assert.deepEqual(run.steps.slice(0,2).map(s=>s.name),['planner','plan-validator']);
+    const prefix=question==='HRXC12345678'?['lookup_orders','plan-validator']:['offline-router','plan-validator'];
+    assert.equal(run.steps[0].output.route,question==='HRXC12345678'?'order':'supply');
+    assert.deepEqual(run.steps.slice(0,prefix.length).map(s=>s.name),prefix);
     assert.ok(run.steps.some(s=>['query_orders','query_product_supply'].includes(s.name)));
   }}finally{store.close();}
 });
@@ -72,7 +74,8 @@ test('demo HTTP uses the shared catalogue, enforces access and never contacts Co
     const catalog=await(await fetch(base+'/api/data/catalog')).json();
     assert.equal(answer.dataVersion,catalog.dataVersion);assert.equal(answer.asOf,AS_OF);assert.ok(answer.rows.every(l=>catalog.products.some(p=>p.id===l.sku_code)));
     store.put('settings','workspace_policy',{...DEFAULT_POLICY,groups:['inventory']});
-    const denied=await run(list.rows[0].id);assert.equal(denied.status,'DEGRADED');assert.match(denied.finalReply,/未开放/);assert.equal(denied.presentation.answer.kind,'refused');
+    const denied=await run(list.rows[0].id);assert.equal(denied.status,'DEGRADED');assert.match(denied.finalReply,/没有这项查询的权限/);
+    assert.equal(denied.presentation.answer.kind,'refused');assert.deepEqual(denied.presentation.answer.actions,['access']);
     assert.equal(called,false);
   }finally{server.closeAllConnections();await new Promise(r=>server.close(r));store.close();}
 });

@@ -33,7 +33,9 @@ const propose=(q,args,extra={})=>({contractVersion:PLANNING_CONTRACT_VERSION,rea
 test('published supply choices resume the exact field without a second model call and cannot be replayed',async t=>{
   const q='2026-10-24 滑动地区原料B的未占用库存';let modelCalls=0;
   const {ask,post,store}=await workbench(t,realProtocol,async(_url,req)=>{
-    const input=JSON.parse(JSON.parse(req.body).messages[1].content);modelCalls++;
+    const input=JSON.parse(JSON.parse(req.body).messages[1].content);
+    if(input.metricCatalog)return response({route:'planner'});
+    modelCalls++;
     assert.ok(input.operations.some(o=>o.id==='product_supply'));assert.equal(input.tools,undefined);
     return response(propose(q,{products:['原料B'],region:'滑动地区',asOf:'2026-10-24',quantities:['unreserved']}));
   });

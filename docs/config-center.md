@@ -1,6 +1,6 @@
 # 配置中心
 
-侧栏「配置中心」默认打开 Prompt，同时提供 Tool、Skill、Planner 和 RAG 页签。模型连接有独立入口。
+侧栏「配置中心」默认打开 Prompt，同时提供 Tool、Skill、路由与规划和 RAG 页签。模型连接有独立入口。
 
 ## RAG 知识与试问
 
@@ -8,7 +8,7 @@
 
 在原文旁点击「编辑」，或使用「新增文档」「新增章节」，可修改条款、别名、权限及关联口径。在一个章节内用 `### 规则名` 标出独立业务规则，条件、公式和例外放在所属规则下。没有子标题时，按独立自然段或明确编号的条款组织，普通换行保留。含共用前提的子条款一起检索和引用。某段连同标题超出向量模型输入时，预览会指明位置，保存时保留原生效配置。「检索设置」可调整每路召回段数、RRF 常数及选中段数。
 
-「提问并对比」的左栏始终是工作台当前版本，右栏优先使用未保存的草稿，没有草稿时使用上次生效版本。首次只有一个版本时，两栏共用同一次试问并标明相同。每栏直接展示回答、选中给模型的片段原文和其他召回原文；引用标记说明回答实际引用了哪些片段。同一片段的文字有改动时，两边会标出差异。展开明细可查检索得分、配置差异和引用出处。这里直接试跑规则检索与证据回答，工作台的自由提问还会经过 Planner。试问不写对话、运行、评测、用量或运营记录。
+「提问并对比」的左栏始终是工作台当前版本，右栏优先使用未保存的草稿，没有草稿时使用上次生效版本。首次只有一个版本时，两栏共用同一次试问并标明相同。每栏直接展示回答、选中给模型的片段原文和其他召回原文；引用标记说明回答实际引用了哪些片段。同一片段的文字有改动时，两边会标出差异。展开明细可查检索得分、配置差异和引用出处。这里直接试跑规则检索与证据回答，工作台会先匹配单号或调用 Router，再进入相应工作流或 Planner。试问不写对话、运行、评测、用量或运营记录。
 
 页面示例：[打开即见的知识目录](../evidence/rag-config-overview.jpg) · [同一条毛利预警在 20% 和 18% 草稿下的回答与引用](../evidence/rag-config-comparison.jpg)。
 
@@ -18,10 +18,11 @@
 
 | 模块 | 实际使用位置 |
 | --- | --- |
-| [Planner 规划](http://127.0.0.1:5173/admin/config/prompts?module=planner) | 自由提问使用[规划指令](../configs/agent-planner.md)。User 消息是原问题、服务端任务状态、权限、指标、商品及已授权业务操作目录及 JSON 契约；只返回 planning-v6 草案，Validator 检查后才执行。有效按钮已绑定原任务，不再让模型重猜意图。 |
-| [统一回复](http://127.0.0.1:5173/admin/config/prompts?module=answer) | [回答指令](../configs/ask-answer.md)只看 question、facts、knowledge；返回 paragraphs 中的事实 ID，由服务端使用原文组成正文。不能调用工具、更改范围、新算数字或生成按钮。 |
-| Skill 回复 | 将所选 Skill 的业务职责与它的输出契约一同展开。经营 Skill 收到 question、scope、facts、prior，只选择 summaryIds；安全回应收到 question、risk，只返回 reply。 |
-| 共用写作规范 | 提供自然期间、数值单位和证据边界等表达规则，供回答与 Skill 引用，不接收独立的模型请求。 |
+| [路由与规划 → Router 路由](http://127.0.0.1:5173/planner?module=router) | [路由指令](../configs/agent-router.md)根据原话、指标目录和会话判断取数、规则咨询或 Planner。“路由试问”使用当前编辑内容试判，保存后新请求使用新版本。 |
+| [路由与规划 → Planner 规划](http://127.0.0.1:5173/planner?module=planner) | 未命中固定工作流的自由提问使用[规划指令](../configs/agent-planner.md)。User 消息是原问题、服务端任务状态、权限、指标、商品及已授权业务操作目录及 JSON 契约；只返回 planning-v6 草案，Validator 检查后才执行。有效按钮已绑定原任务，不再让模型重猜意图。 |
+| [Prompt → 统一回复](http://127.0.0.1:5173/admin/config/prompts) | [回答指令](../configs/ask-answer.md)只看 question、facts、knowledge；返回 paragraphs 中的事实 ID，由服务端使用原文组成正文。不能调用工具、更改范围、新算数字或生成按钮。 |
+| [Skill → 共用回复模板](http://127.0.0.1:5173/skills?module=skill) | 将所选 Skill 的业务职责与它的输出契约一同展开。经营 Skill 收到 question、scope、facts、prior，只选择 summaryIds；安全回应收到 question、risk，只返回 reply。 |
+| [Skill → 共用写作规范](http://127.0.0.1:5173/skills?module=writing) | 提供自然期间、数值单位和证据边界等表达规则，供统一回复与 Skill 引用，不接收独立的模型请求。 |
 
 每个模块有独立 System prompt / User prompt。共用 User 规范默认空白，需要时可添加要求并引用运行时信息。本机 Prompt 不控制云端工作流；只有手动选择 Coze 时才执行原工作流。
 
@@ -35,7 +36,7 @@
 
 保存会在同一个 SQLite 事务内生成不可覆盖的版本并更新当前版本，不需要额外发布或灰度。所有新请求读取当前版本；执行中的请求冻结开始时的 Prompt 快照。RunRecord 保存 promptVersion 和 promptSnapshot，旧回答不重算。旧的发布 / 回滚 API 已移除。
 
-保存需要 expectedActive；页面版本落后时拒绝覆盖。历史配置保留用于回查，旧格式不能继续执行，也不会静默回退。
+每个编辑器只修改自己的模板。其他模块的内容只通过占位符引用，在只读的示例请求里展开。变更记录只列当前模块正文实际变化的版本；运行记录仍保留完整快照。保存需要 expectedActive；页面版本落后时拒绝覆盖。历史配置保留用于回查，旧格式不能继续执行，也不会静默回退。
 
 ## 占位符
 
@@ -53,7 +54,7 @@
 
 ## 模型连接与验证
 
-Planner 页管理可选 Skill / Tool 和 mandatoryCapabilities，并查看当前 Planner System / User 模板；模板正文仍在 Prompt 页编辑。预览使用与正式运行相同的业务目录、Schema、编译器与 Validator，展示业务提案和工具步骤，不执行 Skill 或业务 Tool。运行记录同时保存 planningContractVersion。配置版本与 Prompt 版本分别记录，正式 RunRecord 同时保存 plannerVersion / plannerSnapshot 和 promptVersion / promptSnapshot。必要风险检查不可移除；额外必要能力与工作流冲突时明确阻断。
+路由与规划页管理可选 Skill / Tool 和 mandatoryCapabilities，也直接维护 Router 与 Planner 的 System / User 模板。计划预览使用与正式运行相同的业务目录、Schema、编译器与 Validator，展示业务提案和工具步骤，不执行 Skill 或业务 Tool。运行记录同时保存 planningContractVersion。配置版本与 Prompt 版本分别记录，正式 RunRecord 同时保存 plannerVersion / plannerSnapshot 和 promptVersion / promptSnapshot。必要风险检查不可移除；额外必要能力与工作流冲突时明确阻断。
 
 Prompt 保存不再连带启用模型草稿。连接页仍先保存草稿并测试；「启用连接草稿」只接受与测试一致的真实连接，规则模式可单独确认启用。密钥不出现在公开接口或审计中。
 

@@ -100,7 +100,8 @@ test('topic boundaries preserve complete rules, common conditions and exact sour
 test('a rule turn publishes cited clauses with no warehouse SQL and rejects tampered source material',async t=>{
   const store=setup(t);
   const run=await executeRun({question:customer,source:'api'},{store,config:mock,observeSql:true});
-  assert.equal(run.plan?.route,'rule-consultation');assert.equal(run.status,'PARTIAL');assert.deepEqual(run.sqlCounts,{ok:0,failed:0});
+  assert.equal(run.plan?.route,'rule-consultation');assert.equal(run.status,'DEGRADED');assert.deepEqual(run.sqlCounts,{ok:0,failed:0});
+  assert.match(run.finalReply,/没有明确规定/);assert.match(run.finalReply,/哪款商品/);assert.doesNotMatch(run.finalReply,/公式回答数量问题/);
   const evidence=run.presentation.answer.ruleEvidence;
   assert.ok(evidence.claims.length && evidence.uncovered.length);
   assert.ok(evidence.claims.every(c=>c.sourceIds.every(id=>evidence.sources.some(s=>s.id===id&&s.excerpt.includes(c.statement)))));
@@ -116,7 +117,7 @@ test('a source about an external policy cannot settle an authorization question;
   const store=setup(t),args={question:approval,topic:'订单占用',reference:{kind:'rule',id:'inventory-reservation'}};
   const retrieved=await executeTool('retrieve_rules',args,{store});
   const nativeModel={...model,baseURL:'https://api.deepseek.com',model:'deepseek-flash'};
-  const result=await answerRule({...args,retrieved,config:nativeModel,fetchImpl:async(_url,init)=>{
+  const {evidence:result}=await answerRule({...args,retrieved,config:nativeModel,fetchImpl:async(_url,init)=>{
     const request=JSON.parse(init.body);
     assert.deepEqual(request.thinking,{type:'disabled'});
     const input=JSON.parse(request.messages[1].content);
@@ -135,9 +136,10 @@ test('knowledge read and JSON failures are technical notices and cannot masquera
   assert.equal(error.finalReply,'');assert.deepEqual(error.noticeCodes,['KNOWLEDGE_UNAVAILABLE']);
   const bad=await executeRun({question:customer},{store,config:model,fetchImpl:(_url,init)=>{
     const input=JSON.parse(JSON.parse(init.body).messages[1].content);
-    return completion(input.schema ? mockDraft({question:customer}) : '{');
+    return completion(input.metricCatalog ? {route:'rule'} : input.schema ? mockDraft({question:customer}) : '{');
   }});
   assert.equal(bad.finalReply,'');assert.deepEqual(bad.noticeCodes,['JSON_PARSE_FAILED']);
+  assert.ok(bad.steps.some(s=>s.name==='select-rule-evidence'&&s.status==='ERROR'));
 });
 
 test('draft evaluation replays the same rule task and retains its exact evidence',async t=>{

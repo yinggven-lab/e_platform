@@ -57,21 +57,22 @@ test('the admin preview reproduces the Planner, answer and business Skill messag
   const server=createApp({askOptions:{store,config:{provider:'mock'}}}).listen(0,'127.0.0.1');await once(server,'listening');
   t.after(async()=>{await new Promise(r=>server.close(r));store.close();});
   const {preview}=await (await fetch('http://127.0.0.1:'+server.address().port+'/api/admin/prompts')).json();
-  const question='上月华北销售额是多少？',config={provider:'openai-compatible',model:'fixture',baseURL:'https://model.invalid',key:'fixture'},calls=[];
+  const question='上月华北销售额表现怎么样？',config={provider:'openai-compatible',model:'fixture',baseURL:'https://model.invalid',key:'fixture'},calls=[];
   const fetchImpl=async(_,init)=>{
     const messages=JSON.parse(init.body).messages;calls.push(messages);
-    const i=JSON.parse(messages[1].content),v=i.schema?mockDraft({question}):i.facts?.[0]?.role?{paragraphs:[i.facts.map(f=>f.id)]}:{summaryIds:['F1']};
+    const i=JSON.parse(messages[1].content),v=i.metricCatalog?{route:'planner'}:i.schema?mockDraft({question}):i.facts?.[0]?.role?{paragraphs:[i.facts.map(f=>f.id)]}:{summaryIds:['F1']};
     return Response.json({choices:[{message:{content:JSON.stringify(v)}}]});
   };
   const run=await executeRun({question,conversationId:'prompt-contract'},{store,config,fetchImpl});
-  assert.equal(run.status,'SUCCESS',run.error);assert.equal(calls.length,2);
-  assert.deepEqual(calls[0],promptMessages('planner',prompt,{input:{...preview.planner,question}}));
-  const input=JSON.parse(calls[1][1].content);assert.deepEqual(Object.keys(input),['question','facts','knowledge']);
-  assert.equal(input.facts[0].text,run.finalReply);assert.deepEqual(calls[1],promptMessages('answer',prompt,{input}));
+  assert.equal(run.status,'SUCCESS',run.error);assert.equal(calls.length,3);
+  assert.deepEqual(calls[0],promptMessages('router',prompt,{input:{...preview.router,question}}));
+  assert.deepEqual(calls[1],promptMessages('planner',prompt,{input:{...preview.planner,question}}));
+  const input=JSON.parse(calls[2][1].content);assert.deepEqual(Object.keys(input),['question','facts','knowledge']);
+  assert.equal(input.facts[0].text,run.finalReply);assert.deepEqual(calls[2],promptMessages('answer',prompt,{input}));
   const skill=preview.skills.find(s=>s.id==='margin-diagnosis'),loaded=loadSkill(skill.id,{store}),facts=[{id:'F1',kind:'headline',text:'本期数据已核验。'}],scope={region:'华北'};
   await runSkill({loaded,plan:{scope},question,facts,prior:[],config,prompt,fetchImpl});
-  assert.deepEqual(calls[2],promptMessages('skill',prompt,{skill,input:{question,scope,facts,prior:[]}}));
-  assert.ok(calls[2][0].content.includes('"summaryIds"'));assert.doesNotMatch(calls[2][0].content,/"reply":/);
+  assert.deepEqual(calls[3],promptMessages('skill',prompt,{skill,input:{question,scope,facts,prior:[]}}));
+  assert.ok(calls[3][0].content.includes('"summaryIds"'));assert.doesNotMatch(calls[3][0].content,/"reply":/);
   assert.ok(preview.skills.find(s=>s.id==='risk-response').outputContract.includes('"reply"'));
 });
 test('save activates a durable version; runtime Skill receives latest rules and expanded User prompt',async t=>{

@@ -13,11 +13,12 @@ function Overview({summary,status,select}){
   const by=summary?.byStatus,quality=summary?.quality,base=quality?quality.passed+quality.failed:0;
   const qualityLabel=quality?.scope==='conversation'?'已判定对话':'当前版本'+(suiteLabels[quality?.scope]||'正式回归');
   const cards=[
-    {label:'记录总数',value:count(summary?.total),hint:'当前范围内的问答',icon:Activity,filter:''},
     {label:'未通过',value:count(by?.FAIL),hint:'已确认的产品问题',icon:CircleX,filter:'FAIL'},
     {label:'待复核',value:count(by?.REVIEW),hint:'还需人工判断',icon:Clock,filter:'REVIEW'},
   ];
-  return <div className="ev-metrics" aria-label="评测概况">{cards.map(({label,value,hint,icon:Icon,filter})=>
+  return <div className="ev-metrics" aria-label="评测概况"><div className="ev-metric ev-metric-all">
+    <span>评测数量<Activity size={16}/></span><strong>{count(summary?.evaluationCount)}</strong><small>已执行的用例次数 · 不含真实会话</small>
+  </div>{cards.map(({label,value,hint,icon:Icon,filter})=>
     <button key={label} className={'ev-metric ev-metric-'+(filter||'all')} aria-pressed={status===filter} onClick={()=>select(filter)}>
       <span>{label}<Icon size={16}/></span><strong>{value}</strong><small>{hint}</small></button>)}
     <div className="ev-metric ev-metric-PASS">

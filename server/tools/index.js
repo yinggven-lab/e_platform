@@ -54,7 +54,7 @@ export async function executeTool(id, input, { store = runtimeStore(), policy = 
   if (!tool.input(input)) throw new ToolError('INVALID_INPUT', '输入不符合工具要求，请按 schema 修正。', 400, schemaErrors(tool.input.errors));
   try {
     signal?.throwIfAborted();
-    const output = await tool.execute(input, { policy, database, store, rag });
+    const output = await tool.execute(input, { policy, database, store, rag, signal });
     signal?.throwIfAborted();
     assertToolEnabled(id, store);
     if (!tool.output(output)) throw new ToolError('INVALID_OUTPUT', '工具结果不符合输出 schema，本次未返回数据。', 500, schemaErrors(tool.output.errors));

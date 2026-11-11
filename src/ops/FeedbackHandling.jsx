@@ -5,8 +5,9 @@ import {executionStepName} from '../../shared/eval-diagnosis.js';
 import {api,dateText,useAction,useResource} from '../admin/api.js';
 import {LoadError} from '../admin/Admin.jsx';
 import {Diff} from './Improvements.jsx';
-import {IssueEditor} from './RepairTracking.jsx';
-import {repairLink} from './links.js';
+import IssueEditor from './IssueEditor.jsx';
+import {ProblemDiagnosis} from './AnnotationEvidence.jsx';
+import {feedbackLink,repairLink} from './links.js';
 
 function RelatedChanges({issueId}) {
   const changes = useResource('/api/improvements');
@@ -30,7 +31,7 @@ function RepairNote({issue}) {
   </>;
 }
 
-export function FeedbackRepair({feedback,editing,canEdit,onEdit,onCancel,onSaved}) {
+function FeedbackRepair({feedback,editing,onEdit,onCancel,onSaved}) {
   // The repair queue already applies the workspace and human-review rules.
   const catalog=useResource(feedback.caseId?'/api/admin/badcases'+(editing?'':'?feedbackId='+encodeURIComponent(feedback.id)):null);
   const issues=catalog.data?.items || [];
@@ -38,7 +39,7 @@ export function FeedbackRepair({feedback,editing,canEdit,onEdit,onCancel,onSaved
   const parent=issue?.parentId && issues.find(i=>i.id===issue.parentId);
   return <section className="ops-detail-step" aria-label="修复记录">
     <div className="ops-step-heading"><h3>实际修复</h3>
-      {issue && canEdit && <button type="button" onClick={onEdit}>编辑修复记录</button>}</div>
+      {issue && onEdit && !editing && <button type="button" onClick={onEdit}>编辑修复记录</button>}</div>
     {catalog.error ? <LoadError error={catalog.error} reload={catalog.reload}/> :
       feedback.caseId && !catalog.data ? <p role="status">正在读取修复记录…</p> :
       !issue && feedback.lifecycle?.archivedRepair ? <><small>历史修复记录</small><RepairNote issue={feedback.lifecycle.archivedRepair}/></> :
@@ -95,7 +96,7 @@ function CasePicker({feedback,refresh,onClose}){
   const eligible=cases.data.cases.filter(c=>c.enabled&&c.id!==feedback.lifecycle.case?.id&&!(c.active||c.draft)?.needsReview&&(c.active||c.draft)?.workspace!=='coze');
   return <form className="ops-link-case" onSubmit={e=>{e.preventDefault();void action.run(async()=>{
     await api('/api/admin/badcases/'+encodeURIComponent(feedback.caseId)+'/related-case',{caseId:id||null,expectedCaseId:old},undefined,'PATCH');
-    refresh(id?'已关联已有用例。':'已取消关联。');
+    refresh(id?'已关联已有用例。':'已取消关联。');onClose();
   });}}>
     <label>同类用例<select value={id} onChange={e=>setId(e.target.value)}><option value="">不关联</option>
       {eligible.map(c=><option key={c.id} value={c.id}>{c.id} · {(c.active||c.draft).name}</option>)}</select></label>
@@ -105,10 +106,10 @@ function CasePicker({feedback,refresh,onClose}){
   </form>;
 }
 
-export function FeedbackRegression({feedback,refresh}){
+function FeedbackRegression({feedback,refresh}){
   const [picking,setPicking]=useState(false);
   const {case:test,relatedCase,parentCase}=feedback.lifecycle;
-  const canLink=feedback.annotationVerdict==='defect'&&feedback.workspace!=='coze';
+  const canLink=refresh&&feedback.annotationVerdict==='defect'&&feedback.workspace!=='coze';
   return <section className="ops-detail-step" aria-label="回归结果">
     <div className="ops-step-heading"><h3>回归验证</h3>
       {canLink&&!picking&&<button onClick={()=>setPicking(true)}>{relatedCase?'更换同类用例':'关联已有用例'}</button>}</div>
@@ -117,4 +118,32 @@ export function FeedbackRegression({feedback,refresh}){
     {parentCase&&<CaseVerification test={parentCase} relation="主问题关联的用例"/>}
     {picking&&<CasePicker feedback={feedback} refresh={refresh} onClose={()=>setPicking(false)}/>}
   </section>;
+}
+
+export function FeedbackHandlingRecord({feedback}){
+  const progress=feedback.lifecycle;
+  if(!progress||!(feedback.annotationVerdict==='defect'||progress.archivedRepair||progress.case||progress.relatedCase||progress.parentCase))return null;
+  return <div className="ops-handling-steps"><FeedbackRepair feedback={feedback}/><FeedbackRegression feedback={feedback}/></div>;
+}
+
+export default function FeedbackHandling({issue,back,onReload}) {
+  const [editing,setEditing]=useState(false),[notice,setNotice]=useState('');
+  const source=useResource('/api/ratings?'+new URLSearchParams({vote:'down',...(issue.runId?{runId:issue.runId}:issue.requestId?{requestId:issue.requestId}:{})}));
+  const feedback=source.data?.items.find(f=>f.id===issue.feedbackId);
+  const mark=useResource(feedback?.annotationId?'/api/annotations/'+encodeURIComponent(feedback.annotationId):null);
+  const refresh=message=>{setNotice(message);setEditing(false);source.reload();onReload();};
+  return <><div className="ops-detail-toolbar"><Link to={back}>‹ 返回修复跟踪</Link>
+    <button disabled={editing} onClick={()=>{source.reload();mark.reload();onReload();}}>刷新详情</button></div>
+    {source.error?<LoadError error={source.error} reload={source.reload}/>:!feedback?<p>{source.data?'当前范围找不到这条反馈。':'正在读取修复详情…'}</p>:
+    <article className="admin-card ops-feedback-detail"><header><small>修复详情</small><h2>{feedback.question}</h2></header>
+      {notice&&<p role="status" className="admin-notice">{notice}</p>}
+      {feedback.annotationId&&<section className="ops-detail-step" aria-label="问题定位"><h3>问题定位</h3>
+        {mark.error?<LoadError error={mark.error} reload={mark.reload}/>:mark.data?.id===feedback.annotationId?<ProblemDiagnosis item={mark.data}/>:<p>正在读取标注…</p>}</section>}
+      <div className={'ops-handling-steps'+(editing?' is-editing':'')}>
+        <FeedbackRepair feedback={feedback} editing={editing} onEdit={()=>setEditing(true)} onCancel={()=>setEditing(false)} onSaved={()=>refresh('修复记录已更新。')}/>
+        <FeedbackRegression feedback={feedback} refresh={refresh}/></div>
+      <div className="ops-links"><Link to={feedbackLink(feedback.id)}>查看原始反馈</Link>
+        {feedback.annotationId&&<Link to={'/ops?'+new URLSearchParams({tab:'annotations',annotationId:feedback.annotationId})}>查看来源标注</Link>}</div>
+    </article>}
+  </>;
 }

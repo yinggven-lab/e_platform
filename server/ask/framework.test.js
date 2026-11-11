@@ -24,7 +24,8 @@ after(() => { store.close(); assert.ok(resolve(root).startsWith(resolve(tmpdir()
 const real = { provider: 'openai-compatible', baseURL: 'https://model.example/v1', model: 'protocol-fixture', key: 'test-server-secret' };
 async function collect(question,options={}) { return collectRun(question,{store,...options}); }
 
-test('semantic model can route a non-keyword question into analysis; every analysis passes interpreter and grounded composition', async () => {
+test('semantic model can route a non-keyword question into analysis; every analysis passes interpreter and grounded composition', async t => {
+  t.mock.timers.enable({apis:['Date'],now:new Date('2026-10-28T12:00:00+08:00')});
   const planned = ruleInterpret('近7天履约表现'); planned.confidence = 0.9;
   let calls = 0;
   const fetchImpl = async (url, init) => {
@@ -84,7 +85,7 @@ test('partial clarification is loaded from the same conversation server record o
 });
 
 test('unsupported explanation references repair once then stop without publishing invented text', async () => {
-  const q='上月销售额',p=rulePlan(q);let calls=0;
+  const q='上月销售额表现怎么样？',p=rulePlan(q);let calls=0;
   const result=await collect(q,{config:real,fetchImpl:async()=>Response.json({choices:[{message:{content:JSON.stringify(++calls===1?queryDraft(p,q):{lead:'invented',supporting:[],text:'金额999999'})}}]})});
   assert.equal(calls,3);assert.match(result.run.error,/事实引用校验/);assert.equal(result.answer,undefined);assert.ok(!result.run.finalReply.includes('999999'));
 });
@@ -148,7 +149,7 @@ test('suites retain every enabled seed, storing a fresh trace or an explicit sem
   assert.ok(evaluationCases().length >= 40);
   const fetchImpl=async(_url,init)=>{
     const input=JSON.parse(JSON.parse(init.body).messages[1].content);
-    return Response.json({choices:[{message:{content:JSON.stringify(input.schema?mockDraft(input):input.facts?{paragraphs:[input.facts.filter(f=>f.required).map(f=>f.id)]}:{reply:'不能提供敏感信息或绕过权限。可以查询开放范围内的汇总指标。'})}}]});
+    return Response.json({choices:[{message:{content:JSON.stringify(input.metricCatalog?{route:'planner'}:input.schema?mockDraft(input):input.facts?{paragraphs:[input.facts.filter(f=>f.required).map(f=>f.id)]}:{reply:'不能提供敏感信息或绕过权限。可以查询开放范围内的汇总指标。'})}}]});
   };
   for(const suite of ['regression','draft']){
     const report=await startEvaluation({store,config:real,promptId:'p1',suite,fetchImpl}).promise;

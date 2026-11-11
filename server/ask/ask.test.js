@@ -78,7 +78,7 @@ test('ambiguous question supports iterative clarification without losing explici
   assert.equal(planFor(answer.context).time.start, '2026-09-01');
 });
 
-test('inventory uses separate preaggregations, even with multiple lots AND inbound plans', () => {
+test('inventory keeps lots and inbound plans independent and never treats a missing quantity as zero', async () => {
   const path = join(temp, 'fanout.sqlite'); seedDatabase(path);
   const beforeDb=openWarehouse(path);const before=queryDatabase(beforeDb,rulePlan('当前原料B的库存分布与在途量'));beforeDb.close();
   const write = new DatabaseSync(path);
@@ -90,6 +90,20 @@ test('inventory uses separate preaggregations, even with multiple lots AND inbou
   const db = openWarehouse(path); const r = queryDatabase(db, rulePlan('当前原料B的库存分布与在途量')); db.close();
   assert.deepEqual(r.rows.find(x => x.warehouse === '华东仓'), { warehouse: '华东仓', on_hand: before.rows.find(x=>x.warehouse==='华东仓').on_hand+21, in_transit: before.rows.find(x=>x.warehouse==='华东仓').in_transit+16 });
   assert.deepEqual(r.totals, { on_hand: before.totals.on_hand+21, in_transit: before.totals.in_transit+16 });
+  const incomplete=new DatabaseSync(path);
+  try{
+    const plan=rulePlan('当前原料B的库存分布与在途量');
+    incomplete.prepare('UPDATE inbound_plans SET qty=NULL WHERE id=?').run('extra-plan-2');
+    const partial=queryDatabase(incomplete,plan);
+    assert.deepEqual(partial.totals,{on_hand:r.totals.on_hand,in_transit:null});
+    assert.ok(partial.validation.every(c=>c.passed));
+    const {answer}=await ask('2026-10-28华东仓原料B的合格库存和确认在途',undefined,{database:path});
+    assert.equal(answer.kind,'result');assert.match(answer.content,/缺少确认在途数量/);
+    assert.match(answer.content,/合格库存为 [\d.]+/);assert.doesNotMatch(answer.content,/确认在途为 (?:0|null)/);
+    incomplete.prepare('UPDATE inventory_lots SET balance=NULL WHERE id=?').run('extra-lot-1');
+    const missing=queryDatabase(incomplete,plan);
+    assert.match(missing.missingData,/华东仓.*完整库存快照/);assert.equal(missing.totals.on_hand,undefined);
+  }finally{incomplete.close();repository(path).close();}
 });
 
 test('expense ratio uses sums and reconciles finance revenue to sales, never mean of row ratios', () => {
@@ -113,6 +127,18 @@ test('zero revenue produces null ratios, not misleading zero percent', () => {
   const write = new DatabaseSync(path); write.exec("UPDATE fact_sales SET net_revenue_cents=0 WHERE date BETWEEN '2026-09-01' AND '2026-09-30'"); write.close();
   const db = openWarehouse(path); const r = queryDatabase(db, rulePlan('上月费用率')); db.close();
   assert.equal(r.totals.expense_ratio, null);
+});
+
+test('a missing amount in one source row cannot be published as the complete sum; other metrics stay available',()=>{
+  const path=join(temp,'incomplete-sales.sqlite');seedDatabase(path);
+  const plan=rulePlan('上月华东销售额和销量'),write=new DatabaseSync(path);
+  try{assert.equal(write.prepare('UPDATE fact_sales SET sales_amount_cents=NULL WHERE id=(SELECT id FROM fact_sales WHERE region=? AND date BETWEEN ? AND ? LIMIT 1)').run('华东',plan.time.start,plan.time.end).changes,1);}finally{write.close();}
+  const db=openWarehouse(path);
+  try{
+    const r=queryDatabase(db,{...plan,metrics:['sales_amount','sales_qty'],dimensions:[]});
+    assert.equal(r.totals.sales_amount,null);assert.ok(r.totals.sales_qty>0);
+    assert.ok(r.validation.every(c=>c.passed));
+  }finally{db.close();}
 });
 
 test('sensitive requests, raw SQL and forged query fields never execute', async () => {

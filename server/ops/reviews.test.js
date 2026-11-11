@@ -59,6 +59,7 @@ test('triage, repeat review and explicit publication reuse identities and freeze
   assert.equal((await http.call(path,'PATCH',{...spec,expectedUpdatedAt:mark.updatedAt})).status,409);
   const reviewed=await(await http.call(path,'PATCH',{...spec,expectedUpdatedAt:reopened.reviewToken})).json();
   assert.equal(reviewed.history[0].note,spec.note);
+  assert.deepEqual(reviewed.history[0].recheck,{at:reopened.reviewToken,reason:'复核地区'});
   assert.throws(()=>publish(request),/来源标注已变化/);
   const final={...request,sourceAnnotationUpdatedAt:reviewed.updatedAt};
   const published=publish(final);
@@ -153,6 +154,7 @@ test('review, export, reopen and promotion preserve evidence, while a changed wo
   store.put('settings','workspace_policy',{...DEFAULT_POLICY,version:'narrower',regions:['华东']});
   assert.equal(reviewVisible(store,store.get('cases',approved.caseId)),false);
   assert.equal((await http.call('/api/annotations/'+draft.id)).status,403);
+  assert.equal((await http.call('/api/ratings/'+encodeURIComponent(rating.id))).status,403);
   assert.deepEqual((await(await http.call('/api/annotations')).json()).items,[]);
   assert.deepEqual((await(await http.call('/api/ratings')).json()).items,[]);
   assert.ok(!(await(await http.call('/api/annotations/export')).text()).includes(approved.question));
@@ -213,4 +215,47 @@ test('feedback diagnosis cites this reply’s trace, separates the symptom from 
   assert.equal((await progress()).stage,'已确认问题');assert.equal(store.list('cases').length,1);
   await http.call('/api/feedback','POST',{runId:run.id,vote:'up'});
   assert.equal((await progress()).stage,'已撤回点踩');assert.equal(repairQueue(store)(store.get('cases',vote.caseId)),true);
+});
+
+test('feedback reads the decisions and trace from its original annotation; ordinary edits retain the prior evidence',async t=>{
+  const store=new RuntimeStore(':memory:'),run=seed(store);
+  store.put('agent_runs',run.id,{...run,steps:[{stepId:'region',type:'planner',name:'planner',input:{region:'华北'},output:{region:'华南'}}]});
+  const http=await open(store);t.after(()=>http.close());
+  const vote=await(await http.call('/api/feedback','POST',{runId:run.id,vote:'down'})).json();
+  const detail='/api/ratings/'+encodeURIComponent(vote.id),inbox='/api/feedback/'+encodeURIComponent(vote.id)+'/triage';
+  const get=async path=>{const res=await http.call(path);assert.equal(res.status,200);return res.json();};
+  const unreviewed=await get(detail);
+  assert.equal(unreviewed.annotation,null);assert.equal(unreviewed.steps[0].input.region,'华北');
+  assert.equal((await http.call(inbox,'POST',{action:'decline',reason:'x'.repeat(501)})).status,400);
+  await http.call(inbox,'POST',{action:'decline',reason:'先核对销售范围'});
+  const sent=await(await http.call(inbox,'POST',{action:'accept',reason:'发现两处地区不一致'})).json();
+  const path='/api/annotations/'+sent.annotationId;
+  assert.deepEqual((await get(detail)).triageHistory.map(({decision,reason})=>[decision,reason]),[['declined','先核对销售范围'],['accepted','发现两处地区不一致']]);
+  const first={status:'accepted',verdict:'defect',annotator:'初核',dimensions:scores,note:'规划选错地区',expectedAnswer:'使用华北数据',
+    problemType:'地区不符',diagnosis:{stage:'planner',stepId:'region',action:'核对地区'}};
+  const save=async body=>{const res=await http.call(path,'PATCH',body);assert.equal(res.status,200);return res.json();};
+  const original=await save(first);
+  assert.deepEqual(original.history||[],[]); // Automatically admitting the task did not create a judgment.
+  const updated=await save({expectedUpdatedAt:original.updatedAt,verdict:'meets_expectation',annotator:'复查人',note:'原答另有地区说明'});
+  const expectedHistory=[{...first,updatedAt:original.updatedAt}];
+  assert.deepEqual(updated.history,expectedHistory);
+  assert.equal((await save({expectedUpdatedAt:updated.updatedAt,note:updated.note})).updatedAt,updated.updatedAt);
+  assert.equal((await http.call(path,'PATCH',{expectedUpdatedAt:original.updatedAt,note:'过期表单'})).status,409);
+  assert.equal((await http.call(path,'PATCH',{verdict:'defect',diagnosis:{stage:'planner',stepId:'foreign'}})).status,400);
+  const [feedback,annotation]=await Promise.all([get(detail),get(path)]);
+  assert.equal(feedback.annotation.verdict,'meets_expectation');
+  assert.deepEqual(feedback.annotation.history,expectedHistory);assert.deepEqual(feedback.annotation.history,annotation.history);
+  assert.deepEqual(feedback.steps,annotation.steps);assert.equal(feedback.steps[0].id,expectedHistory[0].diagnosis.stepId);
+  await save({status:'pending',verdict:'insufficient_evidence',note:'还需要地区原始记录'});
+  await http.call('/api/feedback','POST',{runId:run.id,vote:'none'});
+  const withdrawn=await get(detail);
+  assert.equal(withdrawn.annotation.verdict,'insufficient_evidence');assert.equal(withdrawn.annotation.history.length,2);
+  const archive=await get(path);
+  assert.equal(archive.archived,true);assert.deepEqual(archive.history,withdrawn.annotation.history);
+  assert.ok((await get('/api/annotations')).items.some(m=>m.id===sent.annotationId&&m.archived));
+  assert.equal((await get('/api/annotations?status=pending')).items.length,0);
+  assert.equal((await http.call(path,'PATCH',{note:'已撤回的待办不能编辑'})).status,409);
+  const foreign={...store.get('annotations',sent.annotationId),feedbackId:'different-feedback'};
+  store.put('annotations',sent.annotationId,foreign);
+  assert.equal((await http.call(detail)).status,409);
 });

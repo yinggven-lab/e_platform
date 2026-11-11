@@ -15,6 +15,16 @@ export function collectFacts(tool,o,input,scope,all,task){
   const add=(text,kind='data',extra={})=>{
     if(!all.some(f=>f.kind===kind&&f.text===text&&f.scope===(extra.scope||factScope)))all.push({id:'F'+(all.length+1),tool,kind,text,scope:factScope,periodScope,...extra});
   };
+  const queryAnswer=tool==='query_database'?presentBusinessQuery(o,p,task?.request||''):null;
+  if(o.kind==='no_data' || queryAnswer?.kind==='no_data' || o.comparisons?.every(c=>c.current==null)){
+    const text=o.content||queryAnswer?.content||'没有取得可用于本期对比的销售和毛利数据，无法判断变化或原因。';
+    add(text,'headline',{missing:true});
+    return;
+  }
+  if(queryAnswer && p.metrics.some(id=>o.totals[id]==null)){
+    add(queryAnswer.content,'headline',{missing:true,comparisonPeriod:o.comparisonPeriod});
+    return;
+  }
   const brief=task&&diagnosticReply(task,o);
   if(o.comparisons)add(brief,'comparison',{comparisons:o.comparisons,businessBrief:true,diagnosis:true});
   for(const f of relevantFindings(task||{},o))add(f.statement,f.kind,{scope:f.scope,finding:f});
@@ -78,7 +88,7 @@ export function skillSummaryFacts(v,facts){
       && (!a.sales_cost||!b.sales_cost||a.sales_cost===b.sales_cost);
     // The explanation already interprets measurements for its own population.
     // Auxiliary queries remain in the evidence, even when the model selects them.
-    return [...new Set([...diagnoses,...[...fixed,...selected].filter(f=>!diagnoses.some(d=>sameScope(d.periodScope,f.periodScope)))])];
+    return [...new Set([...diagnoses,...[...fixed,...selected].filter(f=>f.missing||!diagnoses.some(d=>sameScope(d.periodScope,f.periodScope)))])];
   }
   return [...new Set([...fixed,...selected])];
 }

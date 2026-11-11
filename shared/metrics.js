@@ -34,6 +34,7 @@ export const metrics = {
     notes: ['先合计收入和成本，再计算比率，不平均各笔毛利率；净收入不大于零或成本缺失时不计算。', '成本对应已发货商品，不是原料价格；不含经营费用，成本明细不展示。'],
   },
   on_hand: {
+    aliases: ['合格库存', '现存库存', '库存量'],
     label: '合格现存库存', domain: 'inventory', unit: '箱', document: 'metric_inventory.md',
     formula: '合格现存库存 = Σ（符合销售效期要求批次的现存数量 − 冻结数量）',
     definition: '指定日期满足最低剩余保质期要求且未冻结的现存批次数量，未扣除订单占用。',
@@ -44,6 +45,7 @@ export const metrics = {
     notes: ['单位为箱；未扣除订单占用，不等于自由可售量。', '只统计所选日期的库存，不把不同日期的库存相加。'],
   },
   in_transit: {
+    aliases: ['确认在途', '在途量'],
     label: '确认待入库量', domain: 'inventory', unit: '箱', document: 'metric_inventory.md',
     formula: '确认待入库量 = 已确认且尚未入库的补货计划数量合计',
     definition: '所选日期已确认、尚未入库的补货计划量；不代表已装车或已发运。',
@@ -120,6 +122,7 @@ Object.assign(metrics, {
     notes: ['已补发订单不再属于当前积压，但历史履约未达标记录保留。'],
   },
   shortage_skus: {
+    aliases: ['缺货风险商品', '缺货商品', '供给缺口商品数'],
     label: '供给缺口商品', domain: 'operations', unit: '款',
     formula: '供给缺口商品数 = 去重计数（监测期内订单缺口量 > 0 或预计缺口量 > 0 的商品）',
     definition: '逐日对照合格库存、确认来货和需求，按仓库独立分配，不重复占用库存。',

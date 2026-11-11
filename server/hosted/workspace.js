@@ -3,6 +3,7 @@ import {dirname,join,relative,resolve,sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {zipSync,unzipSync} from 'fflate';
 import {RuntimeStore} from '../ask/runtime-store.js';
+import {defaultModules} from '../prompts/defaults.js';
 import {SkillRegistry} from '../skills/registry.js';
 
 // An archive is produced only on the server. The warehouse and model are
@@ -40,4 +41,27 @@ export function openWorkspace(archive){
     return {store,skillRegistry:new SkillRegistry(join(dir,'skills'),'configs/skills'),snapshot:()=>archiveWorkspace(dir),
       close(){try{store.close();}finally{rmSync(dir,{recursive:true,force:true});}}};
   }catch(error){rmSync(dir,{recursive:true,force:true});throw error;}
+}
+
+// A saved visitor workspace can outlive a release. Activate the product's
+// published defaults once for a new routing contract; older prompt versions,
+// conversations and evaluation evidence keep their original IDs.
+export async function loadHostedWorkspace(storage,path,seed){
+  for(let attempt=0; ;attempt++){
+    const saved=await storage.read(path);
+    const space=openWorkspace(saved?.bytes??seed);
+    try{
+      const {store}=space;
+      if(!saved||store.release()||store.get('hosted','evaluation')?.expiresAt>Date.now()){
+        return {space,etag:saved?.etag};
+      }
+      store.savePrompt({modules:defaultModules(),author:'产品发布',note:'启用当前路由契约的产品默认模板'},null);
+      const etag=await storage.write(path,space.snapshot(),saved.etag);
+      return {space,etag};
+    }catch(error){
+      space.close();
+      if(error.status!==409||attempt>0)throw error;
+      // Another tab may have activated this contract before our write.
+    }
+  }
 }

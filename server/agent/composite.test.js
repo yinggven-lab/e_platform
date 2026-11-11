@@ -28,7 +28,10 @@ test('an offline business branch cannot suppress independent results; an access 
   for(const code of ['ACCESS_DENIED','CHECK_FAILED']){
     const isolated=setup(t);
     const blocked=await run(isolated,tasks,{executeTool:(id,args,e)=>{if(id==='query_database')throw new ToolError(code,'工程验证：权限或数据检查失败',code==='ACCESS_DENIED'?403:422);return executeTool(id,args,e);}});
-    assert.ok(blocked.run.status!=='PARTIAL'&&!blocked.run.presentation?.answer);assert.doesNotMatch(blocked.run.finalReply,/HRXC0000031579|销售额为/);
+    assert.notEqual(blocked.run.status,'PARTIAL');
+    if(code==='ACCESS_DENIED')assert.deepEqual(blocked.run.presentation.answer.actions,['access']);
+    else assert.ok(!blocked.run.presentation?.answer);
+    assert.doesNotMatch(JSON.stringify([blocked.run.finalReply,blocked.run.presentation]),/HRXC0000031579|销售额为/);
   }
 });
 const protocol=(d,calls=[])=>async(_url,init)=>{const input=JSON.parse(JSON.parse(init.body).messages[1].content);calls.push(input.schema?'planner':'answer');return response(input.schema?d:{paragraphs:[input.facts.filter(f=>f.required).map(f=>f.id)]});};
@@ -60,6 +63,19 @@ test('dependencies bind actual ordered product arrays and warehouse after upstre
  assert.equal(r.run.steps.filter(s=>s.type==='planner').length,1);
 });
 
+test('a timed-out tool names both missing tasks and still publishes the verified independent result',async t=>{
+ const store=setup(t),tasks=[order('order','查订单 HRXC0000031579',['HRXC0000031579']),supply('stock','再查这些商品在该订单仓库的库存','order'),metric('sales','上月华东销售额')];
+ const {run:record,answer}=await run(store,tasks,{executeTool:(id,args,context)=>{
+   if(id==='query_orders')throw new DOMException('模拟工具超时','TimeoutError');
+   return executeTool(id,args,context);
+ }});
+ assert.equal(record.status,'PARTIAL');assert.equal(record.riskResult.allowed,true);
+ assert.match(record.finalReply,/2,493,742\.66/);assert.match(record.finalReply,/2 项未返回/);assert.match(record.finalReply,/前项超时，本项未执行/);
+ assert.doesNotMatch(record.finalReply,/未查询到符合条件|该订单已|订单已发货/);
+ assert.equal(answer.details.length,1);assert.equal(answer.details[0].answer.totals.sales_amount,2493742.66);
+ assert.deepEqual(answer.actions,['retry']);assert.ok(!record.steps.some(s=>s.name==='compose-response'));
+});
+
 test('cycle, unknown tasks, unsupported paths, invented dependency quotes and overwritten literal fields never execute',async t=>{
  const store=setup(t);
  for(const mutate of [ts=>ts[0].dependsOn=['stock'],ts=>ts[1].dependsOn=['missing'],ts=>ts[1].bindings[0].output='__proto__.secret',ts=>ts[1].bindings[0].quote='不在问题中的依赖',ts=>ts[1].arguments.products=['0104111002'],ts=>ts[1].bindings.push({...ts[1].bindings[0]})]){
@@ -73,7 +89,7 @@ test('cycle, unknown tasks, unsupported paths, invented dependency quotes and ov
 test('upstream tool failure blocks only its descendants and reports an independent successful task as partial',async t=>{
  const store=setup(t),ts=[order('order','查HRXC0000031579',['HRXC0000031579']),supply('stock','再查这些商品在该订单仓库的库存','order'),metric('sales','上月华东销售额')];
  const r=await run(store,ts,{executeTool:(id,args,context)=>{if(id==='query_orders')throw new Error('工程注入的订单工具失败');return executeTool(id,args,context);}});
- assert.equal(r.run.status,'PARTIAL');assert.deepEqual(r.run.tasks.map(t=>t.status),['ERROR','BLOCKED','SUCCESS']);assert.ok(!r.run.steps.some(s=>s.name==='query_product_supply'));assert.ok(r.run.steps.some(s=>s.name==='query_database'&&s.status==='OK'));assert.match(r.run.finalReply,/销售额/);assert.doesNotMatch(r.run.finalReply,/上游任务|工程注入|暂时无法|未取得|1\/3/);assert.deepEqual(r.run.noticeCodes,['SERVICE_FAILED']);
+ assert.equal(r.run.status,'PARTIAL');assert.deepEqual(r.run.tasks.map(t=>t.status),['ERROR','BLOCKED','SUCCESS']);assert.ok(!r.run.steps.some(s=>s.name==='query_product_supply'));assert.ok(r.run.steps.some(s=>s.name==='query_database'&&s.status==='OK'));assert.match(r.run.finalReply,/销售额/);assert.match(r.run.finalReply,/没能查到订单情况/);assert.match(r.run.finalReply,/商品供给.*未执行/);assert.doesNotMatch(r.run.finalReply,/上游任务|工程注入|1\/3/);assert.deepEqual(r.run.noticeCodes,['SERVICE_FAILED']);
 });
 
 test('a failed task is not hidden by a sibling waiting for user input when no task completed',async t=>{

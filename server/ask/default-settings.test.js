@@ -87,9 +87,11 @@ test('API config changes feed dashboard, tools and agent trace from the same set
   assert.ok(Math.abs(dashboard.view.cards.find(c=>c.id==='gross_margin').value-result.totals.gross_margin)<0.01);
 });
 test('changed config blocks publication; defaults never silently narrow region permissions',async t=>{
- const store=setup(t);let calls=0;
- const r=await collectRun('毛利率',{store,config:model,fetchImpl:async()=>{
-  if(++calls===1)return answer(queryDraft(intent(),'毛利率'));save(store,{salesDays:14});return answer({paragraphs:[['f0']]});
+ const store=setup(t);
+ const r=await collectRun('毛利率',{store,config:{provider:'mock'},executeTool:async(id,args,context)=>{
+  const result=await executeTool(id,args,context);
+  if(id==='query_database')save(store,{salesDays:14});
+  return result;
  }});
  assert.match(r.run.error,/默认取值已更新/);assert.equal(r.answer,undefined);
  store.put('settings','workspace_policy',{...workspacePolicy(store),regions:['华东']});

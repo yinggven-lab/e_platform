@@ -1,8 +1,9 @@
 import {behaviors,incidentDescription,stepStage} from './eval-case.js';
 import {metrics} from './metrics.js';
 import {skillEvidenceIssues} from './skill-evidence-issues.js';
+import {routingStepName} from './ask-stages.js';
 
-export const executionStages = {planner:'任务规划（Planner）',skill:'业务分析（Skill）',tool:'工具查询（Tool）',reply:'回答生成',risk:'风控',performance:'性能'};
+export const executionStages = {router:'请求分流（Router）',planner:'任务规划（Planner）',skill:'业务分析（Skill）',tool:'工具查询（Tool）',reply:'回答生成',risk:'风控',performance:'性能'};
 const names = {
   planner:'生成任务计划','plan-validator':'校验任务计划','risk-check':'回复发布检查',query:'指标查询工作流',
   'coze-run':'Coze 查询','coze-resume':'Coze 继续查询','compose-response':'生成统一回复','resolve-dependencies':'核对任务依赖',
@@ -11,11 +12,13 @@ const names = {
   'business-overview':'经营问题概览','cross-domain-analysis':'跨主题经营分析','fulfillment-diagnosis':'订单履约诊断',
   'inventory-supply':'库存与供给分析','margin-diagnosis':'收入与毛利诊断','risk-response':'风险回应','sales-performance':'销售表现分析',
 };
-export const executionStepName = step => Object.hasOwn(names,step.name) ? names[step.name] : step.name || '未命名步骤';
+export const executionStepName = step => step.type==='router' ? routingStepName(step) :
+  Object.hasOwn(names,step.name) ? names[step.name] : step.name || '未命名步骤';
 const unique = values => [...new Set(values.filter(Boolean))];
 const time = ms => ms < 1000 ? ms+' 毫秒' : Number((ms/1000).toFixed(1))+' 秒';
 const failed = step => ['ERROR','BLOCKED'].includes(step.status);
 const checkAdvice = {
+  router:'在 Router 路由页用原问题预览分流结果，核对本次使用的提示词和取数条件。',
   planner:'核对这轮计划使用的范围、条件来源和实际选择的能力，再重跑同一问题。',
   skill:'核对交给该 Skill 的证据、它返回的内容以及输出校验要求。',
   tool:'查看工具收到的查询条件、实际返回结果及报错，再复跑相同条件。',

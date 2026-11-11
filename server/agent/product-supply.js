@@ -1,10 +1,12 @@
 import { AS_OF, DATA_START, products, warehouses } from '../ask/catalog.js';
+import {dateCoverage} from '../ask/query.js';
 import { checkAccess, DEFAULT_POLICY } from '../ask/policy.js';
 import { productMentions, businessIdentifiers } from '../data/entities.js';
 import { taskProducts } from './product-conditions.js';
 import { canonical, resolveProduct, resolvePlace, supplyDate, placeMentions, spacedProductNames } from './supply-catalog.js';
 import { mentionedQuantities, quantityMentions, supplyOverview } from '../../shared/supply-quantities.js';
 import { validSkuCode } from '../../shared/identifiers.js';
+import {accessReply} from '../../shared/query-outcomes.js';
 import { validateToolInput } from '../tools/index.js';
 import { recipes } from './operation-catalog.js';
 
@@ -37,14 +39,15 @@ export function compileSupply(raw,{input,action,tasks,policy=DEFAULT_POLICY}) {
   // A published order-to-supply button was constructed from this exact result.
   const offered=input.followUp?.task;
   const priorTask=offered===raw&&offered.operation==='product_supply'&&prior&&sameRef(offered.sourceTask,{runId:prior.runId,taskId:prior.task.taskId})?offered:prior?.task?.supply?.task;
-  const old=priorTask?.arguments||{}, asked=raw.arguments;
+  const from=prior?{runId:prior.runId,taskId:prior.task.taskId}:null;
+  const stockOffer=prior?.pendingStock&&sameRef(raw.sourceTask,from)?prior.pendingStock:null;
+  const old=priorTask?.arguments||stockOffer||{}, asked=raw.arguments;
   const args={...old,...asked};
   const errors=[], evidence=[], pending=[];
-  const from=prior?{runId:prior.runId,taskId:prior.task.taskId}:null;
   const acceptedSlot=input.acceptedSupplyFields?.get(raw.taskId);
   const fail=message=>errors.push(message);
-  if(raw.sourceTask&&!sameRef(from,raw.sourceTask)||isFollow(action)&&priorTask?.taskId!==raw.taskId)fail('供给续问必须指向当前会话的原任务并沿用它的 taskId。');
-  const inherited=(key,value)=>!!priorTask&&(same(old[key],value)||key==='products'&&old.products?.includes(value));
+  if(raw.sourceTask&&!sameRef(from,raw.sourceTask)||isFollow(action)&&priorTask?.taskId!==raw.taskId&&!(stockOffer&&from.taskId===raw.taskId))fail('供给续问必须指向当前会话的原任务并沿用它的 taskId。');
+  const inherited=(key,value)=>(priorTask||stockOffer)&&(same(old[key],value)||key==='products'&&old.products?.includes(value));
   const userQuote=tasks.length===1?input.question:raw.request;
   const subject=acceptedSlot?[]:taskProducts(input.question,{request:userQuote,bindings:raw.bindings||[]});
   const userContains=v=>canonical(userQuote).includes(canonical(v));
@@ -134,7 +137,7 @@ export function compileSupply(raw,{input,action,tasks,policy=DEFAULT_POLICY}) {
     if(args.asOf&&(!time||time.start!==time.end||!validDay(time.end)))pending.push(pick('asOf','商品供给按一天的快照查询，请指定具体日期。',time&&validDay(time.end)?options([time.end]):[]));
     else {
       call.asOf=time?.end||AS_OF;
-      if(call.asOf<DATA_START||call.asOf>AS_OF)pending.push({kind:'no_data',field:'asOf',content:'所选日期超出库存快照覆盖范围（'+DATA_START+' 至 '+AS_OF+'）。'});
+      if(call.asOf<DATA_START||call.asOf>AS_OF)pending.push({kind:'no_data',field:'asOf',content:dateCoverage({start:call.asOf,end:call.asOf},'库存快照')});
     }
   }
   if(!bound.has('products')){
@@ -178,7 +181,7 @@ export function compileSupply(raw,{input,action,tasks,policy=DEFAULT_POLICY}) {
     else entry={source:'user',quote};
     evidence.push({field:root+key,...entry});
   }
-  const problem=pending[0];
+  const problem=pending.find(issue=>issue.kind==='refuse')||pending[0];
   return {taskId:raw.taskId,goal:'product_query',request:raw.request,skills:[],calls:[{tool:'query_product_supply',input:call}],
     dependsOn:raw.dependsOn||[],bindings,evidence,unresolved:problem?[{field:problem.field,quote:raw.request,reason:problem.content}]:[],
     supply:{task:request,...(problem?{issue:problem}:{}),...(errors.length?{errors}:{}),...(from?{sourceTask:from}:{})}};
@@ -227,7 +230,7 @@ export function normalizeSupply(plan,task,{defaults,policy,resolved}) {
   let issue=supply.issue;
   if(executable&&!errors.length)try{checkAccess(policy,['on_hand'],args.region,args.warehouseId);}
   catch(e){issue={kind:'refuse',field:'region',content:e.message};}
-  if(executable&&(args.asOf<DATA_START||args.asOf>AS_OF))issue={kind:'no_data',field:'asOf',content:'该日期超出库存快照覆盖范围。'};
+  if(executable&&!issue&&(args.asOf<DATA_START||args.asOf>AS_OF))issue={kind:'no_data',field:'asOf',content:dateCoverage({start:args.asOf,end:args.asOf},'库存快照')};
   if(errors.length)plan.validationErrors=errors.map(message=>({code:'INVALID_PLAN',capability:'planner',severity:'error',message}));
   plan.scope={...plan.scope,start:args.asOf,end:args.asOf,region:args.region,product:args.skuCodes.length===1?args.skuCodes[0]:null};
   for(const e of task.evidence)if(e.source==='default')e.version=defaults.version;
@@ -235,6 +238,7 @@ export function normalizeSupply(plan,task,{defaults,policy,resolved}) {
   if(issue){
     plan.disposition=issue.kind;
     plan.response={kind:{clarify:'clarification',refuse:'refused',no_data:'no_data'}[issue.kind],content:issue.content,choices:issue.choices||[]};
+    if(issue.kind==='refuse')plan.response={kind:'refused',content:accessReply,actions:['access'],choices:[]};
     if(issue.kind==='clarify')plan.clarifications=[{taskId:task.taskId,fields:[issue.field],question:issue.content,reason:issue.content,choices:issue.choices,...(issue.product?{product:issue.product}:{})}];
   }else plan.steps=[{stepId:task.taskId+':p1',taskId:task.taskId,type:'tool',capabilityId:call.tool,input:args,dependsOn:[]}];
   return plan;

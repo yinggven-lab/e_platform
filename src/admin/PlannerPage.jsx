@@ -1,58 +1,167 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { Link } from 'react-router';
+import {
+  ArrowRight, ArrowUpRight, BookOpenText, Boxes, ChartNoAxesCombined, ChevronDown,
+  Cpu, FileText, GitBranch, History, ListChecks, LockKeyhole, ScanLine, SlidersHorizontal,
+} from 'lucide-react';
 import { api, dateText, useAction, useResource } from './api.js';
 import { AdminActions } from './AdminLayout.jsx';
 import { LoadError } from './Admin.jsx';
+import PlannerPreview from './PlannerPreview.jsx';
+import { promptLocations } from './prompt-locations.js';
+import './planner.css';
 
-const fields=c=>({allowedSkills:c.allowedSkills,allowedTools:c.allowedTools,mandatoryCapabilities:c.mandatoryCapabilities});
-function PlannerEditor({data,onDirtyChange,onSaved}){
-  const formId=useId(),[draft,setDraft]=useState(()=>fields(data.configuration)),[changeNote,setChangeNote]=useState(''),[question,setQuestion]=useState('有什么值得我关注的经营问题'),[preview,setPreview]=useState(null),[errors,setErrors]=useState([]);
-  const action=useAction(),dirty=JSON.stringify(draft)!==JSON.stringify(fields(data.configuration));
-  function update(next){setDraft(next);setPreview(null);setErrors([]);action.setNotice(null);onDirtyChange(JSON.stringify(next)!==JSON.stringify(fields(data.configuration)));}
-  function toggle(field,id,checked){update({...draft,[field]:checked?[...draft[field],id]:draft[field].filter(v=>v!==id)});}
-  async function save(){await action.run(async()=>{
-    try{const saved=await api('/api/planner',{...draft,changeNote,expectedVersion:data.configuration.version});onDirtyChange(false);onSaved(saved);}
-    catch(e){setErrors(e.details||[]);throw e;}
-  });}
-  async function inspect(){setPreview(null);setErrors([]);await action.run(async()=>{
-    try{setPreview(await api('/api/planner/preview',{question,configuration:dirty?draft:undefined,expectedVersion:data.configuration.version,expectedPromptVersion:data.prompt.version}));}
-    catch(e){setErrors(e.details||[]);throw e;}
-  });}
+const accessKeys = ['allowedSkills', 'allowedTools', 'mandatoryCapabilities'];
+const accessFields = config => Object.fromEntries(accessKeys.map(key => [key, config[key]]));
+const sameAccess = (a, b) => accessKeys.every(key =>
+  a[key].length === b[key].length && a[key].every(id => b[key].includes(id)));
+const versionLabel = version => version === 'initial' ? '初始版本' : version.slice(0, 8);
+
+function RoutingCard({ data, onNavigate }) {
+  const [template, setTemplate] = useState(null);
+  const bodyId = useId();
+  const routes = [
+    [ScanLine, '查订单或发货进度', '订单查询', 'direct'],
+    [Boxes, '查商品库存、占用和在途', '商品供给', 'fixed'],
+    [ChartNoAxesCombined, '按范围查经营指标或明细', '指标查询', 'fixed'],
+    [BookOpenText, '咨询规则或指标口径', '固定规则问答', 'fixed'],
+    [GitBranch, '复合问题、归因分析', 'Planner 拆解', 'planned'],
+  ];
+  const prompt = template === 'router' ? data.routerPrompt : data.prompt;
+  return <section className="pl-card" aria-labelledby="pl-routing-title">
+    <div className="pl-card-heading">
+      <h2 id="pl-routing-title"><GitBranch/>分流策略</h2>
+    </div>
+    <p className="pl-lead">单号可直接查单。自然语言由 Router 分流，补条件和选候选项都回到原任务。</p>
+    <ul className="pl-routes">{routes.map(([Icon, label, target, tone]) =>
+      <li key={target}>
+        <span className={'pl-route-icon '+tone}><Icon size={18}/></span>
+        <strong className="pl-route-copy">{label}</strong>
+        <span className={'pl-destination '+tone}><ArrowRight size={13}/>{target}</span>
+      </li>)}</ul>
+    <div className="pl-templates">
+      <div className="pl-subhead"><h3>提示词</h3><span className="pl-quiet">生效版本 {data.prompt.version}</span></div>
+      <div className="pl-template-links">{[['router','Router','分流'],['planner','Planner','规划']].map(([id, name, role]) => {
+        const url = promptLocations[id];
+        return <Fragment key={id}><div className="pl-template-link">
+          <Link to={url} onClick={e=>onNavigate(e,url)} aria-label={'编辑 '+name+' '+role+'提示词'}><FileText size={15}/>编辑 {name}<ArrowUpRight size={13}/></Link>
+          <button type="button" aria-expanded={template===id} aria-controls={bodyId+id} aria-label={(template===id?'收起 ':'查看 ')+name+' 提示词正文'} onClick={()=>setTemplate(template===id?null:id)}>{template===id?'收起':'查看'}</button>
+        </div>
+        {template===id&&<div className="pl-template-body" id={bodyId+id}><strong>{name} {role}提示词</strong>
+          <div className="io-pair"><div><h4>System Prompt</h4><pre>{prompt.systemPrompt}</pre></div>
+          <div><h4>User Prompt</h4><pre>{prompt.userPrompt || '无附加指令'}</pre></div></div>
+        </div>}</Fragment>;
+      })}</div>
+    </div>
+  </section>;
+}
+
+function AccessEditor({ data, draft, onToggle, disabled }) {
+  const [kind, setKind] = useState('skills');
+  const list = data[kind], field = kind === 'skills' ? 'allowedSkills' : 'allowedTools';
   return <>
-    <form className="admin-card" id={formId} onSubmit={e=>{e.preventDefault();save();}}>
-      <div className="admin-section-title"><h2>Planner 配置</h2><span className="admin-tag">{data.configuration.version==='initial'?'初始版本':data.configuration.version.slice(0,8)}</span></div>
-      <p className="admin-muted">规划契约 {data.planningContractVersion} · 配置版本 {data.configuration.version} · Prompt {data.prompt.version} · {data.model.model||'规则模式'} · temperature {data.model.temperature} · maxTokens {data.model.maxTokens}</p>
-      <p className="admin-muted">勾选项控制服务端能执行哪些能力。只有依赖和权限齐全的业务操作才会提供给 Planner。</p>
-      <details><summary>当前已开放的业务操作（{data.operations.length}）</summary><ul>{data.operations.map(o=><li key={o.id}><code>{o.id}</code> · {o.description}</li>)}</ul></details>
-      <div className="planner-capabilities">
-        <fieldset disabled={action.busy}><legend>可选 Skill</legend>{data.skills.map(s=><label key={s.id}><input type="checkbox" checked={draft.allowedSkills.includes(s.id)} disabled={(!s.enabled||!s.availability.loadable)&&!draft.allowedSkills.includes(s.id)} onChange={e=>toggle('allowedSkills',s.id,e.target.checked)}/><span>{s.name}<small>{s.id}{!s.enabled?' · 已停用':!s.availability.loadable?' · 依赖未就绪':''}</small></span></label>)}</fieldset>
-        <fieldset disabled={action.busy}><legend>可选 Tool</legend>{data.tools.map(t=><label key={t.id}><input type="checkbox" checked={draft.allowedTools.includes(t.id)} disabled={t.id==='risk-check'||!t.enabled&&!draft.allowedTools.includes(t.id)} onChange={e=>toggle('allowedTools',t.id,e.target.checked)}/><span>{t.name}<small>{t.id}{!t.enabled?' · 已停用':''}{t.id==='risk-check'?' · 必需':''}</small></span></label>)}</fieldset>
-      </div>
-      <fieldset className="planner-mandatory" disabled={action.busy}><legend>mandatoryCapabilities · 每个计划的必要能力</legend>
-        <p className="admin-muted">risk-check 固定必需。额外能力与固定工作流或风险路径冲突时会阻断，请先预览对应问题。</p>
-        {[...data.skills,...data.tools].map(c=><label key={c.id}><input type="checkbox" checked={draft.mandatoryCapabilities.includes(c.id)} disabled={c.id==='risk-check'||![...draft.allowedSkills,...draft.allowedTools].includes(c.id)&&!draft.mandatoryCapabilities.includes(c.id)} onChange={e=>toggle('mandatoryCapabilities',c.id,e.target.checked)}/>{c.name} <code>{c.id}</code></label>)}
-      </fieldset>
-      <label>变更说明 changeNote<input value={changeNote} maxLength={300} required disabled={action.busy} onChange={e=>setChangeNote(e.target.value)}/></label>
-      {errors.length>0&&<ul className="planner-errors" role="alert">{errors.map((e,i)=><li key={i}>{e.message}</li>)}</ul>}
-      <AdminActions label="Planner 操作" notice={action.notice}>
-        <button className="primary" type="submit" form={formId} disabled={action.busy||!dirty||!changeNote.trim()}>保存</button>
-        <button type="button" disabled={action.busy||!dirty} onClick={()=>{update(fields(data.configuration));setChangeNote('');}}>放弃修改</button>
-        <button type="button" disabled={action.busy||!question.trim()} onClick={inspect}>{action.busy?'处理中…':'预览'}</button>
-      </AdminActions>
-    </form>
-    <section className="admin-card"><div className="admin-section-title"><h2>Planner Prompt</h2><Link to="/admin/config/prompts?module=planner">编辑 Prompt →</Link></div><p className="admin-muted">与 Prompt 页共用当前生效版本 {data.prompt.version}。</p><details><summary>System prompt</summary><pre>{data.prompt.systemPrompt}</pre></details><details><summary>User prompt</summary><pre>{data.prompt.userPrompt}</pre></details></section>
-    <section className="admin-card planner-preview" aria-label="Planner 预览"><h2>测试问题与计划预览</h2><p className="admin-muted">使用当前表单配置调用真实 Planner 和 Plan Validator，仅预览计划，不执行 Skill 或业务 Tool。</p><label>测试问题<textarea rows={3} maxLength={7900} value={question} disabled={action.busy} onChange={e=>{setQuestion(e.target.value);setPreview(null);}}/></label>
-      {preview&&<div aria-live="polite"><p className={'admin-tag '+(preview.validation.valid?'ok':'bad')}>{!preview.plan?'未生成计划':preview.validation.valid?'计划校验通过':'计划不可执行'}</p><p className="admin-muted">{preview.planningContractVersion} · {preview.elapsedMs} ms · {preview.draft?'未保存草稿':'已保存配置'} · Prompt {preview.promptVersion}</p>
-        {preview.proposal?.understanding.tasks.map(t=><p key={t.taskId}><strong>{t.request}</strong> · <code>{t.operation||t.issue}</code> {t.arguments?JSON.stringify(t.arguments):t.reason}</p>)}
-        {preview.plan&&<dl className="tool-meta"><div><dt>路径</dt><dd>{preview.plan.route}</dd></div><div><dt>selectedSkills</dt><dd>{preview.plan.selectedSkills.join('、')||'无'}</dd></div><div><dt>selectedTools</dt><dd>{preview.plan.selectedTools.join('、')||'无'}</dd></div><div><dt>reasoning</dt><dd>{preview.plan.reasoning}</dd></div><div><dt>必需能力</dt><dd>{preview.required.join('、')}</dd></div></dl>}
-        {preview.validation.errors.length>0&&<ul className="planner-errors" role="alert">{preview.validation.errors.map((e,i)=><li key={i}><code>{e.code}</code> · {e.message}</li>)}</ul>}<details><summary>完整计划与校验结果</summary><pre>{JSON.stringify(preview,null,2)}</pre></details></div>}
-    </section>
-    <details className="admin-card"><summary>Planner 配置版本（{data.versions.length}）</summary>{data.versions.map(v=><section key={v.version}><h3>{v.version} · {dateText(v.createdAt)}</h3><p>{v.changeNote}</p><pre>{JSON.stringify(fields(v),null,2)}</pre></section>)}</details>
+    <p className="pl-help">“允许”表示计划可以调用；“必需”表示每个计划都要包含。回复风险检查始终必需。</p>
+    <div className="pl-segment" role="group" aria-label="能力类型">{[['skills','技能'],['tools','工具']].map(([id,label])=>
+      <button key={id} type="button" aria-pressed={kind===id} onClick={()=>setKind(id)}>{label}</button>)}</div>
+    <table className="pl-access"><thead><tr><th scope="col">能力名称</th><th scope="col">允许</th><th scope="col">必需</th></tr></thead>
+      <tbody>{list.map(c=>{
+        const allowed=draft[field].includes(c.id), required=draft.mandatoryCapabilities.includes(c.id);
+        const locked=c.id==='risk-check', unavailable=!c.enabled||c.availability&&!c.availability.loadable;
+        return <tr key={c.id}><th scope="row">{c.name}
+          {locked?<small><LockKeyhole size={11}/>始终必需</small>:unavailable&&<small>{c.enabled?'依赖未就绪':'已停用'}</small>}
+        </th><td><input type="checkbox" aria-label={'允许'+c.name} checked={allowed} disabled={disabled||locked||required||unavailable&&!allowed} onChange={e=>onToggle(field,c.id,e.target.checked)}/></td>
+        <td><input type="checkbox" aria-label={'必需'+c.name} checked={required} disabled={disabled||locked||!allowed&&!required} onChange={e=>onToggle('mandatoryCapabilities',c.id,e.target.checked)}/></td></tr>;
+      })}</tbody></table>
   </>;
 }
-export default function PlannerPage({onDirtyChange}){
-  const resource=useResource('/api/planner'),[saved,setSaved]=useState(null);
+
+function Disclosure({ icon: Icon, title, description, children, open, onToggle, action }) {
+  const id=useId();
+  return <div className="pl-disclosure">
+    <button type="button" className="pl-disclosure-toggle" onClick={onToggle} aria-expanded={open} aria-controls={id}>
+      <Icon size={17}/><span><strong>{title}</strong><small>{description}</small></span>
+      {(open||action)&&<span className="pl-collapse">{open?'收起':action}</span>}<ChevronDown className="pl-chevron" size={15}/>
+    </button>
+    {open&&<div id={id} className="pl-disclosure-body">{children}</div>}
+  </div>;
+}
+
+function ConfigCard({ data, draft, dirty, onToggle, discard, onSaved, saved }) {
+  const [section,setSection]=useState(null), [note,setNote]=useState(''), [issues,setIssues]=useState([]);
+  const action=useAction(), formId=useId();
+  const count=(field)=>draft[field].length;
+  const panel=id=>({open:section===id,onToggle:()=>setSection(section===id?null:id)});
+  function edit(field,id,value) { onToggle(field,id,value); setIssues([]); action.setNotice(null); }
+  async function save(e) {
+    e.preventDefault();
+    if (!dirty||!note.trim()||action.busy) return;
+    await action.run(async()=>{
+      try { const value=await api('/api/planner',{...accessFields(draft),changeNote:note.trim(),expectedVersion:data.configuration.version}); onSaved(value); }
+      catch(err){ setIssues(err.details||[]); throw err; }
+    });
+  }
+  return <section className="pl-card" aria-labelledby="pl-config-title">
+    <div className="pl-card-heading"><h2 id="pl-config-title"><SlidersHorizontal/>执行配置</h2>
+      {dirty&&<span className="pl-state draft">未保存修改</span>}</div>
+    {saved&&<p className="pl-success" role="status">配置已保存，新请求将使用版本 {versionLabel(saved.version)}。</p>}
+    <div className="pl-settings">
+      <Disclosure icon={Boxes} title="技能与工具权限" action="调整" description={count('allowedSkills')+' 项技能 · '+count('allowedTools')+' 项工具 · '+count('mandatoryCapabilities')+' 项必需'} {...panel('access')}>
+        <form id={formId} onSubmit={save}>
+          <AccessEditor data={data} draft={draft} onToggle={edit} disabled={action.busy}/>
+          {dirty&&<div className="pl-save"><label>变更说明<input value={note} onChange={e=>setNote(e.target.value)} placeholder="记录这次权限调整的原因" maxLength={300} required disabled={action.busy}/></label>
+            {issues.length>0&&<ul className="pl-errors">{issues.map((issue,i)=><li key={i}>{issue.message}</li>)}</ul>}
+            <AdminActions label="执行权限操作" notice={action.notice}>
+              <button type="submit" form={formId} className="primary" disabled={action.busy||!note.trim()}>{action.busy?'正在保存…':'保存权限配置'}</button>
+              <button type="button" disabled={action.busy} onClick={()=>{discard();setNote('');setIssues([]);action.setNotice(null);}}>放弃修改</button>
+              <span className="pl-save-hint">{note.trim()?'保存后，新请求使用这组权限。':'请先在权限表下填写变更说明。'}</span>
+            </AdminActions>
+          </div>}
+        </form>
+      </Disclosure>
+      <Disclosure icon={ListChecks} title="已开放的业务操作" description={'生效配置下可规划 '+data.operations.length+' 项操作'} {...panel('operations')}>
+        {data.operations.length?<ul className="pl-operation-list">{data.operations.map(o=><li key={o.id}><p>{o.description}</p><code>{o.id}</code></li>)}</ul>:<p>当前没有已开放的业务操作。</p>}
+      </Disclosure>
+      <Disclosure icon={History} title="配置版本" description={'当前 '+versionLabel(data.configuration.version)+(data.configuration.createdAt?' · '+dateText(data.configuration.createdAt).split(' ')[0]:'')} {...panel('versions')}>
+        <p className="pl-help">规划契约 {data.planningContractVersion} · Planner 温度 {data.model.temperature} · 最大输出 {data.model.maxTokens.toLocaleString()} tokens</p>
+        {data.versions.length?data.versions.map(v=><details key={v.version} className="pl-history"><summary>{versionLabel(v.version)} · {v.changeNote}</summary>
+          <p>{dateText(v.createdAt)} · {v.version}</p><pre>{JSON.stringify(accessFields(v),null,2)}</pre></details>):<p>尚无保存记录。</p>}
+      </Disclosure>
+    </div>
+  </section>;
+}
+
+function Workspace({ data, onDirtyChange, onNavigate, onSaved, saved, question, setQuestion, pane, setPane }) {
+  const [edits,setEdits]=useState(null);
+  const active=data.configuration, draft=edits||active, dirty=!!edits;
+  function toggle(field,id,checked) {
+    const next={...accessFields(draft),[field]:checked?[...draft[field],id]:draft[field].filter(item=>item!==id)};
+    const changed=!sameAccess(next,active);
+    setEdits(changed?next:null); onDirtyChange(changed);
+  }
+  return <div className="pl-page">
+    <header className="pl-heading"><div><h1>路由与规划</h1><p>管理问题的处理方式，试问并查看执行计划。</p></div>
+      <span className="pl-model"><Cpu size={15}/>{data.model.provider==='mock'?'离线模拟':data.model.model||'已配置模型'}</span>
+    </header>
+    <div className="pl-mobile-switch pl-segment" role="group" aria-label="当前工作区">
+      <button type="button" onClick={()=>setPane('preview')} aria-pressed={pane==='preview'}>试问预览</button>
+      <button type="button" onClick={()=>setPane('config')} aria-pressed={pane==='config'}>策略配置{dirty?' · 有修改':''}</button>
+    </div>
+    <div className="pl-columns" data-pane={pane}>
+      <div className="pl-config-column">
+        <RoutingCard data={data} onNavigate={onNavigate}/>
+        <ConfigCard data={data} draft={draft} dirty={dirty} onToggle={toggle} discard={()=>{setEdits(null);onDirtyChange(false);}} onSaved={onSaved} saved={saved}/>
+      </div>
+      <PlannerPreview key={JSON.stringify(accessFields(draft))} data={data} draft={draft} dirty={dirty} question={question} setQuestion={setQuestion}/>
+    </div>
+  </div>;
+}
+
+export default function PlannerPage({ onDirtyChange, onNavigate }) {
+  const resource=useResource('/api/planner'), [saved,setSaved]=useState(null);
+  const [question,setQuestion]=useState('上个月华东的销售额是多少？'), [pane,setPane]=useState('preview');
   if(resource.error)return <LoadError error={resource.error} reload={resource.reload}/>;
-  if(!resource.data)return <p>正在读取 Planner 配置…</p>;
-  return <>{saved&&<p className="admin-notice" role="status">Planner 配置已保存，下次运行使用版本 {saved.version}。</p>}<PlannerEditor key={resource.data.configuration.version+resource.data.prompt.version} data={resource.data} onDirtyChange={value=>{onDirtyChange(value);if(value)setSaved(null);}} onSaved={value=>{setSaved(value);resource.reload();}}/></>;
+  if(!resource.data)return <p role="status">正在读取路由与规划配置…</p>;
+  return <Workspace key={resource.data.configuration.version+resource.data.prompt.version} data={resource.data} question={question} setQuestion={setQuestion} pane={pane} setPane={setPane}
+    onNavigate={onNavigate} saved={saved} onDirtyChange={value=>{onDirtyChange(value);if(value)setSaved(null);}}
+    onSaved={value=>{onDirtyChange(false);setSaved(value);resource.reload();}}/>;
 }

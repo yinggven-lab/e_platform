@@ -37,6 +37,7 @@ test('result-bound actions keep historical dates, region, category and cost on e
   }
 });
 test('recommendations omit unavailable comparisons, inactive tools and a dimension already fixed to one value',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:new Date('2026-10-28T12:00:00+08:00')});
   const {turn,store}=setup(t);
   const r=await turn('2024年11月华北销量');
   assert.ok(r.presentation.answer.suggestions.length<3);

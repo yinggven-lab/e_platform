@@ -33,7 +33,8 @@ test('each registered tool reads data, validates results and never writes busine
       assert.ok((output.checks || output.validation).every(c => c.passed));
       if (output.sources) assert.ok(output.sources.every(s => readFileSync(new URL('../../data/knowledge/' + s.doc, import.meta.url), 'utf8').includes(s.excerpt)));
       if (tool.id==='scan_business_signals') {
-        assert.match(output.headline,/项经营指标中有/);
+        const observed=output.signals.filter(s=>Number.isFinite(s.value));
+        assert.ok(output.headline.includes(observed.length+' 项可核对的经营指标中有 '+observed.filter(s=>s.status!=='normal').length+' 项触发预警或异常'));
         assert.ok(output.definitions.every(d=>output.sources.some(s=>s.doc===d.document)));
         for(const table of ['fact_sales','orders','shipments','inventory_lots','daily_stock'])
           assert.ok(output.queryEvidence.some(q=>q.tables.includes(table)&&q.parameterSets.length),table);
@@ -65,7 +66,7 @@ test('disabled tools block direct execution and the unified Agent, including cha
    const q=id==='analyze_operations'?'华东哪些商品缺货':'上月华东销售额';
    const r=await collectRun(q,{store,database,config:{provider:'mock'}});assert.equal(r.answer,undefined);assert.ok(r.run.validationErrors.some(e=>e.capability===id&&e.code==='DISABLED'));toggle(store,id,true);
   }
-  let calls=0;const q='上月华东销售额';
+  let calls=0;const q='上月华东销售额表现怎么样？';
   const r=await collectRun(q,{store,database,config:{provider:'openai-compatible',baseURL:'https://test.invalid',key:'fixture',model:'fixture'},fetchImpl:async()=>{
    if(++calls===1)return response(queryDraft(ruleInterpret(q),q));toggle(store,'query_database',false);return response({paragraphs:[['f0']]});
   }});

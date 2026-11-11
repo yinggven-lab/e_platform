@@ -148,9 +148,9 @@ function NewTest(){
       {catalog.error||prompts.error?<LoadError error={catalog.error||prompts.error} reload={()=>{catalog.reload();prompts.reload();}}/>:
         !catalog.data||!prompts.data?<p role="status">正在读取可用的评测用例…</p>:<>
         <div className="ops-filters"><label>测试指令版本<select value={promptId||''} onChange={e=>setVersion(e.target.value)}>
-          {prompts.data.versions.map(p=><option value={p.id} key={p.id}>{p.id} · {p.note}</option>)}</select></label>
+          {prompts.data.versions.filter(p=>p.runnable).map(p=><option value={p.id} key={p.id}>{p.id} · {p.note}</option>)}</select></label>
           {mode==='ab'&&<label>对照指令版本<select value={baseline} onChange={e=>setBaseline(e.target.value)}><option value="">选择对照版本</option>
-            {prompts.data.versions.map(p=><option key={p.id} disabled={p.id===promptId}>{p.id}</option>)}</select></label>}
+            {prompts.data.versions.filter(p=>p.runnable).map(p=><option key={p.id} disabled={p.id===promptId}>{p.id}</option>)}</select></label>}
           {mode!=='batch'&&<label>测试用例<select value={chosen||''} disabled={action.busy} onChange={e=>{const next={mode,suite};if(e.target.value)next.case=e.target.value;setParams(next);}}>
             {mode==='ab'&&<option value="">该范围内全部用例</option>}{chosen&&!c&&<option disabled value={chosen}>{chosen} · 当前范围不可用</option>}{available.map(item=><option key={item.id} value={item.id}>{item.id} · {item.name}</option>)}</select></label>}</div>
         {mode==='batch'?(sourceId&&(!source||source.suite!==suite)?<p role="alert">原批次不可用于当前范围，请重新选择用例。</p>:<BatchControls key={suite+':'+(sourceId||'new')} source={source} cases={available} suite={suite}

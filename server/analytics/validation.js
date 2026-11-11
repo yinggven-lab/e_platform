@@ -4,7 +4,7 @@ export function auditFinance(a) {
   const c = a.current, p = a.previous;
   const comparable = c.gross_margin != null && p.gross_margin != null;
   const excessShare=(product,period)=>((product.gross_profit??0)-(product.net_revenue??0)*p.gross_margin/100)/period.net_revenue*100;
-  return [check('商品收入合计与整体收入一致', !c.sourceCount || close(sum(a.groups,g=>g.current.net_revenue),c.net_revenue)),
+  return [check('商品收入合计与整体收入一致', !c.sourceCount || (c.net_revenue==null ? a.groups.some(g=>g.current.sourceCount&&g.current.net_revenue==null) : close(sum(a.groups,g=>g.current.net_revenue),c.net_revenue))),
     check('毛利额与收入、成本一致', c.gross_profit == null || close(c.gross_profit,c.net_revenue-c.cost)),
     check('毛利率按净销售收入计算', c.gross_margin == null || close(c.gross_margin,c.gross_profit/c.net_revenue*100)),
     check('商品变化贡献与整体变化一致', !comparable || close(sum(a.groups,g=>g.contribution),c.gross_margin-p.gross_margin)),

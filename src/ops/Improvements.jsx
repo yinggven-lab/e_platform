@@ -5,7 +5,7 @@ import ConfirmDialog from '../admin/ConfirmDialog.jsx';
 import {LoadError} from '../admin/Admin.jsx';
 import {api,dateText,useAction,useResource} from '../admin/api.js';
 
-const targets={planner:'Planner 规划',answer:'统一回复',skill:'Skill 正文'};
+const targets={router:'Router 路由',planner:'Planner 规划',answer:'统一回复',skill:'Skill 正文'};
 const states={draft:'待确认草案',applied:'已应用',rolled_back:'已回滚'};
 const versionOf=v=>v==null?'—':String(v);
 

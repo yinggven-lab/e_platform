@@ -17,6 +17,7 @@ function session(t){
   return {store,state,ask};
 }
 test('chitchat after a business turn opens one fresh, validated question in the allowed area without executing it in advance',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:new Date('2026-10-28T12:00:00+08:00')});
   const {store,state,ask}=session(t);
   store.put('settings','workspace_policy',{version:'south',groups:['fulfillment'],regions:['华南']});
   const prior=await ask('近7天华南履约率是多少？');

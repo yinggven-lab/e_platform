@@ -35,7 +35,7 @@
 .eval-finding p,.eval-answer-pair p,.eval-answer-pair li,.eval-plan-note p{font-size:13px;line-height:1.7;margin:3px 0;white-space:pre-line}
 .eval-next b{font-size:12px;color:#724f91;margin-right:5px}
 .eval-answer-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 24px;margin:9px 0;background:#f8f7fa;border-radius:8px;padding:12px 15px}
-.eval-answer-pair h4,.eval-io h4{font-size:12px;color:#72677e;margin:0 0 4px}
+.eval-answer-pair h4{font-size:12px;color:#72677e;margin:0 0 4px}
 .eval-answer-pair ul{margin:0;padding-left:1.2rem}
 .eval-step{border-bottom:1px solid var(--diagnosis-line);font-size:13px}
 .eval-step summary,.eval-scoring .ev-rubric-item>summary{display:flex;gap:10px;align-items:center;padding:9px 2px;cursor:pointer;list-style:none}
@@ -46,10 +46,7 @@
 .eval-step-error>.eval-step-body .admin-error,.eval-step-error .eval-step-state{color:#a24444}
 .eval-step small,.eval-step-body>small{font-size:11px;color:var(--muted)}
 .eval-step-body{padding:4px 12px 12px}
-.eval-io{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 0}
-.eval-io>div{min-width:0}
-.eval-io pre{margin:0;max-height:240px}
-.eval-io p,.eval-trace-warning{font-size:12px;color:#796e80}
+.eval-trace-warning{font-size:12px;color:#796e80}
 .eval-plan-note,.eval-proof,.eval-scoring details{font-size:12px}
 .eval-plan-note{margin:8px 0 4px}
 .eval-scoring .ev-rubric-item{padding:0}
@@ -57,4 +54,4 @@
 .eval-scoring .ev-rubric-item>div{margin:8px 0}
 .eval-record-footer{margin-top:20px;border-top:1px solid var(--diagnosis-line);padding-top:11px}
 @media(max-width:1060px){.eval-stages{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.eval-stages>div:nth-child(4){border:0;padding-left:0}}
-@media(max-width:610px){.eval-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.eval-stages>div:nth-child(4){border-left:1px solid var(--diagnosis-line);padding-left:12px}.eval-stages>div:nth-child(odd){border:0;padding-left:0}.eval-io{grid-template-columns:1fr}.eval-step summary{gap:6px}}
+@media(max-width:610px){.eval-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.eval-stages>div:nth-child(4){border-left:1px solid var(--diagnosis-line);padding-left:12px}.eval-stages>div:nth-child(odd){border:0;padding-left:0}.eval-step summary{gap:6px}}

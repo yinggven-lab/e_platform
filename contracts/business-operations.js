@@ -13,6 +13,8 @@ const period = object({ start: date, end: date });
 const salesCost = { enum: ['actual', 'standard'] };
 const quantityNames = Object.keys(supplyLabels);
 const quantities = object(Object.fromEntries(quantityNames.map(key => [key, { type: 'number', minimum: 0 }])));
+const supplyWarehouse=object({warehouseId:text,region:text,...quantities.properties});
+const partialWarehouse=object({warehouseId:text,region:text,...Object.fromEntries(Object.entries(quantities.properties).map(([key,q])=>[key,nullable(q)]))});
 
 const productSupply = {
   arguments: object({
@@ -24,9 +26,10 @@ const productSupply = {
     asOf: date, region: nullable(text), warehouseId: nullable(text),
     products: list({ oneOf: [
       object({ sku: text, status: { const: 'not_found' } }),
+      object({ sku:text,name:text,unit:text,status:{const:'incomplete'},warehouses:list(partialWarehouse),missingWarehouses:strings(1) }),
       object({
         sku: text, name: text, unit: text, status: { const: 'found' },
-        warehouses: list(object({ warehouseId: text, region: text, ...quantities.properties }), 1),
+        warehouses: list(supplyWarehouse, 1),
         totals: quantities,
       }),
     ] }, 1),

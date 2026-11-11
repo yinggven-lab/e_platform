@@ -70,7 +70,7 @@ test('multi-order query preserves partial misses; permissions, invalid dates, an
     const order = r.createDataset().orders.find(o => o.warehouseId === 'E');
     const answer = presentOrders(await executeTool('query_orders',{orderIds:[order.id,'HRXC999999999999'],asOf:AS_OF},{store,policy:DEFAULT_POLICY}));
     assert.equal(answer.orders.length, 2); assert.equal(answer.orders[0].status, 'found'); assert.equal(answer.orders[1].status, 'not_found');
-    assert.match(answer.content, /未找到/);
+    assert.match(answer.content, /HRXC999999999999 在当前可见范围内未查询到符合条件的记录/);
     const denied = await executeTool('query_orders', { orderIds: [order.id], asOf: AS_OF }, { store, policy: { ...DEFAULT_POLICY, regions: ['华南'] } });
     assert.deepEqual(denied.orders, [{ orderId: order.id, status: 'not_found' }]);
     assert.ok(answer.sources.some(s=>s.section==='履约率'&&s.hash&&s.excerpt));
@@ -89,6 +89,7 @@ test('multi-order query preserves partial misses; permissions, invalid dates, an
 });
 
 test('published fulfillment SQL reproduces both periods from the selected order lines and shipment dates', async t => {
+  t.mock.timers.enable({apis:['Date'],now:new Date(AS_OF+'T12:00:00+08:00')});
   const db=openWarehouse(), store=new RuntimeStore(':memory:');
   t.after(()=>{db.close();store.close();});
   const question='最近7天华东履约率是多少', plan=ruleInterpret(question);
@@ -127,8 +128,8 @@ test('published supply evidence replays the selected SKU, warehouses and snapsho
   assert.equal(answer.queryEvidence.length, 5);
   assert.deepEqual(catalog.parameterSets,args.skuCodes.map(id=>[id,day]));
   assert.deepEqual(db.prepare(catalog.sql).all(...catalog.parameterSets[1]),[]);
-  assert.deepEqual(coverage.parameterSets,rows.map(w=>[day,w.warehouseId]));
-  assert.ok(coverage.parameterSets.every(params=>db.prepare(coverage.sql).get(...params).present===1));
+  assert.deepEqual(coverage.parameterSets,[[day,day,day,JSON.stringify([sku]),args.region]]);
+  assert.deepEqual(db.prepare(coverage.sql).all(...coverage.parameterSets[0]),[],'no selected SKU/warehouse pair lacks a dated snapshot');
   for (const q of answer.queryEvidence) {
     assert.ok(q.tables.every(table => q.sql.includes(table) && answer.tables.includes(table)));
     if(q===catalog||q===coverage)continue;
@@ -160,7 +161,8 @@ test('fixed supply entry never drops unknown conditions or unsupported scope', a
   } finally { store.close(); }
 });
 
-test('order Tool, analysis Tool, and dashboard HTTP all honor the configured warehouse instead of the default cache', async () => {
+test('order Tool, analysis Tool, and dashboard HTTP all honor the configured warehouse instead of the default cache', async t => {
+  t.mock.timers.enable({apis:['Date'],now:new Date(AS_OF+'T12:00:00+08:00')});
   const root = mkdtempSync(join(tmpdir(), 'zhiying-source-')), database = join(root, 'scoped-example.sqlite'), store = new RuntimeStore(':memory:');
   copyWarehouseFixture(database);
   const db = new DatabaseSync(database);
@@ -188,6 +190,16 @@ test('order Tool, analysis Tool, and dashboard HTTP all honor the configured war
     const final = events.find(e => e.event === 'final').data;
     assert.equal(final.status, 'SUCCESS'); assert.equal(final.presentation.answer.orders[0].dueAt, order.dueAt);
     assert.equal(final.presentation.answer.warehouse.file,'scoped-example.sqlite');
+    // A catalogue entry and other products' stock at the warehouse don't prove a zero.
+    const partialDb=new DatabaseSync(database);
+    try{assert.ok(partialDb.prepare('DELETE FROM inventory_lots WHERE snapshot_date=? AND warehouse_id=? AND product_id=?').run('2026-10-24','E','0104111002').changes>0);}finally{partialDb.close();}
+    const mixed=await executeTool('query_product_supply',{skuCodes:['0104111002','0104011001'],region:'华东',warehouseId:null,asOf:'2026-10-24'},{store,database});
+    assert.deepEqual(mixed.products.map(p=>p.status),['incomplete','found']);
+    assert.deepEqual(mixed.products[0].missingWarehouses,['E']);assert.equal(mixed.products[0].totals,undefined);
+    const limited=presentSupply(mixed);assert.match(limited.content,/华东仓缺少.*库存快照/);assert.ok(limited.rows.some(r=>r.sku==='0104011001'));
+    const query=ruleInterpret('2026-10-24 华东 0104111002 库存和在途量');
+    const aggregate=await executeTool('query_database',{plan:query},{store,database});
+    assert.deepEqual(aggregate.totals,{});assert.match(aggregate.missingData,/华东仓缺少.*库存快照/);
     // Remove one complete warehouse/day only in the isolated fixture. Absence
     // of that snapshot must not look like an observed inventory of zero.
     const isolated=new DatabaseSync(database);

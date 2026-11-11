@@ -138,7 +138,7 @@ function reviseRubric(store,prior,value){
     !edits.every((r,i)=>r?.key===prior.rubric.items[i].key&&Object.keys(r).every(k=>k==='key'||keys.includes(k))&&
       keys.every(k=>typeof r[k]==='string'&&r[k].trim()&&r[k].length<=1500)))throw new Error('每个评分项都需要完整的条件与核验依据。');
   const name=value.name?.trim(),note=value.note?.trim();
-  validateMeasurement(value.measurement,prior.expectedBehavior);
+  validateMeasurement(value.measurement,prior.expectedBehavior,prior.turns.length,prior.rubric.script);
   if(!name||name.length>250||!note||note.length>1000)throw new Error('填写用例名称和这次修订的说明。');
   const saved={...prior,name,note,...(value.measurement!==undefined?{measurement:value.measurement}:{}),status:'draft',revision:randomUUID(),rubric:{...prior.rubric,
     items:prior.rubric.items.map((r,i)=>({...r,...edits[i]}))}};
@@ -176,7 +176,7 @@ function saveDraft(store,value,registry,database) {
   if (!Array.isArray(turns) || !turns.length || turns.length > 8 || turns.some(q => typeof q !== 'string' || !q.trim() || q.length > 7900)) throw new Error('填写 1 至 8 轮完整问题，每轮不超过 7900 字。');
   if(!value.expectedBehavior)throw new Error('请选择预期行为。');
   const fields=validateEvalFields(caseFields({...value,question:turns[0].trim()}),store,registry);
-  validateMeasurement(value.measurement,fields.expectedBehavior);
+  validateMeasurement(value.measurement,fields.expectedBehavior,turns.length);
   if (!Array.isArray(value.expected_metrics) || value.expected_metrics.some(m => !metrics[m])) throw new Error('请使用已有指标。');
   const p = value.expected_plan || {}, allowed = ['region','product','warehouse','product_line','start','end','methods'];
   if (typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k => !allowed.includes(k)) || Object.entries(p).some(([k,v]) => k !== 'methods' && v !== null && typeof v !== 'string')) throw new Error('预期条件格式不正确。');

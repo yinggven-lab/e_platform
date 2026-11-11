@@ -3,6 +3,7 @@ import { AS_OF, START, stamp } from '../../shared/dates.js';
 import { operationsPath } from './paths.js';
 import { marginDocuments } from './margin-documents.js';
 import { readOrderRecords } from './order-records.js';
+import {inventoryGaps} from './inventory-coverage.js';
 
 const repositories=new Map();
 export function repository(path=operationsPath){
@@ -61,7 +62,7 @@ export function repository(path=operationsPath){
     const conditions=['date=?'],args=[day];
     if(region&&region!=='全部区域'){conditions.push('region=?');args.push(region);}
     if(sku){conditions.push('product_id=?');args.push(sku);}
-    const stmt=db.prepare('SELECT COALESCE(SUM(amount_cents),0)/100.0 AS value FROM daily_stock WHERE '+conditions.join(' AND '));
+    const stmt=db.prepare('SELECT SUM(amount_cents)/100.0 AS value FROM daily_stock WHERE '+conditions.join(' AND '));
     const {value}=stmt.get(...args);
     capture?.({label:'每日库存金额',sql:stmt.sourceSQL,tables:['daily_stock'],parameterSets:[args]});
     return value;
@@ -79,7 +80,9 @@ AND w.id=json_extract(f.body,'$.warehouseId') AND l.product_id=json_extract(f.bo
       (filters.length?' AND '+filters.join(' AND '):'')+' ORDER BY f.at,f.id');
     return {records:decode(stmt.all(...params)),queryEvidence:{label:'到期异常记录及对应订单行',tables:['fulfillment_failures','orders','order_lines','dim_warehouse'],sql:stmt.sourceSQL,parameterSets:[params]}};
   }
-  const result={warehouse:warehouseIdentity(db),products,warehouses,customers,createDataset,salesRecords,stockValue,deadlineFailures,orderRecords:scope=>readOrderRecords(db,scope),marginDocuments:(scope,prev)=>marginDocuments(db,scope,prev),metadata,close(){db.close();cache.clear();repositories.delete(path);}};
+  const result={warehouse:warehouseIdentity(db),products,warehouses,customers,createDataset,salesRecords,stockValue,
+    inventoryGaps:(day,filters,evidence)=>inventoryGaps(db,day,filters,evidence),
+    deadlineFailures,orderRecords:scope=>readOrderRecords(db,scope),marginDocuments:(scope,prev)=>marginDocuments(db,scope,prev),metadata,close(){db.close();cache.clear();repositories.delete(path);}};
   repositories.set(path,result);return result;
 }
 export const {products,warehouses,customers,createDataset,salesRecords,stockValue,metadata}=repository();

@@ -37,18 +37,38 @@
 .intake-card{padding:16px 2px;min-width:0;overflow-wrap:anywhere}
 .intake-card header,.intake-card footer,.intake-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .intake-card header,.intake-card footer{justify-content:space-between}
-.intake-card h3{margin:8px 0;font-size:15px}
-.intake-card h3 a{color:inherit;text-decoration:none}
-.intake-card h3 a:hover{text-decoration:underline}
-.intake-card time,.intake-answer>span,.ops-feedback-detail small{font-size:12px;color:var(--muted)}
+.intake-qa{margin:14px 0 10px}
+.intake-qa>div>span,.intake-card time,.ops-feedback-detail small{font-size:12px;color:var(--muted)}
+.intake-qa>div+div{border-left:1px solid var(--line);padding-left:clamp(10px,1.3vw,18px)}
+.admin-shell .intake-card h3{margin:4px 0;font-size:14px;line-height:1.65}
+.intake-qa p,.intake-decision p{margin:4px 0;font-size:13px;line-height:1.7;white-space:pre-line}
+.intake-status.pending{background:#fff4dd;color:#875a19}.intake-status.accepted{background:#eaf5ee;color:#2e6b50}
+.intake-status.declined,.intake-status.withdrawn{background:#f1eff3;color:#696174}
 .intake-answer p,.intake-reason{font-size:13px;line-height:1.65;margin:4px 0;white-space:pre-line}
 .intake-answer button{font-size:12px}
 .intake-card footer{margin-top:12px;font-size:13px}
+.intake-card footer>a{margin-left:auto}
 .intake-card .intake-reason{margin-top:10px}
 .intake-reason strong{font-weight:500;color:var(--muted)}
-.intake-actions form{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
-.intake-actions form label{margin:0}
+.intake-decision{margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
+.admin-shell .intake-decision h3{margin:0 0 6px}.intake-decision .intake-actions{margin:10px 0}
+.intake-state-guide{margin:0 0 8px}.intake-state-guide summary{width:fit-content}
+.intake-state-guide dl{margin:0 0 10px;padding:10px 14px;background:#f8f6fa;border-radius:7px}
+.intake-state-guide dl>div{display:grid;grid-template-columns:6.5em 1fr;gap:8px;padding:3px 0}.intake-state-guide dd{margin:0}
+.annotation-recheck form{display:flex;align-items:end;flex-wrap:wrap;gap:10px}.annotation-recheck form label{flex:1;min-width:min(180px,100%);margin:0}
 .intake-actions p[role=alert]{color:#9b3139}
+.intake-actions .intake-note-toggle{border:0;background:transparent;color:var(--purple);padding-inline:0}
+.intake-actions .intake-note{flex:0 0 100%;max-width:32rem;margin:2px 0;font-size:13px}
+.intake-note textarea{width:100%}
+.ops-decision-record{margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.admin-shell .ops-decision-record h3{margin:0 0 10px}
+.decision-entry{padding:12px 16px;background:#f8f7fb;border-left:3px solid #c9b6df;border-radius:4px}
+.decision-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+.decision-heading small{color:var(--muted)}
+.decision-entry .ops-diagnosis{margin:10px 0 0;row-gap:6px}
+.decision-scores,.decision-history,.decision-trace{margin-top:10px;font-size:13px}
+.decision-history ol{padding:0;list-style:none}
+.decision-history li+li{margin-top:8px}
 .ops-publication{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .ops-publication h3{margin:0 0 8px}
 .ops-recheck{padding-left:10px;border-left:2px solid var(--purple)}

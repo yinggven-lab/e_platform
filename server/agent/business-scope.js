@@ -1,6 +1,7 @@
 import {AS_OF,dateAt,dayCount,displayPeriod,wholeMonthCount} from '../../shared/dates.js';
 import {metrics,products,warehouses} from '../ask/catalog.js';
 import {parsedTime} from '../ask/plan.js';
+import {questionDate} from '../ask/question-period.js';
 
 // Describe the executed window, never the browser clock. Use a relative name
 // from the question only if it denotes exactly those dates.
@@ -16,6 +17,9 @@ export function businessPeriod(scope,{question='',asOf=AS_OF,metricIds=[]}={}) {
       if(period.start===start&&period.end===end)return label;
     }
   }
+  // A window ending at the last import may be weeks behind the question.
+  if(!snapshot&&!absolute&&start!==end&&end===asOf&&end!==questionDate())
+    return displayPeriod(scope,{asOf:questionDate(),absolute:true});
   return displayPeriod(scope,{asOf,absolute,snapshot});
 }
 

@@ -4,6 +4,7 @@ import { AdminActions } from '../admin/AdminLayout.jsx';
 import { api, dateText, useResource } from '../admin/api.js';
 import { streamRun } from './client.js';
 import {workspaceLabel} from '../hosted.js';
+import {requestLabels} from '../../shared/query-outcomes.js';
 import { PlanView, Steps, RiskBadge, statusLabel } from './Trace.jsx';
 import './agent.css';
 function History(){
@@ -39,6 +40,7 @@ export function RunDetail({id,embedded=false,onOpenRun}){
       <div className="runs-actions"><button onClick={()=>act('explain')} disabled={pending}>解释本次运行</button><button onClick={()=>act('risk')} disabled={pending}>解释风险判断</button></div>{explanation&&<p className="runs-reply">{explanation}</p>}</section>
     <section><h2>执行 Trace <small> {r.steps.length} 步</small></h2><Steps detail steps={r.steps}/><details><summary>运行标识与能力版本</summary><pre>{JSON.stringify({id:r.id,source:r.source,conversationId:r.conversationId,provider:r.provider,model:r.model,promptVersion:r.promptVersion,plannerVersion:r.plannerVersion,defaultsVersion:r.defaultsVersion,defaultsSnapshot:r.defaultsSnapshot,skillVersions:r.skillVersions,toolVersions:r.toolVersions},null,2)}</pre></details></section>
     <section><h2>运行处理记录</h2>
+      {r.supportRequest&&<p className="run-note"><small>{dateText(r.supportRequest.at)}</small>{requestLabels[r.supportRequest.kind]} · {r.handoff?'已人工接手':'等待人工处理'}</p>}
       {r.annotations.map(n=><p key={n.id} className="run-note"><small>{dateText(n.at)}</small>{n.note}</p>)}
       <label className="run-annotate">处理备注<textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={2000} placeholder="记录问题、证据或复核结果"/></label>
       <Actions label="运行处理" notice={message}>{r.workspace!=='coze'&&<button disabled={pending||!!r.retriedBy||!!r.retryOf} onClick={()=>act('retry')}>{busy==='retry'?'重试中…':'重试'}</button>}<button disabled={pending||!!r.handoff} onClick={()=>act('handoff')}>标记人工接管</button>{r.retriedBy&&<button onClick={()=>openRun(r.retriedBy)}>查看重试记录</button>}{r.retryOf&&<button onClick={()=>openRun(r.retryOf)}>查看原运行</button>}<button className="primary" disabled={pending||!note.trim()} onClick={()=>act('annotate')}>保存</button></Actions></section></>;

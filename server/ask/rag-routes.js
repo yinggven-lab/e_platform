@@ -3,7 +3,7 @@ import {runNoticeText} from '../../shared/run-notices.js';
 import {inputRisk} from '../agent/planner.js';
 import {publicationText,screenReply} from '../agent/risk.ts';
 import {answerRule,presentRule} from '../agent/rule-answer.js';
-import {assertToolEnabled} from '../tools/index.js';
+import {assertToolEnabled,toolConfig} from '../tools/index.js';
 import {searchRuleKnowledge} from '../tools/rule-tool.js';
 import {runtimeStore} from './runtime-store.js';
 import {providerConfig} from './provider.js';
@@ -47,9 +47,12 @@ async function previewSide({store,policy,snapshot,config,model,defaults,question
         selected:sent.has(p.id),cited:false}));
       retrieved={candidates,retrieval:result.retrieval,retrievalMs,
         counts:{keyword:ranks.keyword.length,vector:ranks.vector.length,union:candidates.length,selected:sent.size,cited:null}};
-      const evidence=await answerRule({...args,retrieved:result,config:model,defaults,fetchImpl,signal});
+      const selection=await answerRule({...args,retrieved:result,config:model,defaults,fetchImpl,signal});
+      const {evidence}=selection;
       verifyRuleResult(evidence,policy,defaults,config);
-      const answer=presentRule(evidence,result.passages).content;
+      const allowed=store.get('settings','planner')?.allowedTools;
+      const mayCheckStock=policy.groups.includes('inventory')&&toolConfig('query_product_supply',store).enabled&&(!allowed||allowed.includes('query_product_supply'));
+      const answer=presentRule({...selection,stockLookup:mayCheckStock?selection.stockLookup:undefined},result.passages,question).content;
       if(!screenReply(question,answer+'\n'+publicationText(evidence),inputRisk(question)).allowed)
         return {...retrieved,error:{code:'RISK_BLOCK',message:'回复未通过发布检查，请核对引用的原文。'}};
       const cited=new Set(evidence.sources.map(s=>s.id));

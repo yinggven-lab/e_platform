@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUp,
   BarChart3,
@@ -9,13 +9,16 @@ import {
   Sparkles,
   Truck,
   UserRound,
+  Workflow,
 } from "lucide-react";
 import OrderCard from "./OrderCard";
 import AnswerCard from "./ask/AnswerCard.jsx";
 import { answerBody, copyableAnswer } from "./ask/answer-display.js";
 import Feedback from './ask/Feedback.jsx';
+import ReplyActions from './agent/ReplyActions.jsx';
 import { useResource } from './admin/api.js';
 import {acknowledgeDisplay,awaitsDisplay} from './agent/delivery.js';
+import OrchestrationPanel,{PanelToggle,questionTurns,useCompactOrchestration} from './agent/OrchestrationPanel.jsx';
 
 function ReplyText({ content }) {
   return <div className="business-conclusion">{content.split(/\n\n+/).map((paragraph, index) => {
@@ -36,7 +39,7 @@ function messageAnswer(message) {
   };
 }
 
-function Message({ message, onOpen, onAsk, busy, active }) {
+function Message({ message, onOpen, onAsk, busy, active, onInspect, inspected, sessionId, onRetry }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
   const timer = useRef();
@@ -76,6 +79,8 @@ function Message({ message, onOpen, onAsk, busy, active }) {
                 })
               : ""}
           </time>
+          {!assistant&&onInspect&&<button type="button" className={'orch-inspect'+(inspected?' selected':'')} onClick={onInspect}
+            aria-label="查看这轮编排" aria-pressed={inspected} title="查看这轮编排"><Workflow size={13}/><span>编排</span></button>}
         </div>
         <div className="message-bubble" ref={bubbleRef}>
           {content && (assistant ? <ReplyText content={content}/> : <p>{content}</p>)}
@@ -84,6 +89,7 @@ function Message({ message, onOpen, onAsk, busy, active }) {
             <OrderCard key={card.orderNo} card={card} />
           ))}
           {answer && <AnswerCard answer={answer} onAsk={onAsk} onOpen={onOpen} disabled={busy}/>}
+          {assistant&&message.runId&&answer?.actions?.length>0&&<ReplyActions sessionId={sessionId} runId={message.runId} actions={answer.actions} busy={busy} onRetry={onRetry}/>}
         </div>
         {assistant && !message.kind && !message.streaming && (content || message.cards?.length > 0) && (
           <div className="message-tools" role="group" aria-label="回复操作">
@@ -118,6 +124,14 @@ function Message({ message, onOpen, onAsk, busy, active }) {
 }
 export default function BusinessChat({ chat, active, onOpen }) {
   const { active: session, send, choose } = chat;
+  const compactView=useCompactOrchestration(),[panelPreference,setPanelPreference]=useState(null),[selection,setSelection]=useState(null);
+  const turns=useMemo(()=>questionTurns(session.messages),[session.messages]);
+  const latest=turns.at(-1);
+  const selected=(selection?.latest===latest?.id&&turns.find(t=>t.id===selection?.id))||latest;
+  const showPanel=panelPreference??!compactView;
+  const openButton=useRef(null);
+  function closePanel(){setPanelPreference(false);requestAnimationFrame(()=>openButton.current?.focus());}
+  function inspect(id){setSelection({latest:latest?.id,id});setPanelPreference(true);}
   const coze=session.workspace==='coze';
   const { data: config, error: configError } = useResource(coze ? null : '/api/ask/config');
   const examples = coze
@@ -141,16 +155,19 @@ export default function BusinessChat({ chat, active, onOpen }) {
   const placeholder = coze?'输入订单号或商品编码，查询 Coze 工作流中的数据':'输入订单号、商品编码，或问：上月华东销售额是多少？';
   const ask = (q, context) => send(q, { context });
   return (
-    <section className="chat-panel ask-workspace" aria-label="统一业务与分析对话">
+    <section className="chat-panel ask-workspace orch-workspace" aria-label="统一业务与分析对话">
+      <div className="orch-chat-column">
       <div className="chat-heading">
         <div className="chat-heading-title">
           <Sparkles size={18} />
           <span>{session.title}</span>
         </div>
-        <button className="new-chat-button" onClick={chat.create}>
+        <div className="orch-heading-actions"><button className="new-chat-button" onClick={chat.create}>
           <Plus size={14} />
           新对话
         </button>
+          {(!showPanel||compactView)&&<PanelToggle open={false} buttonRef={openButton} onClick={()=>setPanelPreference(true)}/>}
+        </div>
       </div>
       <div
         className="message-list"
@@ -202,9 +219,13 @@ export default function BusinessChat({ chat, active, onOpen }) {
           <Message
             key={message.id}
             message={message}
+            sessionId={session.id}
+            onRetry={chat.retry}
             active={active}
             onOpen={onOpen}
             onAsk={ask}
+            onInspect={message.role==='user'?()=>inspect(message.id):undefined}
+            inspected={showPanel&&selected?.id===message.id}
             busy={session.busy}
           />
         ))}
@@ -298,6 +319,9 @@ export default function BusinessChat({ chat, active, onOpen }) {
           </div>
         </form>
       </div>
+      </div>
+      {showPanel&&active&&<OrchestrationPanel compactView={compactView} onClose={closePanel} turn={selected} latest={selected?.id===latest?.id}
+        onLatest={()=>setSelection(null)} sessionId={session.id} stream={chat.activeStream} busy={session.busy}/>}
     </section>
   );
 }

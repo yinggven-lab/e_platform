@@ -1,4 +1,5 @@
 import { financialAnalysis, fulfillmentAnalysis, inventoryAnalysis, metricRows, turnover } from './dashboard.js';
+import {emptyRecords} from '../../shared/query-outcomes.js';
 import { products, warehouses, customer, repository } from '../data/repository.js';
 import { money, num, sum } from './model.js';
 import { metrics } from '../../shared/metrics.js';
@@ -10,6 +11,7 @@ import { check, close } from '../ask/validation.js';
 import { mergeQueryEvidence } from '../data/query-evidence.js';
 import { previousPeriod, warehouseAnalysisIssue } from '../../shared/dashboard-config.js';
 import { START,dateAt } from '../../shared/dates.js';
+import {inventoryGapText} from '../data/inventory-coverage.js';
 
 const col = (key, label, unit = '') => ({ key, label, unit, type: unit ? 'number' : 'text' });
 const pName = sku => products.find(p => p.id === sku).name;
@@ -17,10 +19,13 @@ const wName = id => warehouses.find(w => w.id === id).name;
 const changeText = (value, previous, unit = '') => value == null || previous == null ? '缺少可比的前期数据' : value === previous ? '与前期持平' : `较前期${value < previous ? '下降' : '上升'} ${num(Math.abs(value - previous))}${unit}`;
 const withChange=(intent,current,previous,unit)=>['attribution','performance'].includes(intent)?'，'+changeText(current,previous,unit):'';
 const amount = v => v == null ? '暂无法计算' : money(v);
+const noObservation=(content,metricIds,queryEvidence,validation)=>({kind:'no_data',content,metricIds,queryEvidence,
+  tables:[...new Set(queryEvidence.flatMap(q=>q.tables))],validation,rows:[],totals:{}});
 
 function financialResponse(context, intent, source, selectedMetrics=[]) {
   const a = financialAnalysis(context.filters, context.sku, context.methods, context.category, source), id = context.metric;
   const m = metrics[id], value = a.current[id], before = a.previous[id];
+  if(!a.current.sourceCount && intent!=='method')return noObservation('未查到所选期间和对象的销售记录，无法计算'+m.label+'。',[id],a.queryEvidence,auditFinance(a));
   const groups = a.groups;
   let content = value == null ? `本期${m.label}暂无法计算，需要核对收入与成本记录。`
     : `本期${m.label}为 ${id === 'gross_margin' ? num(value) + '%' : money(value)}${withChange(intent,value,before,id === 'gross_margin' ? ' 个百分点' : ' 元')}。`;
@@ -58,6 +63,12 @@ function financialResponse(context, intent, source, selectedMetrics=[]) {
 
 function fulfillmentResponse(context, intent, view, source) {
   const a = fulfillmentAnalysis(context.filters, context.sku, source, context.warehouseId), c = a.current, p = a.previous, id = context.metric;
+  if(intent!=='method'){
+    const missing=id==='overdue_orders'?!a.data.orders.length&&!a.current.total&&'未查到该范围的订单记录，无法判断是否有逾期待发订单。':
+      !c.total?'未查到所选期间应当履约的订单记录，无法判断履约结果。':
+      id==='average_cycle'&&!c.completed.length&&'未查到已完成的订单记录，无法计算平均履约周期。';
+    if(missing)return noObservation(missing,[id],mergeQueryEvidence(a.queryEvidence,a.backlogEvidence),auditFulfillment(a));
+  }
   let content, rows, columns, detailTitle, rowsPurpose;
   let backlogComparison;
   if (id === 'average_cycle') {
@@ -75,8 +86,8 @@ function fulfillmentResponse(context, intent, view, source) {
     rows = data.map(r => ({ id: r.id, name: r.name, due: r.due, status: r.status, pending: r.pending }));
     columns = [col('id', '订单'), col('name', '客户'), col('due', '承诺发货日'), col('status', '期末状态'), col('pending', '待发数量', '箱')];
   } else {
-    const lead=intent==='performance'?`应当发货的订单中，有 ${num(c.rate)}% 按时完成了整单发货`:`履约率为 ${num(c.rate)}%`;
-    content = c.total ? lead+withChange(intent,c.rate,p?.rate,' 个百分点')+'。' : '所选期间没有应履约订单，履约率暂无法计算。';
+    content = c.rate==null?'所选期间没有应履约订单，履约率暂无法计算。':
+      (intent==='performance'?`应当发货的订单中，有 ${num(c.rate)}% 按时完成了整单发货`:`履约率为 ${num(c.rate)}%`)+withChange(intent,c.rate,p?.rate,' 个百分点')+'。';
     rows = a.attribution.map(g => ({ name: pName(g.sku), warehouse: wName(g.warehouseId), late: g.current.length, points: g.points, evidence: [...new Set(g.failures.map(r=>r.reason))].join('；') || '缺少直接原因记录' }));
     columns = [col('name', '商品'), col('warehouse', '仓库'), col('late', '未达标订单', '单'), col('points', '下降贡献', '百分点'), col('evidence', '直接证据')];
     detailTitle = '履约变化贡献与依据';
@@ -107,6 +118,13 @@ export function riskCard(row, context) {
 }
 
 function inventoryResponse(question, context, intent, view, day, subject, source) {
+  const proof=[],filters={region:context.filters.region,warehouse:context.warehouseId,product:context.sku,product_line:context.category};
+  if(intent!=='method'){
+    const gaps=source.inventoryGaps(day,filters,proof);
+    if(gaps.length)return noObservation(inventoryGapText(day,gaps),[context.metric],proof,[check('已按所选范围核对快照覆盖',gaps.length>0)]);
+    if(context.sku && !source.products.some(p=>p.id===context.sku&&p.launchedAt<=day))
+      return noObservation(day+' 的商品目录中'+emptyRecords+'无法核实这款商品的库存。',[context.metric],proof,[check('未使用商品生效前的快照',true)]);
+  }
   const a = inventoryAnalysis(day, context.filters.region, context.sku, source);
   const scoped = a.rows.filter(r => !context.warehouseId || r.warehouseId === context.warehouseId);
   const response = inventoryFacts(question, context, intent, view, day, subject, a, scoped, source);
@@ -114,7 +132,7 @@ function inventoryResponse(question, context, intent, view, day, subject, source
   let priorEvidence, comparisonPeriod;
   if (context.metric === 'turnover_days') {
     const t = turnover(context.filters, context.sku, source);
-    validation.push(check('周转天数与日均库存成本、销售成本一致', t.cost > 0 ? close(t.value,t.averageStock*t.days/t.cost) : t.value===null));
+    validation.push(check('周转天数与日均库存成本、销售成本一致', t.averageStock!==null&&t.cost > 0 ? close(t.value,t.averageStock*t.days/t.cost) : t.value===null));
     if(intent==='performance'){
       comparisonPeriod=previousPeriod(context.filters);
       const prior=comparisonPeriod&&turnover(comparisonPeriod,context.sku,source);
@@ -126,7 +144,7 @@ function inventoryResponse(question, context, intent, view, day, subject, source
     const prior=yesterday>=START?inventoryAnalysis(yesterday,context.filters.region,context.sku,source):null;
     const value=rows=>context.metric==='shortage_skus'?new Set(rows.filter(r=>r.risk).map(r=>r.sku)).size:
       sum(rows,r=>context.metric==='half_life_cost'?r.halfCost:r.slowCost);
-    const before=prior?value(prior.rows.filter(r=>!context.warehouseId||r.warehouseId===context.warehouseId)):null;
+    const before=prior&&!source.inventoryGaps(yesterday,filters,proof).length?value(prior.rows.filter(r=>!context.warehouseId||r.warehouseId===context.warehouseId)):null;
     const metric=metrics[context.metric], current=value(scoped);
     comparisonPeriod=prior?{start:yesterday,end:yesterday}:null;
     priorEvidence=prior?.queryEvidence;
@@ -134,7 +152,7 @@ function inventoryResponse(question, context, intent, view, day, subject, source
   }
   const scope=[day,context.filters.region,context.sku&&pName(context.sku),context.warehouseId&&wName(context.warehouseId)].filter(Boolean).join(' · ');
   const reasonFindings=intent==='attribution'?[{kind:'hypothesis',scope,statement:'暂时不知道具体原因。现有记录无法区分采购延迟、需求变化和仓库作业的影响。',evidence:[reference(context.metric==='turnover_days'?['daily_stock','fact_sales']:['inventory_lots','orders','inbound_plans'],scope,response.content)],verify:'按同一商品和仓库核对订单交期、补货计划及实际到货记录。'}]:[];
-  const queryEvidence=mergeQueryEvidence(response.queryEvidence || a.queryEvidence,priorEvidence);
+  const queryEvidence=mergeQueryEvidence(response.queryEvidence || a.queryEvidence,priorEvidence,proof);
   return { ...response,comparisonPeriod,reasonFindings,validation,queryEvidence,tables:[...new Set(queryEvidence.flatMap(q=>q.tables))] };
 }
 function inventoryFacts(question, context, intent, view, day, subject, a, scoped, source) {
@@ -145,7 +163,7 @@ function inventoryFacts(question, context, intent, view, day, subject, a, scoped
   }
   if (id === 'turnover_days') {
     const c = turnover(context.filters, context.sku, source);
-    return { queryEvidence:c.queryEvidence,content: c.value == null ? '所选期间没有可用销售成本，库存周转天数暂无法计算。' : `所选期间库存周转天数为 ${num(c.value)} 天。`,
+    return { queryEvidence:c.queryEvidence,...(c.value==null&&{kind:'no_data'}),content: c.value == null ? (c.averageStock===null?'所选期间缺少逐日库存成本记录':'所选期间没有可用于计算的销售成本')+'，库存周转天数暂无法计算。' : `所选期间库存周转天数为 ${num(c.value)} 天。`,
       rows: metricRows(view, id, undefined, source).filter(r => !context.sku || r.sku === context.sku), columns: [col('name', '商品'), col('value', '周转天数', '天')], metricIds: [id], detailTitle: '商品周转明细' };
   }
   if (['half_life_cost', 'slow_stock_cost'].includes(id)) {

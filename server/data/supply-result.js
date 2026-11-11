@@ -17,11 +17,15 @@ export function supplyResult(facts,input,warehouseCatalog=warehouses) {
   const products=facts.products.map((p,i)=>{
     if(p.sku!==input.skuCodes[i]||!facts.queryEvidence.some(e=>e.tables.includes('dim_product')&&e.parameterSets.some(([sku,day])=>sku===p.sku&&day===input.asOf)))reject();
     if(p.status==='not_found')return {sku:p.sku,status:p.status};
-    if(!Array.isArray(p.warehouses)||p.warehouses.length!==scope.length||!p.totals)reject();
+    const missing=p.status==='incomplete'?p.missingWarehouses:[];
+    if(!Array.isArray(missing)||!Array.isArray(p.warehouses)||missing.some(id=>!scope.some(w=>w.id===id)))reject();
     const rows=p.warehouses.map(w=>({warehouseId:w.warehouseId,region:w.region,...amounts(w)}));
-    if(scope.some(s=>!rows.some(w=>w.warehouseId===s.id&&w.region===s.region))||
-      rows.some(w=>w.reserved>w.onHand||w.onHand>w.physical-w.frozen||Math.abs(w.onHand-w.reserved-w.unreserved)>1e-8)||
-      keys.some(k=>Math.abs(p.totals[k]-rows.reduce((n,w)=>n+w[k],0))>1e-8))reject();
+    if(new Set(rows.map(w=>w.warehouseId)).size!==rows.length||scope.some(s=>!missing.includes(s.id)&&!rows.some(w=>w.warehouseId===s.id))||
+      rows.some(w=>!scope.some(s=>s.id===w.warehouseId&&s.region===w.region)||!missing.includes(w.warehouseId)&&keys.some(k=>w[k]==null)||
+        w.reserved!=null&&(w.reserved>w.onHand||w.unreserved==null||Math.abs(w.onHand-w.reserved-w.unreserved)>1e-8)||
+        w.onHand>w.physical-w.frozen))reject();
+    if(p.status==='incomplete')return {sku:p.sku,name:p.name,unit:p.unit,status:p.status,warehouses:rows,missingWarehouses:missing};
+    if(!p.totals||keys.some(k=>Math.abs(p.totals[k]-rows.reduce((n,w)=>n+w[k],0))>1e-8))reject();
     return {sku:p.sku,status:p.status,name:p.name,unit:p.unit,warehouses:rows,totals:amounts(p.totals)};
   });
   const result={asOf:facts.asOf,region:facts.region,warehouseId:facts.warehouseId,products,

@@ -10,6 +10,7 @@ import { marginDiagnosis } from '../analytics/diagnosis.js';
 import { checks, object, diagnosisFields, retrievalOutput, warehouse } from './schemas.js';
 import { resolveSemantics } from '../ask/retrieval.js';
 import { businessPeriod } from '../agent/business-scope.js';
+import {inventoryGapText} from '../data/inventory-coverage.js';
 
 const string={type:'string'}, nullable={type:['string','null']};
 const scopeSchema=object({start:string,end:string,region:nullable,product:nullable,product_line:nullable,sales_cost:{enum:['actual','standard']}});
@@ -40,17 +41,27 @@ export const agentToolHandlers = {
     const {f,description}=scopeOf(s,policy,['gross_profit','fulfillment','shortage_skus']);
     if(s.product||s.product_line) throw new ToolError('INVALID_INPUT','综合看板扫描支持区域和期间；指定商品或类目请使用对应主题分析。');
     const source=repository(database);
-    const {cards,queryEvidence}=buildDashboard(f,{sales_cost:s.sales_cost},source);
+    const view=buildDashboard(f,{sales_cost:s.sales_cost},source),queryEvidence=[...view.queryEvidence];
+    const gaps=source.inventoryGaps(f.end,{region:f.region},queryEvidence);
+    const priorGaps=view.cards.some(c=>c.time==='snapshot'&&c.before!=null) && source.inventoryGaps(dateAt(-1,f.end),{region:f.region},queryEvidence).length;
+    const cards=view.cards.map(c=>{
+      const currentMissing=c.value==null || c.time==='snapshot'&&gaps.length || c.id==='overdue_orders'&&!view.fulfillment.data.orders.length;
+      return {...c,...(currentMissing&&{value:null,status:'unavailable'}),...(c.time==='snapshot'&&priorGaps&&{before:null})};
+    });
     const {sources,definitions,checks:semanticChecks}=resolveSemantics('经营指标概况',{metrics:cards.map(c=>c.id),methods:{sales_cost:s.sales_cost}});
     const facts=cards.map(c=>{
       const m=metrics[c.id], unit=m.unit;
       const when=c.time==='period'?'本期':'期末';
       const before=c.before==null?'':(c.time==='snapshot'?'，前一天为 ':'，前一期为 ')+format(c.before,unit);
-      return when+m.label+'为 '+format(c.value,unit)+before;
+      return when+m.label+(c.value==null?'缺少可核对的数值':'为 '+format(c.value,unit)+before);
     });
-    const alert=cards.filter(c=>c.status!=='normal');
-    const headline=businessPeriod(s)+'，'+(s.region&&s.region!=='全部区域'?s.region+'的':'')+cards.length+' 项经营指标中有 '+alert.length+' 项触发预警或异常'+
-      (alert.length?'，包括'+[...alert].sort((a,b)=>Number(b.status==='bad')-Number(a.status==='bad')).slice(0,3).map(c=>metrics[c.id].label).join('、'):'');
+    const available=cards.filter(c=>c.value!=null),missing=cards.filter(c=>c.value==null);
+    const alert=available.filter(c=>c.status!=='normal');
+    const headline=businessPeriod(s)+'，'+(s.region&&s.region!=='全部区域'?s.region+'的':'')+
+      (available.length?available.length+' 项可核对的经营指标中有 '+alert.length+' 项触发预警或异常':'没有可核对的经营指标')+
+      (alert.length?'，包括'+[...alert].sort((a,b)=>Number(b.status==='bad')-Number(a.status==='bad')).slice(0,3).map(c=>metrics[c.id].label).join('、'):'')+
+      (missing.length?'。未取得可核对的'+missing.map(c=>metrics[c.id].label).join('、')+'数值':'')+
+      (gaps.length?'。'+inventoryGapText(f.end,gaps):'');
     const signals=cards.map(({id,time,status,value,before})=>({id,time,status,value,before:before??null}));
     return {warehouse:source.warehouse,scope:description,headline,facts,signals,queryEvidence,tables:[...new Set(queryEvidence.flatMap(q=>q.tables))],definitions,sources,checks:[...semanticChecks,{label:'使用相同区域、期间和看板阈值',passed:true}]};
   },

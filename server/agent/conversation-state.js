@@ -7,6 +7,7 @@ import {SESSION_IDLE_MS} from '../../shared/session-window.js';
 const kind='conversations';
 const problem=(status,message)=>Object.assign(new Error(message),{status});
 const eligible=new Set(['SUCCESS','NEEDS_INPUT','NO_DATA','PARTIAL']);
+const canContinue=t=>eligible.has(t.status)||Boolean(t.presentation?.answer?.pendingStock);
 export function beginTurn(store,id,workspace,policyVersion) {
   store.db.exec('BEGIN IMMEDIATE');
   try {
@@ -42,11 +43,16 @@ export function activeTasks(lookupRun,refs,conversationId,policyVersion,startedA
   for(const ref of refs){
     if(!cache.has(ref.runId))cache.set(ref.runId,lookupRun(ref.runId));
     const run=cache.get(ref.runId);
-    if(!run||run.conversationId!==conversationId||run.policyVersion!==policyVersion||startedAt&&run.createdAt<startedAt||
+    const status=run?.status==='HANDOFF'&&run.supportRequest?run.handoff?.previousStatus:run?.status;
+    if(!run||run.error||!run.finalReply||run.conversationId!==conversationId||run.policyVersion!==policyVersion||startedAt&&run.createdAt<startedAt||
       run.plan?.contractVersion!==PLANNING_CONTRACT_VERSION||!run.riskResult?.allowed||
-      !(['SUCCESS','PARTIAL','NEEDS_INPUT'].includes(run.status)||(run.status==='ERROR'&&!run.error&&run.noticeCodes?.length&&run.finalReply)))continue;
+      !(['SUCCESS','PARTIAL','NEEDS_INPUT','DEGRADED'].includes(status)||(status==='ERROR'&&!run.error&&run.noticeCodes?.length&&run.finalReply)))continue;
     const task=run.tasks?.find(t=>t.taskId===(ref.taskId||(run.tasks.length===1?run.tasks[0].taskId:null)));
-    if(task&&eligible.has(task.status))candidates.push({runId:run.id,result:task,question:task.request,summary:task.content.slice(0,800),
+    const dispatch=run.steps?.find(step=>step.type==='router'&&step.status==='OK')?.output;
+    // A compound run can hand back several independently addressable tasks.
+    // Retain a single fixed workflow's ownership across its clarifications.
+    const workflow=run.tasks?.length===1&&['order','supply','metric','rule','planner'].includes(dispatch?.route)?dispatch.route:null;
+    if(task?.plan?.draft&&canContinue(task))candidates.push({runId:run.id,result:task,workflow,question:task.request,summary:task.content.slice(0,800),pendingStock:task.presentation?.answer?.pendingStock,
       task:task.plan.draft,status:task.status,clarifications:task.plan.clarifications||[],
       marginQuestion:task.plan.marginQuestion,marginFocus:task.plan.marginFocus,
       // Only a published sales comparison (or its confirmed continuation)
@@ -68,7 +74,7 @@ export function localContinuation(state,run){
   if(['cancel','safety','off_topic'].includes(run.plan?.route))return {refs:[],selection:null};
   if(run.riskResult?.allowed&&run.plan?.understanding.action==='select_task')return {selection:{question:run.question,choices:run.plan.response.choices}};
   if(run.error||!run.riskResult?.allowed||run.keepPreviousTasks)return {};
-  const refs=(run.tasks||[]).filter(t=>eligible.has(t.status)&&t.presentation?.context).map(t=>({runId:run.id,taskId:t.taskId}));
+  const refs=(run.tasks||[]).filter(t=>canContinue(t)&&t.presentation?.context).map(t=>({runId:run.id,taskId:t.taskId}));
   const follow=['answer_clarification','continue_task'].includes(run.plan?.understanding.action)&&
     state.refs.some(ref=>run.request.taskRefs.some(used=>used.runId===ref.runId&&(!used.taskId||used.taskId===ref.taskId)));
   // Keep the other branches of a compound answer when only one branch changes.

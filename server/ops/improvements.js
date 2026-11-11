@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { feedbackTags } from '../../shared/feedback-tags.js';
 import {executionStages} from '../../shared/eval-diagnosis.js';
+import {runnablePrompt} from '../ask/runtime-store.js';
 import { createTwoFilesPatch } from 'diff';
 import { skillRegistry } from '../skills/registry.js';
 import { findRequestRunId, isUserFeedback, reviewVisible } from './reviews.js';
@@ -167,7 +168,7 @@ function targetState(store, registry, { target, skillId }, version) {
     const skill = version ? registry.snapshot(skillId, version) : registry.get(skillId);
     return { version: skill.revision, body: skill.systemPrompt, user: null };
   }
-  if (!['planner', 'answer'].includes(target)) throw problem('请选择 Planner、统一回复或具体 Skill。');
+  if (!['router','planner', 'answer'].includes(target)) throw problem('请选择路由、规划、统一回复或具体 Skill。');
   const prompt = store.selectPrompt('', version);
   const module = prompt.modules[target];
   return { version: prompt.id, body: module.systemPrompt, user: module.userPrompt };
@@ -186,7 +187,7 @@ function makeDraft(store, registry, { groupId, target, skillId }) {
   const book = playbooks[group.id];
   const rule = target === 'skill' && skillId === 'risk-response'
     ? '使用简洁、尊重的措辞，指出用户可执行的安全动作；不要复述凭证、个人联系方式或未经核实的保证。'
-    : book[target];
+    : target==='router' ? '选择固定工作流前核对整句的诉求与条件。用户同时问数值和口径、原因或处理建议时，整句交给 planner。' : book[target];
   if (state.body.includes(rule)) throw problem('当前正文已经包含这条建议，可通过回归用例进一步核对。', 409);
   const after = state.body + '\n\n' + rule;
   if (after.length > (target === 'skill' ? 8000 : 18000)) throw problem('生成的正文超过目标长度，请先整理当前模板。');
@@ -205,7 +206,7 @@ function versionHistory(store, registry, ref) {
   const current = targetState(store, registry, ref);
   const versions = ref.target === 'skill'
     ? registry.versions(ref.skillId).map(s => ({ version: s.revision, label: 'v' + s.version, createdAt: s.createdAt, current: s.current }))
-    : store.prompts().filter(v => v.modules?.[ref.target] && v.contractVersion === store.selectPrompt().contractVersion)
+    : store.prompts().filter(v => runnablePrompt(v) && v.modules[ref.target])
       .map(p => ({ version: p.id, label: p.id + ' · ' + p.note, createdAt: p.createdAt, current: p.id === current.version }));
   return { currentVersion: current.version, versions };
 }

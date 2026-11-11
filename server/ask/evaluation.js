@@ -160,7 +160,7 @@ export function startEvaluation({store,config,promptId,baselineId,caseIds,trialR
     changeNote:changeNote||'',rerunOf:rerunOf||null,requestId:requestId||null,submissionHash:submissionHash||null,
     promptId,baselineId:baselineId||null,prompt,baseline,caseIds:cases.map(c=>c.id),cases,snapshot,
     provider:config.provider,model:config.provider==='mock'?null:config.model||null,
-    params:{...generationSettings,ruleEvidence:evidenceSelectionSettings(config),...(cases.some(c=>c.rubric)?{businessJudge:businessJudgeSettings(config)}:{}),turnTimeoutMs,skills:snapshot.skills.map(({id,model,temperature,maxTokens})=>({id,model,temperature,maxTokens}))},
+    params:{...generationSettings,router:evidenceSelectionSettings(config,generationSettings.router.maxTokens),ruleEvidence:evidenceSelectionSettings(config),...(cases.some(c=>c.rubric)?{businessJudge:businessJudgeSettings(config)}:{}),turnTimeoutMs,skills:snapshot.skills.map(({id,model,temperature,maxTokens})=>({id,model,temperature,maxTokens}))},
     skillHash:digest(snapshot.skills),evaluatorHash:snapshot.evaluationRulesHash,caseSetHash:caseSetHash(cases),
     judgeEnabled:config.provider==='openai-compatible'&&!!(config.key&&config.model&&config.baseURL)&&cases.some(c=>c.rubric||c.expectedReplySource==='reference'||c.llmJudgePrompt),
     status:'queued',createdAt:new Date().toISOString(),startedAt:null,finishedAt:null,currentIndex:0,total:cases.length,completed:0,

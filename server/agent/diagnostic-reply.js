@@ -79,6 +79,7 @@ function marginReply(task,o){
 // Compose the user-facing conclusion from verified metrics and findings only.
 // References, method, dates and all remaining findings stay in the evidence card.
 export function diagnosticReply(task,o){
+  if(o.kind==='no_data')return null;
   const fs=o.reasonFindings||[];
   if(o.comparisons?.length)return marginReply(task,o);
   if(!fs.length)return null;

@@ -144,9 +144,10 @@ export function inventoryAnalysis(day = AS_OF, region = '全部区域', sku, sou
 export function turnover(f, sku, source = repository()) {
   const days = Math.round((Date.parse(f.end) - Date.parse(f.start)) / DAY) + 1;
   const reads=[],capture=q=>reads.push(q);
-  const averageStock = sum(Array.from({ length: days }, (_, i) => source.stockValue(dateAt(i, f.start), f.region, sku,capture))) / days;
+  const daily=Array.from({length:days},(_,i)=>source.stockValue(dateAt(i,f.start),f.region,sku,capture));
+  const averageStock=daily.every(Number.isFinite)?sum(daily)/days:null;
   const cost = salesTotals(source.salesRecords(f.end,f.start,f.region,sku,null,capture).filter(r => !sku || r.sku === sku)).cost;
-  return { value: cost > 0 ? averageStock * days / cost : null, averageStock, cost, days,queryEvidence:mergeQueryEvidence(reads) };
+  return { value: averageStock!==null && cost > 0 ? averageStock * days / cost : null, averageStock, cost, days,queryEvidence:mergeQueryEvidence(reads) };
 }
 const caches = new WeakMap();
 export function buildDashboard(filters = DEFAULT_FILTERS, selectedMethods = {}, source = repository()) {

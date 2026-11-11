@@ -33,7 +33,7 @@ export default function App({workspaceId}) {
   const chat = useConversations(workspaceId);
   const coze = chat.active.workspace==='coze';
   const workspaceName=workspaceLabel(chat.active.workspace);
-  const switchLabel='切换到'+(coze?'本机工作区':'Coze 查询');
+  const switchLabel=hostedWorkspace?'此工作区未连接 Coze':'切换到'+(coze?'本机工作区':'Coze 查询');
   function navigate(target) {
     if (location.pathname !== '/') routerNavigate('/');
     setPage(target);
@@ -111,15 +111,15 @@ export default function App({workspaceId}) {
           {!coze && (
             <Link className="admin-entry" to="/ops">运营中心 <span>↗</span></Link>
           )}
-          {hostedWorkspace ? <div className="profile"><span>营</span><div>企业运营空间<small>{workspaceName}</small></div></div> :
           <button type="button" className="profile" aria-label={workspaceName+'，'+switchLabel} title={switchLabel}
+            disabled={hostedWorkspace}
             onClick={()=>{chat.switchWorkspace();setGuide(false);navigate('chat');}}>
             <span>{coze?'C':'营'}</span>
             <div>
               企业运营空间<small>{workspaceName}</small>
             </div>
             <ArrowLeftRight size={15} aria-hidden="true"/>
-          </button>}
+          </button>
         </div>
       </aside>
       <div className="workspace">

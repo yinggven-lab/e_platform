@@ -23,10 +23,11 @@ export function presentBusinessQuery(result,plan,question) {
 export function readQueryComparison(plan,result,read) {
   const prior = previousPeriod(plan.time, plan.domain === 'finance' ? 'month' : 'day');
   const comparisonPeriod = prior && { start: prior.start, end: prior.end };
-  const comparison={comparisonPeriod,previousTotals:{},queryEvidence:[]};
+  const comparison={comparisonPeriod,previousTotals:{},queryEvidence:[...(result.queryEvidence||[])]};
   if(!comparisonPeriod || !result.rows.length)return comparison;
   function totals(time,metrics,label) {
     const data=read({...plan,time,metrics,methods:applicableMethods(metrics,plan.methods),dimensions:[],intent:'query'});
+    if(data.queryEvidence)comparison.queryEvidence.push(...data.queryEvidence);
     comparison.queryEvidence.push({label,tables:data.tables,sql:data.sql,parameterSets:[data.params]});
     return data.totals;
   }

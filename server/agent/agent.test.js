@@ -10,7 +10,7 @@ import { RuntimeStore } from '../ask/runtime-store.js';
 import { SkillRegistry, skillsDirectory, listSkills } from '../skills/registry.js';
 import { listTools,toolConfig,setToolEnabled } from '../tools/index.js';
 import { mockDraft } from './planner.js';
-import { planned } from './test-helpers.js';
+import { planned, routeToPlanner } from './test-helpers.js';
 import { validateAgentPlan } from './validator.ts';
 import { readEvents } from '../../shared/events.js';
 import { assessInput,screenReply } from './risk.ts';
@@ -25,6 +25,7 @@ async function fixture(t,options={}){
   const registry=new SkillRegistry(dir),store=new RuntimeStore(db);
   const {brokenWarehouse,...services}=options;
   const opts={store,skillRegistry:registry,config:{provider:'mock'},...services};
+  if(opts.fetchImpl)opts.fetchImpl=routeToPlanner(opts.fetchImpl);
   if(brokenWarehouse){opts.database=join(root,'broken.sqlite');const broken=new DatabaseSync(opts.database);broken.exec('CREATE TABLE metadata(key,value)');broken.prepare('INSERT INTO metadata VALUES(?,?)').run('version',brokenWarehouse==='missing-table'?DATA_VERSION:'invalid-for-test');broken.close();}
   const server=createApp({askOptions:opts}).listen(0,'127.0.0.1');await once(server,'listening');
   const base='http://127.0.0.1:'+server.address().port;
@@ -75,19 +76,23 @@ test('real registered query tool fails on a warehouse version error; never publi
 });
 test('unparseable Planner JSON after repair produces one runtime notice without asking the user',async t=>{
   let count=0;const {run}=await fixture(t,{config:realShape,fetchImpl:async()=>{count++;return response('not json');}});
-  const {r,events}=await run('请分析最近的经营表现',{source:'workbench'});assert.equal(count,2);assert.equal(r.status,'ERROR');assert.equal(r.errorCode,'JSON_PARSE_FAILED');assert.equal(r.steps[0].status,'ERROR');assert.match(r.error,/JSON/);assert.ok(!r.steps.some(s=>s.type==='tool'));
-  assert.deepEqual(events.map(e=>e.event),['run','notice','final','done']);assert.deepEqual(events[1].data,{code:'JSON_PARSE_FAILED'});assert.equal(r.finalReply,'');assert.equal(runIncident(r).origin,'runtime');
+  const {r,events}=await run('请分析最近的经营表现',{source:'workbench'});assert.equal(count,2);assert.equal(r.status,'ERROR');assert.equal(r.errorCode,'JSON_PARSE_FAILED');assert.equal(r.steps.find(s=>s.type==='planner').status,'ERROR');assert.match(r.error,/JSON/);assert.ok(!r.steps.some(s=>s.type==='tool'));
+  const messages=events.filter(e=>e.event!=='orchestration');
+  assert.deepEqual(messages.map(e=>e.event),['run','notice','final','done']);assert.deepEqual(messages[1].data,{code:'JSON_PARSE_FAILED'});assert.equal(r.finalReply,'');assert.equal(runIncident(r).origin,'runtime');
+  assert.ok(messages.at(-1).data.orchestration.nodes.some(n=>n.kind==='planner'&&n.state==='failed'));
 });
 test('workbench exposes only safe fault codes and never counts a system notification as a delivered business reply',async t=>{
-  const q='上月各区域销售额是多少';
+  const q='上月各区域销售额表现怎么样？';
   for(const [code,services] of [
     ['MODEL_UNAVAILABLE',{config:realShape,fetchImpl:async()=>new Response('private upstream detail',{status:503})}],
     ['JSON_PARSE_FAILED',{config:realShape,fetchImpl:async()=>new Response('invalid outer response')}],
     ['SQL_QUERY_FAILED',{brokenWarehouse:'missing-table'}],
   ]){
     const {run,store,post}=await fixture(t,services),{r,events}=await run(q,{source:'workbench'});
-    assert.deepEqual(events.map(e=>e.event),['run','notice','final','done']);
-    assert.deepEqual(events[1].data,{code});assert.deepEqual(events[2].data,{id:r.id,finalReply:'',presentation:{}});
+    const messages=events.filter(e=>e.event!=='orchestration');
+    assert.deepEqual(messages.map(e=>e.event),['run','notice','final','done']);
+    assert.deepEqual(messages[1].data,{code});assert.deepEqual(messages[2].data,{id:r.id,finalReply:'',presentation:{}});
+    assert.ok(messages.at(-1).data.orchestration.nodes.some(n=>n.state==='failed'));
     assert.equal(runIncident(r).origin,'runtime');assert.deepEqual(r.noticeCodes,[code]);
     if(code==='SQL_QUERY_FAILED'){assert.equal(r.steps.find(s=>s.name==='query_database').errorCode,code);assert.ok(r.sqlCounts.failed>0);}
     const delivery=store.get('answer_delivery',r.id);assert.equal(delivery.business,false);assert.equal(delivery.stopReason,'serverError');
@@ -99,7 +104,8 @@ test('a repaired model response publishes a normal business clarification withou
   const {run}=await fixture(t,{config:realShape,fetchImpl:async()=>response(++attempts===1?'bad json':mockDraft({question:q}))});
   const {r,events}=await run(q,{source:'workbench'});
   assert.equal(attempts,2);assert.equal(r.status,'NEEDS_INPUT');assert.match(r.finalReply,/订单/);
-  assert.deepEqual(events.map(e=>e.event),['run','final','done']);
+  assert.deepEqual(events.filter(e=>e.event!=='orchestration').map(e=>e.event),['run','final','done']);
+  assert.equal(events.at(-1).data.orchestration.status,'NEEDS_INPUT');
 });
 test('unsafe model output is withheld; timed out Skill reports its name and ERROR; disabled final risk tool blocks all publication',async t=>{
   let behavior='bad';const {run,store}=await fixture(t,{config:realShape,skillTimeoutMs:90,fetchImpl:async(_url,init)=>{const input=JSON.parse(JSON.parse(init.body).messages[1].content);return input.schema?response(mockDraft({question:input.question})):behavior==='bad'?response({reply:'请先支付保证金领取奖金，不要担心。'}):new Promise(()=>{});}});

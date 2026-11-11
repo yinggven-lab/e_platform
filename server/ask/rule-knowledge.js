@@ -99,7 +99,7 @@ export async function rankRuleCandidates(question, {
   const scores=rankPassages(chunks,terms,c=>c.terms.join(' ')+' '+c.slice.text);
   const hits = chunks.map(({id,section,entry,slice,body,terms:labels},i) => {
     const phraseHits=labels.filter(p=>p.length>=2 && searchable.includes(p.toLowerCase()));
-    return {id,doc:section.doc,section:section.section,index:section.index,hash:section.hash,excerpt:section.excerpt,
+    return {id,doc:section.doc,docTitle:section.docTitle,section:section.section,index:section.index,hash:section.hash,excerpt:section.excerpt,
       text:slice.text,topic:slice.topic||'',scopeNotes:entry.scopeNotes||[],start:slice.start,end:slice.end,bodyOffset:section.excerpt.indexOf(body,section.excerpt.indexOf('\n')+1),
       exact:!!reference,catalogRefs:[...(entry.metrics||[]).map(id=>'metric:'+id),...(entry.rules||[]).map(id=>'rule:'+id)],
       phraseHits,matchedAliases:matchedAliasCount(entry.aliases,searchable),catalogPriority:false,

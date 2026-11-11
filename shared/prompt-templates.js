@@ -1,5 +1,6 @@
 export const promptModules = [
   {id:'writing',name:'共用写作规范',description:'Skill 和统一回复引用的表达规范，不单独调用模型。',input:'继承引用它的模块上下文。',output:'展开到该模块的 System / User 消息。',rule:'只约束表达，不决定查询范围、数字或原因。'},
+  {id:'router',name:'Router 路由',description:'选择能完成本轮请求的业务流程。',input:'本轮问题、当前可继续的任务、待补条件与可见指标。',output:'订单、商品供给、指标、规则、继续原任务、Planner 或系统处理。',rule:'单号直接查订单。查询缺条件时在原流程追问，跨任务拆解和分析交给 Planner。'},
   {id:'skill',name:'Skill 回复',description:'执行器在确实需要某项 Skill 时调用。',input:'经营：问题、范围、执行证据、前序 Skill 输出。安全：问题和风险。',output:'经营返回 summaryIds；安全返回 reply。',rule:'经营 Skill 只选已有证据，安全 Skill 不读取经营数据。'},
   {id:'planner',name:'Planner 规划',description:'理解自由提问，安排能回答全部诉求的查询。',input:'本轮原话、可继续的任务、看板条件、日期和默认值、权限、目录、可用能力与 JSON 契约。',output:'planning-v6 业务任务：对话动作、操作、业务参数、条件来源、依赖和未覆盖的诉求。',rule:'区分查数、看表现、问原因。只安排所需证据，不计算、不回答。执行前由 Validator 校验。'},
   {id:'answer',name:'统一回复',description:'用已核验的事实组织一条业务回复。',input:'question、facts（含各自的范围和目的）、knowledge（来源片段）。',output:'paragraphs：每段引用的事实 ID；服务端按原文组成正文。',rule:'结果在前；表现给有效比较，原因给主要影响和证据边界。追问由执行器按本轮结果另行产生。'},
@@ -35,8 +36,10 @@ export function skillBodyIssue(text) {
 }
 
 export const placeholders = [
-  {key:'input',label:'完整运行输入',description:'当前模块的全部输入，按 JSON 展开。默认模板保留此项，避免遗漏证据和能力。',modules:['planner','answer','skill','writing']},
-  {key:'input.question',label:'本次问题',description:'用户提交的问题，作为数据插入。',modules:['planner','answer','skill','writing']},
+  {key:'input',label:'完整运行输入',description:'当前模块的全部输入，按 JSON 展开。默认模板保留此项，避免遗漏证据和能力。',modules:['router','planner','answer','skill','writing']},
+  {key:'input.question',label:'本次问题',description:'用户提交的问题，作为数据插入。',modules:['router','planner','answer','skill','writing']},
+  {key:'input.metricCatalog',label:'路由指标目录',description:'可直接查询的指标、业务含义、分组与适用成本口径。',modules:['router']},
+  {key:'input.context',label:'路由上下文',description:'上轮任务和本次入口，用于识别依赖上文的提问。',modules:['router']},
   {key:'input.asOf',label:'数据截止日',description:'当前经营数据库的数据基准日。',modules:['planner']},
   {key:'input.previous',label:'上一轮条件',description:'仍然有效的上一轮问题、范围或已确认条件。',modules:['planner']},
   {key:'input.candidates',label:'可继续的任务',description:'服务端核实的当前对话任务；不会引用其他会话。',modules:['planner']},

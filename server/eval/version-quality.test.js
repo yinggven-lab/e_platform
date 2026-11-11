@@ -18,6 +18,15 @@ function job(id,promptId,cases,statuses,extra={}) {
       fingerprint:id,model:{provider:'openai-compatible',model:'judge-1',baseURL:'https://fixture.invalid'}},
     results:cases.map((c,i)=>row(c,statuses[i],id)),...extra};
 }
+test('version comparison calculates route changes on the same measured turns even when final grading fails',()=>{
+  const cases=[item('route',{turns:['取数','分析','未标注'],measurement:{routes:['metric','planner',null]}})];
+  const before=job('a','p1',cases,['FAIL']),after=job('b','p2',cases,['ERROR']);
+  before.results[0].runIds=['a-1','a-2'];after.results[0].runIds=['b-1','b-2'];
+  const state={get:(_,id)=>({source:'evaluation',policyVersion:id==='a-2'?'different':'workspace-default',
+    steps:[{type:'router',status:'OK',output:{route:id==='b-1'?'metric':'planner'}}]})};
+  const measure=compareRegression(before,after,state).metrics.find(m=>m.key==='route');
+  assert.deepEqual([measure.total,measure.paired,measure.before.rate,measure.after.rate,measure.delta],[3,1,0,1,1]);
+});
 test('same question revisions only; grade transitions use a paired decided denominator',()=>{
   const cases = ['regress','fixed','persistent','stable','review','error','pending-pass','revised','input','criteria','removed'].map(id=>item(id));
   const next = cases.filter(c=>c.id!=='removed').map(c=>c.id==='revised'?{...c,revision:'r2'}:

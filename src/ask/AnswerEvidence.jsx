@@ -20,7 +20,7 @@ function ReferenceReader({document}) {
   const current = Object.hasOwn(knowledgeTitles, document.doc);
   return <>
     <p className="evd-kicker">本次回答引用的原文</p>
-    <h3>{sourceName(document.doc)}</h3>
+    <h3>{document.docTitle||sourceName(document.doc)}</h3>
     {document.sections.map((s,i) => {
       const lines = (s.excerpt || '').split(/\r?\n/);
       if (lines[0]?.replace(/^#+\s*/, '').trim() === s.section) lines.shift();
@@ -32,9 +32,10 @@ function ReferenceReader({document}) {
   </>;
 }
 
-function RuleCitations({evidence,onRead}) {
+function RuleCitations({answer,onRead}) {
+  const evidence=answer.ruleEvidence;
   const sources=new Map(evidence.sources.map(source=>[source.id,source]));
-  return <section><h4 className="evd-section-title">结论与引用条款</h4>
+  return <section><h4 className="evd-section-title">{answer.ruleCoverage==='unanswered'?'仅说明适用范围的资料':'结论与引用条款'}</h4>
     {evidence.claims.map((claim,index)=><section className="evd-definition" key={index}>
       <p>{claim.statement}</p>
       {claim.sourceIds.map(id=>{
@@ -43,8 +44,9 @@ function RuleCitations({evidence,onRead}) {
         if(source.kind!=='document')return <details key={id}><summary>{source.kind==='workspace_setting'?'工作区配置':'口径目录'} · {source.locator}</summary>
           <p>{source.excerpt}</p><small>引用版本 {source.revision}</small></details>;
         const [doc,section]=source.locator.split('#');
-        return <button key={id} className="evd-doc" onClick={()=>onRead({doc,hash:source.revision,snapshotOnly:true,sections:[{section,excerpt:source.excerpt}]})}>
-          <FileText size={16}/><span>{sourceName(doc)} · {section}</span><ChevronRight size={15}/></button>;
+        const location=answer.sources?.find(p=>p.id===id),docTitle=location?.docTitle||sourceName(doc);
+        return <button key={id} className="evd-doc" onClick={()=>onRead({doc,docTitle,hash:source.revision,snapshotOnly:true,sections:[{section,excerpt:source.excerpt}]})}>
+          <FileText size={16}/><span>{[docTitle,section,location?.topic].filter(Boolean).join(' › ')}</span><ChevronRight size={15}/></button>;
       })}
     </section>)}
   </section>;
@@ -79,7 +81,7 @@ function SourceOverview({entries, documents, onRead}) {
       })}</div>
       <small>{file || '这份记录保留了数据表，未保存对应库名。'}</small></div>
     </section>)}
-    {entries.filter(e=>e.answer.ruleEvidence?.claims.length).map((e,i)=><RuleCitations key={i} evidence={e.answer.ruleEvidence} onRead={onRead}/>)}
+    {entries.filter(e=>e.answer.ruleEvidence?.claims.length).map((e,i)=><RuleCitations key={i} answer={e.answer} onRead={onRead}/>)}
     {sourceNotes.map(s=><p key={s}>{s}</p>)}
     {(!databases.size && !documents.length && !sourceNotes.length && !scopes.length && !dates.length && !confirmed.length && !entries.some(e=>e.answer.ruleEvidence?.sources.length)) &&
       <p>这份回答没有保存数据来源信息。</p>}

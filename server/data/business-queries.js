@@ -6,6 +6,7 @@ import { SEMANTIC_VERSION } from '../../shared/metrics.js';
 import { PolicyError, checkAccess } from '../ask/policy.js';
 import { ToolError } from '../tools/errors.js';
 import { orderFulfillment, shippedQty, pendingQty } from '../analytics/order-state.js';
+import {inventoryGaps,inventoryGapText} from './inventory-coverage.js';
 
 const sum = (rows, field) => rows.reduce((n, r) => n + r[field], 0);
 function validateDay(day) {
@@ -70,25 +71,28 @@ export function queryProductSupply({ skuCodes, asOf, region = null, warehouseId 
       };
     }
     const stock = reader('实物、合格与冻结库存', ['inventory_lots'], 'SELECT COALESCE(SUM(physical_balance),0) physical,COALESCE(SUM(balance),0) onHand,COALESCE(SUM(frozen),0) frozen FROM inventory_lots WHERE product_id=? AND warehouse_id=? AND snapshot_date=?', 'get');
-    const reservations = reader('订单占用', ['allocations','order_lines','orders','shipments'], "SELECT COALESCE(SUM(a.qty),0) reserved FROM allocations a JOIN order_lines l ON l.id=a.order_line_id JOIN orders o ON o.id=a.order_id WHERE l.product_id=? AND o.warehouse_id=? AND a.at<=? AND NOT EXISTS(SELECT 1 FROM shipments s WHERE json_extract(s.body,'$.allocationId')=+a.id AND s.at<=?)", 'get');
+    const reservations = reader('订单占用', ['allocations','order_lines','orders','shipments'], "SELECT CASE WHEN COUNT(a.qty)=COUNT(*) THEN COALESCE(SUM(a.qty),0) END reserved FROM allocations a JOIN order_lines l ON l.id=a.order_line_id JOIN orders o ON o.id=a.order_id WHERE l.product_id=? AND o.warehouse_id=? AND a.at<=? AND NOT EXISTS(SELECT 1 FROM shipments s WHERE json_extract(s.body,'$.allocationId')=+a.id AND s.at<=?)", 'get');
     const plans = reader('确认待入库计划', ['inbound_plans'], 'SELECT id,qty,available_at availableAt FROM inbound_plans WHERE product_id=? AND warehouse_id=? AND snapshot_date=? ORDER BY available_at,id', 'all');
     const productAt = reader('快照日商品目录', ['dim_product'], "SELECT id,name,json_extract(body,'$.unit') unit,json_extract(body,'$.specification') specification FROM dim_product WHERE id=? AND json_extract(body,'$.launchedAt')<=?", 'get');
-    const hasSnapshot = reader('仓库库存快照覆盖', ['inventory_lots'], 'SELECT 1 present FROM inventory_lots WHERE snapshot_date=? AND warehouse_id=? LIMIT 1', 'get');
-    const checkedWarehouses=new Set();
+    const catalog=new Map(skuCodes.map(sku=>[sku,productAt(sku,asOf)]));
+    const known=skuCodes.filter(sku=>catalog.get(sku));
+    const gaps=known.length?inventoryGaps(db,asOf,{skus:known,region,warehouse:warehouseId},queryEvidence):[];
     const products = skuCodes.map(sku => {
-      const p = productAt(sku,asOf);
+      const p = catalog.get(sku);
       if (!p) return { sku, status: 'not_found' };
-      const warehouses = selected.map(w => {
-        if(!checkedWarehouses.has(w.id)){
-          if(!hasSnapshot(asOf,w.id))throw new ToolError('DATA_COVERAGE',asOf+' 的'+w.name+'缺少库存快照，无法核实所选范围的数量。');
-          checkedWarehouses.add(w.id);
-        }
+      const missing=gaps.filter(g=>g.sku===sku);
+      const missingWarehouses=missing.map(g=>g.warehouseId),reasons=missing.length?[inventoryGapText(asOf,missing)]:[];
+      const warehouses = selected.filter(w=>!missingWarehouses.includes(w.id)).map(w => {
         const balance = stock(sku, w.id, asOf), { reserved } = reservations(sku, w.id, stamp(asOf), stamp(asOf));
         if (reserved > balance.onHand) throw new ToolError('CHECK_FAILED', '订单占用超过合格库存，本次不发布供给数量。');
-        const inbound = plans(sku, w.id, asOf).map(v => ({ ...v, status: v.availableAt <= stamp(asOf) ? 'overdue' : 'confirmed' }));
-        return { warehouseId: w.id, warehouse: w.name, region: w.region, ...balance, reserved, unreserved: balance.onHand - reserved,
-          inTransit: sum(inbound, 'qty'), inbound };
+        const incoming = plans(sku, w.id, asOf);
+        const fields=[reserved==null&&'订单占用数量',incoming.some(v=>v.qty==null)&&'确认在途数量',incoming.some(v=>!v.availableAt)&&'预计入库时间'].filter(Boolean);
+        if(fields.length){missingWarehouses.push(w.id);reasons.push(asOf+' 的'+w.name+'缺少'+fields.join('、')+'记录。');}
+        const inbound = incoming.map(v => ({ ...v, status: !v.availableAt ? null : v.availableAt <= stamp(asOf) ? 'overdue' : 'confirmed' }));
+        return { warehouseId: w.id, warehouse: w.name, region: w.region, ...balance, reserved, unreserved: reserved==null?null:balance.onHand-reserved,
+          inTransit: inbound.some(v=>v.qty==null)?null:sum(inbound,'qty'), inbound };
       });
+      if(missingWarehouses.length)return {sku,name:p.name,unit:p.unit,status:'incomplete',warehouses,missingWarehouses,reason:reasons.join(' ')};
       return { sku, status: 'found', name: p.name, unit: p.unit, specification: p.specification, warehouses,
         totals: Object.fromEntries(['physical', 'onHand', 'frozen', 'reserved', 'unreserved', 'inTransit'].map(k => [k, sum(warehouses, k)])),
         limitations: ['合格库存包含订单占用；在途为已确认补货计划，不代表已经到货或承诺发货。'] };

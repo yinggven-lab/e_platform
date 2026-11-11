@@ -40,6 +40,7 @@ export const queryOutput = object({
 });
 Object.assign(queryOutput.properties,{
   warehouse,
+  missingData:text,
   comparableMetrics:strings,
   comparisonPeriod:{anyOf:[{type:'null'},object({start:text,end:text})]},
   previousTotals:queryOutput.properties.totals,queryEvidence:diagnosisFields.queryEvidence,

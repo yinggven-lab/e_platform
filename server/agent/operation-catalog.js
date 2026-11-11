@@ -20,7 +20,8 @@ export const recipes={
 };
 const ajv=new Ajv({strict:true,allErrors:true});
 const schemas=new Map();
-// Used only for already-bound server actions whose permission can change between turns.
+// Server-owned proposals still go through execution validation if a capability
+// is restricted or disabled. Model proposals must fit the live catalogue.
 export const knownProposal=ajv.compile(businessSchema(Object.entries(liveInputs).map(([id,args])=>({id,arguments:args}))));
 export function operationCatalog(skills,tools,policy,ragConfig){
   const ids=Object.keys(recipes).filter(id=>{

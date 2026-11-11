@@ -22,7 +22,7 @@ function batch(s,id,results,extra={}){
     cases:results.map(r=>({id:r.id,question:r.question})),results,baselineResults:[],...extra});
 }
 function row(id,status,extra={}){
-  return {id,question:'测试问题 '+id,status,content:'实测回复 '+id,checks:[],events:[],...extra};
+  return {id,question:'测试问题 '+id,status,executed:true,content:'实测回复 '+id,checks:[],events:[],...extra};
 }
 function setup(t){const s=new RuntimeStore(':memory:');t.after(()=>s.close());return s;}
 function currentBatch(s,id,results,extra={},config={provider:'mock'}){
@@ -49,7 +49,8 @@ test('one record per actual turn or case result; A/B arms and historical request
     baselineResults:[row('multi','PASS',{runId:'control'})]});
   batch(s,'archive',[{id:'old',pass:true,question:'老用例',content:'当时的正文',events:[{event:'answer',data:{requestId:'archive-eval'}}]}],{cases:undefined});
   const list=evaluationRecords(s);
-  assert.deepEqual(list.summary.bySource,{conversation:2,evaluation:3});assert.equal(list.summary.total,5);
+  assert.deepEqual(list.summary.bySource,{conversation:2,evaluation:3});assert.equal(list.total,5);
+  assert.equal(list.summary.evaluationCount,3,'two A/B executions and one historical evaluation, regardless of the number of chat turns');
   assert.equal(list.items[0].status,'FAIL');
   const item=list.items[0];assert.equal(item.originRunId,'real');assert.deepEqual(item.human[0].dimensions,dims);
   assert.deepEqual(item.groups.data,{passed:0,pending:0,failed:1,total:1});assert.equal(item.groups.capability.passed,1);
@@ -115,7 +116,7 @@ test('historical suite filters retain captured results without contributing to c
   assert.deepEqual(evaluationRecords(s).summary.quality,formalQuality);
   assert.deepEqual(evaluationRecords(s,{source:'evaluation',status:'FAIL'}).summary.quality,formalQuality);
   const scoped=evaluationRecords(s,{suite:'regression'});
-  assert.equal(scoped.summary.total,7);
+  assert.equal(scoped.summary.evaluationCount,7);
   assert.deepEqual(scoped.summary.byStatus,{PASS:2,FAIL:3,REVIEW:1,ERROR:1,UNSCORED:0,RUNNING:0});
   assert.deepEqual(scoped.summary.quality,formalQuality);
 
@@ -173,6 +174,29 @@ test('current quality requires the active case, scorer, environment and Prompt, 
   assert.deepEqual(evaluationRecords(s).summary.quality,{scope:'regression',passed:0,failed:1});
 });
 
+test('route accuracy uses each frozen turn and actual dispatch; missing labels and traces never become hits or misses',t=>{
+  const s=setup(t),seed=caseLibrary(s).find(c=>c.id==='E001').active;
+  const turns=['查订单','查询金额','解释规则','分析变化','取消查询','另一个问题'];
+  const measurement={routes:['order','metric','rule','planner','system',null]};
+  assert.throws(()=>saveCase(s,{id:seed.id,turns,measurement:{routes:['metric']},expectedRevision:seed.revision}),/逐轮/);
+  const item=saveCase(s,{id:seed.id,turns,measurement,expectedRevision:seed.revision});
+  const router=(route,extra={})=>({type:'router',status:'OK',output:{route,...extra}});
+  const steps=[router('order'),router('planner',{proposed:'metric'}),router('rule'),{type:'planner',status:'OK'},
+    {type:'entry',name:'request-entry',status:'OK'},router('planner')];
+  const runIds=steps.map((step,i)=>{const id='route-'+i;run(s,id,{source:'evaluation',status:i===2?'ERROR':'SUCCESS',steps:[step]});return id;});
+  currentBatch(s,'observed',[row(item.id,'ERROR',{runId:runIds.at(-1),runIds})],{suite:'draft'});
+  run(s,'unrelated',{steps:[router('metric')]});
+  batch(s,'never-started',[row('skipped','ERROR',{executed:false})],{suite:'draft'});
+  const summary=evaluationRecords(s,{q:item.id,suite:'draft'}).summary;
+  assert.equal(summary.evaluationCount,1);assert.equal(evaluationRecords(s).summary.evaluationCount,1);
+  const r=summary.accuracy.route;
+  assert.deepEqual(r.samples.map(t=>t.state),['hit','miss','hit','unverified','hit','unlabeled']);
+  assert.deepEqual([r.rate,r.hit,r.miss,r.pending,r.total],[.75,3,1,2,6]);
+  assert.equal(r.samples[1].actual,'planner','use the admitted workflow, not the proposal');
+  const frozen=s.get('evals','observed');delete frozen.cases[0].measurement;s.put('evals',frozen.id,frozen);
+  assert.equal(evaluationRecords(s,{q:item.id,suite:'draft'}).summary.accuracy.route.rate,null,'never backfill a frozen unlabelled run from a later label');
+});
+
 test('changing the model, Prompt or confirmed case invalidates prior quality without changing saved verdicts',t=>{
   const s=setup(t),seed=caseLibrary(s).find(h=>h.id==='E001').active;
   currentBatch(s,'before',[row(seed.id,'PASS')]);
@@ -218,9 +242,9 @@ test('list and detail share the workspace boundary, filters, pagination and scop
   const server=createApp({askOptions:{store:s,config:{provider:'mock'}}}).listen(0,'127.0.0.1');await once(server,'listening');
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const get=path=>fetch('http://127.0.0.1:'+server.address().port+'/api/eval/records'+path);
-  const list=await(await get('')).json();assert.equal(list.summary.total,16);assert.equal(list.items.length,12);assert.equal(list.pages,2);
+  const list=await(await get('')).json();assert.equal(list.total,16);assert.equal(list.summary.evaluationCount,2);assert.equal(list.items.length,12);assert.equal(list.pages,2);
   const page=await(await get('?page=2')).json();assert.equal(page.items.length,4);assert.ok(!page.items.some(x=>list.items.some(y=>y.id===x.id)));
-  const onlyTest=await(await get('?source=evaluation&status=FAIL')).json();assert.equal(onlyTest.summary.total,2);assert.equal(onlyTest.total,1);
+  const onlyTest=await(await get('?source=evaluation&status=FAIL')).json();assert.equal(onlyTest.summary.evaluationCount,2);assert.equal(onlyTest.total,1);
   const search=await(await get('?q=visible-13')).json();assert.equal(search.total,1);assert.equal(search.items[0].id,'run:visible-13');
   for(const key of ['run:hidden','ask:protected','run:preview','case:hidden-job:candidate:hidden','case:visible-job:baseline:current'])
     assert.equal((await get('/'+encodeURIComponent(key))).status,404);

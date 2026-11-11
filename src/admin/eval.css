@@ -14,7 +14,8 @@
 .ev-metric strong,.ev-report-counts strong{font-size:clamp(23px,2.15vw,32px);font-weight:660;font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-.8px}
 .ev-metric-FAIL strong{color:#ac4050}.ev-metric small{font-size:11px;color:#786f82;line-height:1.5}
 .ev-accuracy{margin:-7px 0 18px}
-.ev-accuracy-strip{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+.ev-accuracy-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.ev-route-fields{min-width:0;border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:12px 16px}.ev-route-fields legend{font-weight:600}.ev-route-fields small{color:var(--muted)}.ev-route-fields>div{display:grid;gap:8px;margin-top:8px}.ev-route-fields label{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1fr);align-items:center;gap:12px}.ev-route-fields label span{overflow-wrap:anywhere}
 .admin-shell .ev-accuracy-strip button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;text-align:left;border:0;border-radius:0;background:transparent;padding:12px 16px}
 .admin-shell .ev-accuracy-strip button+button{border-left:1px solid var(--line)}
 .ev-accuracy-strip button[aria-expanded=true],.ev-accuracy-strip button:hover{background:#f5f1f9}

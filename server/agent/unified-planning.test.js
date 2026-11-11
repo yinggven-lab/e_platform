@@ -31,7 +31,8 @@ test('multiple identifiers stay arrays in a single business task, with only one 
  const store=setup(t);
  for(const [q,ids,goal]of [['HRXC0000031579 HRXC999999999999',['HRXC0000031579','HRXC999999999999'],'order_query'],['0104011001 0104111002',['0104011001','0104111002'],'product_query']]){
   let calls=0;const r=await collectRun(q,{store,config,fetchImpl:async()=>{calls++;return response(orderDraft(q,ids,goal));}});
-  assert.equal(calls,1);assert.equal(r.run.status,'SUCCESS',r.run.error);const args=r.run.plan.steps[0].input;
+  assert.equal(calls,1);assert.equal(r.run.status,goal==='order_query'?'PARTIAL':'SUCCESS',r.run.error);const args=r.run.plan.steps[0].input;
+  if(goal==='order_query')assert.match(r.run.finalReply,/HRXC999999999999.*未查询到符合条件的记录/);
   assert.deepEqual(args.orderIds||args.skuCodes,ids);assert.equal(args.asOf,AS_OF);assert.equal(r.run.steps.filter(s=>s.type==='tool'&&s.name!=='risk-check').length,1);
  }
 });
@@ -100,6 +101,7 @@ test('default values are verified and versioned by code even when the model omit
 });
 
 test('explicit quoted dates are normalized before defaults, without rescuing invented or omitted evidence',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-10-28T12:00:00+08:00')});
  const store=setup(t);
  for(const phrase of ['本周','上周','上月','近14天','2026-10-24']){
   const q=phrase+'华东销售额',p=rulePlan(q);p.time={start:null,end:null};const draft=queryDraft(p,q),task=draft.understanding.tasks[0];

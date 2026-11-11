@@ -22,7 +22,7 @@ export const ruleToolDefinition={
     retrieval:object({method:{const:'rrf'},model:text,revision:text,channelK:integer,baseK:integer,topK:integer,rrfConstant:integer,
       returnedK:integer,expansionReference:{type:['string','null']},
       chunking:{const:ruleChunking}}),
-    passages:{type:'array',maxItems:ragLimits.baseMax+1,items:object({id:text,doc:text,section:text,topic:text,index:integer,hash:text,excerpt:text,text,
+    passages:{type:'array',maxItems:ragLimits.baseMax+1,items:object({id:text,doc:text,docTitle:text,section:text,topic:text,index:integer,hash:text,excerpt:text,text,
       scopeNotes:{type:'array',items:text},start:integer,end:integer,bodyOffset:integer,exact:{type:'boolean'},
       catalogRefs:{type:'array',items:text},phraseHits:{type:'array',items:text},
       matchedAliases:integer,catalogPriority:{type:'boolean'},bm25Score:{type:'number'},keywordRank:rank,vectorRank:rank,

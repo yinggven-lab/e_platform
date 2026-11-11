@@ -1,0 +1,62 @@
+.unified-chat .orch-workspace { display:flex; flex-direction:row; min-width:0; }
+.orch-chat-column { display:flex; min-height:0; min-width:0; flex:1; flex-direction:column; }
+.orch-heading-actions,.orch-heading h2,.orch-step-meta,.orch-elapsed,.orch-status,.orch-history { display:flex; align-items:center; }
+.orch-heading-actions { gap:9px; padding-left:8px; }
+.orch-toggle { display:grid; place-items:center; width:31px; height:31px; flex:none; color:#645976; border:1px solid transparent; border-radius:7px; background:#eeebf4; }
+.orch-toggle:hover { color:#614192; border-color:#d6c9e9; background:#e8e0f2; }
+.orch-panel { --rail:#dad8e5; --ink:#353346; display:flex; flex-direction:column; flex:0 0 clamp(235px,22.5%,282px); min-height:0; min-width:0; border-left:1px solid #e1dfea; background:#f7f8fb; color:var(--ink); }
+.orch-heading { height:57px; min-height:57px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px 0 18px; border-bottom:1px solid #e3e3ed; }
+.orch-heading h2 { gap:9px; font-size:14px; font-weight:650; margin:0; }
+.orch-heading h2 svg { color:#746594; }
+.orch-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#dcd6e6 transparent; padding:0 15px 24px; }
+.orch-summary { padding:17px 1px 14px; border-bottom:1px solid #e5e3ed; }
+.orch-summary>div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.orch-status { gap:7px; font-size:12px; font-weight:650; color:#366654; }
+.orch-status i { width:7px; height:7px; border-radius:100%; background:currentColor; }
+.orch-status.active { color:#7258ae; }
+.orch-status.active i { box-shadow:0 0 0 3px #e7dff2; }
+.orch-status.error { color:#aa3b48; }
+.orch-status.limited { color:#916626; }
+.orch-elapsed { gap:4px; white-space:nowrap; color:#686476; font-size:11px; font-variant-numeric:tabular-nums; }
+.orch-summary p,.orch-summary small { font-size:11px; line-height:1.6; margin:6px 0 0; color:#6f687c; overflow-wrap:anywhere; }
+.orch-summary small { display:block; color:#534b61; }
+.orch-history { justify-content:space-between; gap:4px; padding:12px 0 0; font-size:11px; color:#70697d; }
+.orch-panel button:not(.orch-step-button):not(.orch-toggle) { background:transparent; color:#7255a1; padding:2px 0; font-size:11px; border:0; }
+.orch-timeline { padding:12px 0 0; margin:0; list-style:none; }
+.orch-step { position:relative; padding:0 0 3px; --step-ink:#52647c; --step-tint:#e6ecf6; }
+.orch-step:not(:last-child)::before { content:''; position:absolute; top:22px; bottom:-14px; left:12px; width:1px; background:var(--rail); }
+.orch-step-button { isolation:isolate; display:grid; grid-template-columns:25px minmax(0,1fr) 12px; width:100%; gap:9px; align-items:start; padding:8px 1px 9px 0; font:inherit; text-align:left; border:0; border-radius:8px; background:transparent; }
+.orch-step-button:hover .orch-step-body strong,.orch-step-button[aria-expanded=true] .orch-step-body strong { color:#674590; }
+.orch-marker { align-self:start; display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:var(--step-tint); color:var(--step-ink); box-shadow:0 0 0 3px #f7f8fb; }
+.orch-route,.orch-publish { --step-ink:#387461; --step-tint:#e2f0ea; }
+.orch-planner,.orch-skill { --step-ink:#77569f; --step-tint:#eee7f5; }
+.orch-workflow { --step-ink:#596b87; --step-tint:#e8edf5; }
+.orch-step.limited { --step-ink:#876024; --step-tint:#f6eedf; }
+.orch-step.failed,.orch-step.stopped { --step-ink:#ac414d; --step-tint:#fae7e9; }
+.orch-step.running .orch-marker { box-shadow:0 0 0 2px #f7f8fb,0 0 0 3px #b99dd5; }
+.orch-step-body { min-width:0; display:flex; flex-direction:column; align-items:flex-start; padding-top:2px; gap:4px; }
+.orch-step-body strong { font-size:13px; line-height:1.5; font-weight:610; text-wrap:pretty; overflow-wrap:anywhere; }
+.orch-destination { font-size:11px; color:#506b61; line-height:1.5; }
+.orch-step-meta { flex-wrap:wrap; gap:7px; color:#716d7b; font-size:10px; line-height:1.45; font-variant-numeric:tabular-nums; }
+.orch-kind { border-radius:4px; padding:0 4px; background:var(--step-tint); color:var(--step-ink); }
+.orch-step-meta b { color:var(--step-ink); font-weight:600; }
+.orch-step.running .orch-step-meta b { color:#7657a0; }
+.orch-chevron { margin-top:7px; color:#847d91; }
+.orch-step-button[aria-expanded=true] .orch-chevron { transform:rotate(180deg); }
+.orch-detail,.orch-inline-error { margin:0 0 8px 34px; padding:6px 9px; border-left:2px solid #d9d0e7; color:#696374; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+.orch-detail p { margin:0; }
+.orch-detail code { display:block; color:#5c536a; font:10px/1.6 ui-monospace,Consolas,monospace; }
+.orch-inline-error { color:#97404d; border-color:#e9c1c6; }
+.orch-group { position:relative; margin:3px 0 0 34px; padding-top:6px; color:#777181; font-size:10px; }
+.orch-empty { text-align:center; padding:42px 10px; color:#6f687c; }
+.orch-empty>span { display:grid; place-items:center; width:43px; height:43px; margin:0 auto 12px; background:#eeebf3; color:#817192; border-radius:13px; }
+.orch-empty strong { display:block; color:#565063; font-weight:600; font-size:13px; }
+.orch-empty p { max-width:205px; margin:6px auto; font-size:12px; line-height:1.7; }
+.orch-inspect { display:inline-flex; align-items:center; gap:3px; padding:1px 3px; border:0; border-radius:4px; font-size:10px; line-height:15px; background:transparent; color:#82788e; }
+.orch-inspect:hover,.orch-inspect.selected { color:#77539e; background:#f3edf8; }
+.orch-panel.orch-drawer { inset:0 0 0 auto; padding:0; margin:0; width:min(328px,90vw); max-width:none; max-height:none; height:100dvh; border:0; border-left:1px solid #ded8e7; box-shadow:-9px 0 32px #30243d1a; }
+.orch-drawer:not([open]) { display:none; }
+.orch-drawer::backdrop { background:#30263e42; }
+@media(max-width:680px){.orch-heading-actions{gap:5px}.orch-drawer .orch-heading{min-height:51px;height:51px}.orch-inspect{min-height:24px}.orch-toggle{min-width:34px;min-height:34px}}
+.orch-source-preview{display:block;line-height:1.45;margin:3px 0;color:var(--muted,#655f75);font-size:.76rem;overflow-wrap:anywhere}
+.orch-detail ul{padding-inline-start:1.1em;margin:.4em 0;line-height:1.5;overflow-wrap:anywhere}

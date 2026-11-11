@@ -1,7 +1,7 @@
 import express from 'express';
 import {createHash,randomBytes} from 'node:crypto';
 import {createApp} from '../app.js';
-import {openWorkspace} from './workspace.js';
+import {loadHostedWorkspace} from './workspace.js';
 import {activeEvaluation,runHostedEvaluation,sendEvaluationCommand} from './evaluation-worker.js';
 
 const safeReads=new Set(['/api/analytics/dashboard','/api/analytics/detail','/api/admin/rag/preview','/api/planner/preview']);
@@ -45,10 +45,10 @@ export function createHostedApp({database,seed,storage,keepAlive}){
         writers.set(prefix,current);await prior;
         unlock=()=>{done();if(writers.get(prefix)===current)writers.delete(prefix);};
       }
-      const saved=await storage.read(path);
-      space=openWorkspace(saved?.bytes||seed);
+      const loaded=await loadHostedWorkspace(storage,path,seed);
+      space=loaded.space;
       const {store,skillRegistry}=space;
-      let etag=saved?.etag,version=changes(store.db);
+      let etag=loaded.etag,version=changes(store.db);
       const save=async()=>{
         const n=changes(store.db);
         if(n!==version){const bytes=space.snapshot();etag=await storage.write(path,bytes,etag);version=n;}
@@ -74,7 +74,16 @@ export function createHostedApp({database,seed,storage,keepAlive}){
       // continuation and feedback target are durable. Interactive eval streams
       // still emit the job id immediately so a real UI click can resume them.
       const buffer=write&&!req.body?.evalCaseId, chunks=[];
-      if(buffer){res.flushHeaders=()=>{};res.write=(chunk,encoding,cb)=>{if(chunk)chunks.push(Buffer.from(chunk,typeof encoding==='string'?encoding:undefined));if(typeof cb==='function')cb();return true;};}
+      if(buffer){
+        const chat=req.path==='/api/agent/run'&&['workbench','dashboard'].includes(req.body?.source)||/^\/api\/conversations\/[^/]+\/runs\/[^/]+\/retry$/.test(req.path);
+        res.flushHeaders=()=>{};
+        res.write=(chunk,encoding,cb)=>{
+          // Only provisional, public chat progress may precede the durable save.
+          // The final timeline, answer and done frame stay together in the buffer.
+          if(chat&&typeof chunk==='string'&&/^(?:event: (?:run|orchestration)\n|: waiting\n)/.test(chunk))return writeChunk(chunk,encoding,cb);
+          if(chunk)chunks.push(Buffer.from(chunk,typeof encoding==='string'?encoding:undefined));if(typeof cb==='function')cb();return true;
+        };
+      }
       res.end=(...args)=>{
         if(responseEnded)return res;
         responseEnded=true;

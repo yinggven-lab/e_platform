@@ -43,7 +43,7 @@ export async function jsonModel({ messages, config, signal, fetchImpl = fetch, v
   return null;
 }
 // The model selects grounded explanatory facts. Only server-computed text can be displayed.
-export async function composeAnswer({ question, facts, knowledge = [], config, prompt, signal, fetchImpl = fetch }) {
+export async function composeAnswer({ question, facts, knowledge = [], config, prompt, signal, fetchImpl = fetch, fixedWorkflow }) {
   const required=facts.filter(f=>f.required).map(f=>f.id),known=new Map(facts.map(f=>[f.id,f]));
   const valid=v=>{
     if(!v||Object.keys(v).length!==1||!Array.isArray(v.paragraphs)||!v.paragraphs.length||v.paragraphs.length>facts.length)return false;
@@ -51,7 +51,10 @@ export async function composeAnswer({ question, facts, knowledge = [], config, p
     const ids=v.paragraphs.flat();
     return new Set(ids).size===ids.length&&required.every(id=>ids.includes(id));
   };
-  const result=config.provider==='mock'?{paragraphs:[required]}:await jsonModel({config,signal,fetchImpl,
+  // A fixed query with one required, verified fact has exactly one legal
+  // composition. Preserve the same provenance and publication checks.
+  const deterministic=config.provider==='mock'||Boolean(fixedWorkflow && facts.length===1 && required.length===1);
+  const result=deterministic?{paragraphs:[required]}:await jsonModel({config,signal,fetchImpl,
     messages:promptMessages('answer',prompt,{input:answerInput({question,facts,knowledge})}),validate:valid});
   if(!result)throw Object.assign(new AskError('统一回答两次未通过事实引用校验，本次未发布答案，请重试。'),{code:'INVALID_REPLY'});
   // Preserve the model's grouping, but a clarification must not bury an available answer.
@@ -62,5 +65,5 @@ export async function composeAnswer({ question, facts, knowledge = [], config, p
     group.unshift(...group.splice(i,1));paragraphs.unshift(group);
   }
   return {content:paragraphs.map(ids=>ids.map(id=>known.get(id).text).join('')).join('\n\n'),
-    composition:{mode:config.provider==='mock'?'规则组织':'模型选取解释 · 数字规则计算',factIds:paragraphs.flat(),paragraphs}};
+    composition:{mode:deterministic?'规则组织':'模型选取解释 · 数字规则计算',factIds:paragraphs.flat(),paragraphs}};
 }

@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import {RuntimeStore} from '../ask/runtime-store.js';
 import {rulePlan} from '../ask/plan.js';
 import {executeRun} from './runner.js';
-import {queryDraft,response} from './test-helpers.js';
+import {queryDraft,response,routeToPlanner} from './test-helpers.js';
 import {runIncident} from './run-incident.js';
 import {startDelivery,finishDelivery,receipt,outcomeReport} from '../ops/outcomes.js';
 
 test('an invalid default is a planner contract error, not a request for user input or a refusal',async t=>{
   const store=new RuntimeStore(':memory:');t.after(()=>store.close());
-  const question='上月华东毛利率',draft=queryDraft(rulePlan(question),question);
+  const question='上月华东毛利率表现怎么样？',draft=queryDraft(rulePlan(question),question);
   const task=draft.understanding.tasks[0];
   task.arguments.sales_cost='standard';
   task.evidence=task.evidence.filter(e=>!e.field.endsWith('.sales_cost'));
   task.evidence.push({field:'sales_cost',source:'default',version:'initial'});
   const run=await executeRun({question,conversationId:'default-error'},
-    {store,config:{provider:'openai-compatible',model:'fixture',key:'fixture',baseURL:'https://fixture.invalid'},fetchImpl:async()=>response(draft)});
+    {store,config:{provider:'openai-compatible',model:'fixture',key:'fixture',baseURL:'https://fixture.invalid'},fetchImpl:routeToPlanner(async()=>response(draft))});
   assert.equal(run.status,'ERROR');
   assert.equal(run.errorCode,'INVALID_PLAN');
   assert.equal(run.steps.find(s=>s.type==='planner').status,'ERROR');

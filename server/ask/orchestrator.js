@@ -14,6 +14,7 @@ import { auditAnswer } from './validation.js';
 import { executeTool, assertToolEnabled, toolSnapshot, ToolError } from '../tools/index.js';
 import { guardedQuery } from '../tools/handlers.js';
 import { businessDefaults } from './default-settings.js';
+import {accessReply} from '../../shared/query-outcomes.js';
 
 const event = (event, data) => ({ event, data });
 const trace = (id, title, status, detail, ms) => event('trace', { id, title, status, detail, ms });
@@ -40,7 +41,7 @@ export async function* executeQuery({ question, plan, sessionId, signal, store =
     if (!(e instanceof PolicyError)) throw e;
     const chooseRegion = e.code === 'region-required';
     yield trace('guard', '工作区访问范围', 'blocked', { reason: e.message, queryExecuted: false, policyVersion: policy.version });
-    yield event('answer', { ...meta, kind: chooseRegion ? 'clarification' : 'refused', content: e.message, choices: chooseRegion ? policy.regions.map(r=>({label:r,question:`改为${r}`})) : [], context: chooseRegion ? nextContext : null }); yield done(); return;
+    yield event('answer', { ...meta, kind: chooseRegion ? 'clarification' : 'refused', content: chooseRegion?e.message:accessReply,...(!chooseRegion&&{actions:['access']}), choices: chooseRegion ? policy.regions.map(r=>({label:r,question:`改为${r}`})) : [], context: chooseRegion ? nextContext : null }); yield done(); return;
   }
   t = performance.now();
   const semantic = yield* callTool('retrieve_metrics', { question, metricIds: plan.metrics, methods: plan.methods }, 'retrieve');
@@ -49,7 +50,7 @@ export async function* executeQuery({ question, plan, sessionId, signal, store =
   yield trace('retrieve', '口径与依据检索', semantic.checks.every(c=>c.passed) ? 'succeeded' : 'blocked', { method: '先按指标定位必要文档，再用全文相关度补充规则和字典；计算采用共享指标定义。', hits: sources, checks: semantic.checks }, Math.round(performance.now()-t));
   if (semantic.checks.some(c=>!c.passed)) throw new AskError('所需指标依据不完整，本次未执行查询。请在数据与口径中核对文档。');
   yield trace('definition', '计算口径', 'succeeded', { input: { metrics: plan.metrics, methods: plan.methods }, output: definitions });
-  const missing = coverageIssue(plan);
+  const missing = coverageIssue(plan,question);
   if (missing) {
     yield trace('coverage', '数据覆盖检查', 'blocked', { requested: plan.time, available: [DATA_START, AS_OF], queryExecuted: false });
     yield event('answer', { ...meta, kind: 'no_data', content: missing, choices: [{ label: plan.domain === 'inventory' || plan.analysis ? '当前' : '上月', question: plan.domain === 'inventory' || plan.analysis ? '当前' : '上月' }], context: nextContext, sources, definitions }); yield done(); return;
@@ -73,7 +74,7 @@ export async function* executeQuery({ question, plan, sessionId, signal, store =
     fingerprint = result.fingerprint;
     signal?.throwIfAborted();
     yield trace('query', 'query_database', 'succeeded', { sql: result.sql, parameters: result.params, totalQuery: result.totalQuery, rows: result.rows.length, sourceRows: result.sourceRows, databaseReadOnly: true, fingerprint }, Math.round(performance.now() - t));
-    answer = { kind: result.rows.length ? 'result' : 'no_data', ...presentBusinessQuery(result,plan,question), scope: scopeText(plan), fingerprint, context: nextContext };
+    answer = { ...presentBusinessQuery(result,plan,question), scope: scopeText(plan), fingerprint, context: nextContext };
   }
   const verification = auditAnswer(answer);
   yield trace('result', '结果核对', verification.passed ? 'succeeded' : 'blocked', { ...verification, rowCount: answer.rows.length, truncated: answer.truncated || false });

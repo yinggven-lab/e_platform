@@ -8,6 +8,11 @@ import {explicitComparisonClaims} from './comparison-claims.js';
 import {literalScope} from './request-coverage.js';
 import {ruleReferences} from '../ask/rule-knowledge.js';
 import {recipes} from './operation-catalog.js';
+import {PLANNING_CONTRACT_VERSION} from '../../shared/planning-contracts.ts';
+
+export function businessProposal(tasks,risk,action='new_task'){
+  return {contractVersion:PLANNING_CONTRACT_VERSION,understanding:{action,confidence:1,tasks,risk},reasoning:'按已识别的任务与完整条件执行。'};
+}
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const path=(o,k)=>k.split('.').reduce((v,p)=>v?.[p],o);

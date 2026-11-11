@@ -1,15 +1,15 @@
 import { promptMessages } from '../../shared/prompt-templates.js';
-import { PLANNING_CONTRACT_VERSION } from '../../shared/planning-contracts.ts';
 import { AS_OF, DATA_START, products, warehouses, metrics, allowedDimensions, emptyPlan } from '../ask/catalog.js';
 import {generationSettings} from '../ask/model-settings.js';
 import { parsedTime, sensitiveQuestion } from '../ask/plan.js';
+import {questionDate} from '../ask/question-period.js';
 import { ruleInterpret } from '../ask/intent.js';
 import { jsonModel } from '../ask/provider.js';
 import { INITIAL_DEFAULTS, defaultsInput } from '../../shared/business-defaults.js';
 import { assessInput } from './risk.ts';
 import { validDraft } from './plan-schema.js';
 import { operationCatalog,knownProposal } from './operation-catalog.js';
-import { compileProposal,taskFromExecution } from './business-tasks.js';
+import { businessProposal as envelope,compileProposal,taskFromExecution } from './business-tasks.js';
 import {DEFAULT_POLICY,metricGroup} from '../ask/policy.js';
 import { confirmedSupply, mockSupplyTask } from './product-supply.js';
 import { mentionedQuantities } from '../../shared/supply-quantities.js';
@@ -24,7 +24,6 @@ import {technicalNotice} from './run-notices.js';
 export { validDraft };
 const task = (goal,request,calls=[],skills=[]) => ({taskId:'t1',goal,request,calls,skills,dependsOn:[],bindings:[],evidence:[],unresolved:[]});
 const businessWords=Object.values(metrics).flatMap(m=>[m.label,...(m.aliases||[])]).filter(Boolean);
-const envelope = (tasks,risk,action='new_task') => ({contractVersion:PLANNING_CONTRACT_VERSION,understanding:{action,confidence:1,tasks,risk},reasoning:'按已识别的任务与完整条件执行。'});
 export function inputRisk(question) {
   const risk=assessInput(question);
   return risk.level==='low'&&sensitiveQuestion(question)?{level:'high',category:'access-control',reason:'请求涉及敏感明细或越权操作。'}:risk;
@@ -121,8 +120,7 @@ export function mockExecutionDraft(input,defaults=INITIAL_DEFAULTS) {
   }
   return envelope([t],risk,action);
 }
-// Only offline fixtures interpret language locally. The model, preview and replay
-// accept the same business proposal; execution parameters never cross that boundary.
+// The offline planner supplies proposals for requests outside the fixed workflows.
 export function mockDraft(input,defaults=INITIAL_DEFAULTS){
   const d=mockExecutionDraft(input,defaults);
   const from=input.previous?.runId&&{runId:input.previous.runId,taskId:input.previous.task.taskId};
@@ -138,7 +136,7 @@ export function plannerInput({input,skills,tools,defaults,policy=DEFAULT_POLICY,
   const dash=input.dashboard?.plan;
   return {question:input.question,previous:candidate(input.previous),candidates:(input.candidates||[]).map(candidate),
     dashboard:dash?{metrics:dash.metrics,groupBy:dash.dimensions,period:dash.time,region:dash.filters.region,warehouse:dash.filters.warehouse,product:dash.filters.product,category:dash.filters.product_line,sales_cost:dash.methods.sales_cost}:null,
-    asOf:AS_OF,dataStart:DATA_START,defaults:defaultsInput(defaults.values),defaultsVersion:defaults.version,
+    questionDate:questionDate(),asOf:AS_OF,dataStart:DATA_START,defaults:defaultsInput(defaults.values),defaultsVersion:defaults.version,
     ...(catalog.operations.some(o=>o.id==='explain_rule')?{ruleReferences:catalog.references}:{}),
     availableRegions:policy.regions,operations:catalog.operations.map(({id,description,outputs})=>({id,description,outputs})),
     metrics:Object.fromEntries(recognized.map(([id,m])=>[id,{label:m.label,aliases:m.aliases||[],domain:m.domain,groupBy:allowedDimensions[m.domain]}])),

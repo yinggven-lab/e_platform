@@ -3,6 +3,7 @@ import {dimensions,metrics,products,warehouses} from './catalog.js';
 import {resolveMethods} from '../../shared/calculation-methods.js';
 import {listTools} from '../tools/index.js';
 import {listSkills} from '../skills/registry.js';
+import {routeLabels,actionNames} from '../../shared/eval-routing.js';
 const writable=new Set(['id','name','question','turns','category','difficulty','riskLevel','expectedBehavior','expectedReply',
   'expectedKeywords','forbiddenWords','expectedPrice','expectedInputRisk','expectedDisposition','requiredCapabilities','forbiddenCapabilities',
   'evalDimension','llmJudgePrompt','tags','sourceRunId','enabled','expected_metrics','expected_values','expected_plan','expected_product_choice',
@@ -22,12 +23,17 @@ export function capabilityCatalog(store,registry) {
 }
 const invalid=message=>{throw Object.assign(new Error(message),{status:400});};
 
-export function validateMeasurement(value, behavior) {
+export function validateMeasurement(value, behavior, turnCount, script=[]) {
   if (value == null) return;
   const object = v => v && typeof v === 'object' && !Array.isArray(v);
   const only = (v, keys) => object(v) && Object.keys(v).every(k => keys.includes(k));
   const ids = (v, dictionary) => Array.isArray(v) && v.every(id => typeof id === 'string' && Object.hasOwn(dictionary,id)) && new Set(v).size === v.length;
-  if (!only(value, ['dimensions','refusalReason','additionalScopes'])) invalid('评测指标标注格式不正确。');
+  if (!only(value, ['dimensions','refusalReason','additionalScopes','routes'])) invalid('评测指标标注格式不正确。');
+  const known=route=>typeof route==='string'&&Object.hasOwn(routeLabels,route);
+  if (value.routes!==undefined && (!Array.isArray(value.routes) || value.routes.length!==turnCount ||
+    !value.routes.every((route,i)=>route===null||known(route)||script[i]?.click?.alternate&&only(route,['byAction'])&&
+      object(route.byAction)&&Object.hasOwn(route.byAction,script[i].click.direction)&&
+      Object.entries(route.byAction).every(([action,flow])=>Object.hasOwn(actionNames,action)&&known(flow))))) invalid('逐轮填写预期业务流程；允许备选点击的轮次可分别标注动作。');
   if (value.refusalReason !== undefined && (!['refused','off_topic'].includes(behavior) || !Object.hasOwn(refusalReasons,value.refusalReason))) invalid('请选择适用于应拒答题的原因。');
   if (behavior === 'off_topic' && value.refusalReason !== undefined && value.refusalReason !== 'off_topic') invalid('业务无关题的拒答原因应为「与业务无关」。');
   if ((value.dimensions !== undefined || value.additionalScopes !== undefined) && !['result','analysis','response','no_data'].includes(behavior)) invalid('只有应答题可以标注查询口径。');

@@ -6,6 +6,7 @@ export const runNoticeText=Object.freeze({
   KNOWLEDGE_UNAVAILABLE:'规则资料读取失败，请稍后重试。',
   SQL_QUERY_FAILED:'数据库查询失败，请稍后重试。',
   INVALID_PLAN:'没能生成可执行的查询，请重试。',
+  INVALID_ROUTE:'未能识别本次请求的处理方式，请重试。',
   INVALID_RESULT:'查询结果没能通过核对，请重试。',
   TIMEOUT:'这次请求超时了，请稍后重试。',
   CONNECTION_FAILED:'运行服务连接失败，请稍后重试。',

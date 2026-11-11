@@ -19,7 +19,7 @@ export const withheld={withheld:true,reason:'候选回复不对外发布'};
 export const answerMetadata=({defaults,policy,prompt,config})=>({semanticVersion:SEMANTIC_VERSION,dataVersion:DATA_VERSION,queryContractVersion:QUERY_CONTRACT_VERSION,defaultsVersion:defaults.version,policyVersion:policy.version,promptVersion:prompt.id,model:config.provider==='mock'?'离线演示':config.model,asOf:AS_OF,dataAsOf:AS_OF,isDemo:true});
 export function stoppedTask(plan,context,metadata,status){
   const content=plan.response?.content||plan.reasoning||'本任务未执行。';
-  const answer={...metadata,kind:plan.response?.kind||'clarification',content,choices:plan.response?.choices||[],rows:[],columns:[],totals:{},context};
+  const answer={...metadata,kind:plan.response?.kind||'clarification',content,choices:plan.response?.choices||[],...(plan.response?.actions&&{actions:plan.response.actions}),rows:[],columns:[],totals:{},context};
   if(context&&plan.draft.supply?.issue&&answer.kind==='clarification'){
     const supplyField=plan.draft.supply.issue.field;
     answer.choices=answer.choices.map(c=>({...c,context:{...context,supplyField}}));
@@ -50,21 +50,25 @@ export async function executeTask(plan,env){
     if(plan.route==='rule-consultation'){
       const args=plan.steps[0].input;
       const retrieved=await tool('retrieve_rules',args);
-      operationResult=await step('workflow','select-rule-evidence',{question:args.question,
+      const selection=await step('workflow','select-rule-evidence',{question:args.question,
         candidates:retrieved.passages.map(p=>p.id),authorities:retrieved.authorities.map(s=>s.id)},()=>
         bounded(options.skillTimeoutMs||45000,options.signal,signal=>answerRule({
           ...args,retrieved,config,signal,fetchImpl:options.fetchImpl,uncovered:plan.draft.businessTask.uncovered,
         }),'核对规则依据'),()=>withheld);
+      operationResult=selection.evidence;
       candidates.push([run.steps.at(-1),operationResult]);
-      const a=presentRule(operationResult,retrieved.passages);
+      const mayCheckStock=policy.groups.includes('inventory')&&env.settings.allowedTools.includes('query_product_supply')&&env.tools.some(t=>t.id==='query_product_supply'&&t.enabled);
+      const a=presentRule({...selection,stockLookup:mayCheckStock?selection.stockLookup:undefined},retrieved.passages,args.question);
       a.context=context;
       content=a.content;presentation={answer:a,context};
-      if(operationResult.uncovered.length)status=operationResult.claims.length?'PARTIAL':'DEGRADED';
+      if(a.ruleCoverage!=='complete')status=a.ruleCoverage==='partial'?'PARTIAL':'DEGRADED';
     }else if(plan.route==='skills'||plan.route==='safety'){
       const facts=[],prior=[];
       for(const q of plan.steps.filter(s=>s.type==='tool'))collectFacts(q.capabilityId,await tool(q.capabilityId,q.input),q.input,plan.scope,facts,questionContext);
-      let result;
-      for(const id of plan.selectedSkills){
+      const usable=facts.filter(f=>['data','comparison','headline'].includes(f.kind));
+      const missingOnly=plan.route==='skills'&&usable.length>0&&usable.every(f=>f.missing);
+      let result=missingOnly?{summaryIds:[]}:null;
+      for(const id of missingOnly?[]:plan.selectedSkills){
         const skill=skills.find(s=>s.id===id);
         const input={question:plan.request,scope:plan.scope,risk:plan.risk,facts,priorDigests:prior.map(v=>digestText(JSON.stringify(v))),model:skill.model,version:skill.version,revision:skill.revision,temperature:skill.temperature,maxTokens:skill.maxTokens};
         result=await step('skill',id,input,async()=>{
@@ -81,7 +85,7 @@ export async function executeTask(plan,env){
         const details=toolResults.filter(t=>['query_database','analyze_operations'].includes(t.id)).map(t=>{
           const q=t.input.plan,retrieved=semantics.filter(s=>s.input.metricIds.some(id=>q.metrics.includes(id)));
           const sources=[...new Map(retrieved.flatMap(s=>s.output.sources).map(s=>[s.doc+':'+s.index+':'+s.hash,s])).values()];
-          const answer=t.id==='query_database'?{kind:t.output.rows.length?'result':'no_data',...presentQueryResult(t.output,q),scope:scopeText(q)}:t.output;
+          const answer=t.id==='query_database'?{...presentQueryResult(t.output,q),scope:scopeText(q)}:t.output;
           return {label:answer.definitions.map(d=>d.label).join('、')||'查询依据',answer:{...metadata,...answer,sources,context}};
         });
         // Preserve actual query evidence; synthesized Skill prose never substitutes for SQL or source excerpts.
@@ -92,13 +96,14 @@ export async function executeTask(plan,env){
         const queryEvidence=mergeQueryEvidence(...analysisTools.map(t=>t.output.queryEvidence));
         details.push({label:'分析依据',scope:presentation.scope,evidence:presentation.evidence,
           answer:{...metadata,kind:'analysis',scope:presentation.scope,definitions,sources,queryEvidence,warehouse:analysisTools[0]?.output.warehouse,tables:[...new Set(queryEvidence.flatMap(q=>q.tables))],rows:[],columns:[],rules:[]}});
-        presentation.answer={...metadata,kind:'response',content,...(facts.some(f=>f.businessBrief)?{summaryContent:content}:{}),scope:presentation.scope,details,reasonFindings:facts.filter(f=>f.finding).map(f=>f.finding)};
+        presentation.answer={...metadata,kind:missingOnly?'no_data':'response',content,...(missingOnly||facts.some(f=>f.businessBrief)?{summaryContent:content}:{}),scope:presentation.scope,details,reasonFindings:facts.filter(f=>f.finding).map(f=>f.finding)};
       }
       if(result.status&&result.status!=='complete')status='DEGRADED';
     }else if(['demo-order','product-supply'].includes(plan.route)){
       const q=plan.steps[0],facts=await tool(q.capabilityId,q.input);
       if(plan.route==='product-supply')operationResult=supplyResult(facts,q.input,repository(options.database).warehouses);
       const a=plan.route==='demo-order'?presentOrders(facts):presentSupply(facts,plan.draft.supply?.task.arguments.quantities);
+      if(a.kind==='result'&&(facts.orders||facts.products).some(item=>item.status!=='found'))status='PARTIAL';
       a.context=context;content=a.content;presentation={answer:a,context};
     }else{
       const confirmed=plan.steps.find(s=>s.type==='workflow')?.input;
@@ -125,8 +130,19 @@ export async function executeTask(plan,env){
     if(status==='SUCCESS')for(const id of plan.mandatoryCapabilities.filter(id=>id!=='risk-check'&&env.tools.some(t=>t.id===id)))if(!run.steps.some(s=>s.taskId===plan.taskId&&s.type==='tool'&&s.name===id&&s.status==='OK'))throw Object.assign(new Error('必要工具未完成：'+id),{code:'MISSING_EXECUTION'});
     return {status,content,presentation,outputs,outputSteps,queryRecord,candidates,...(operationResult?{operationResult}:{})};
   }catch(e){
-    if(plan.route==='product-supply'&&e.code==='DATA_COVERAGE')
+    if(e.code==='DATA_COVERAGE')
       return stoppedTask({...plan,response:{kind:'no_data',content:e.message}},context,metadata,'NO_DATA');
+    if(e.timedOutTool){
+      const facts=[];
+      for(const t of toolResults){
+        if(['query_database','analyze_operations','explain_margin_change','scan_business_signals'].includes(t.id))
+          collectFacts(t.id,t.output,t.input,plan.scope,facts,questionContext);
+      }
+      const evidence=facts.filter(f=>['headline','comparison','data'].includes(f.kind)&&f.text);
+      const content=evidence.map(f=>f.scope+'，'+f.text).join('\n\n');
+      return {status:evidence.length?'PARTIAL':'ERROR',timedOutTool:e.timedOutTool,noticeCode:'TIMEOUT',errorCode:'STEP_TIMEOUT',
+        content,presentation:{answer:{kind:'response',content},evidence,clearContext:true},outputs,outputSteps,candidates};
+    }
     e.queryRecord=queryRecord;throw e;
   }
 }

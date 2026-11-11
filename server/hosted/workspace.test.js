@@ -5,18 +5,56 @@ import {mkdtempSync,cpSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {RuntimeStore} from '../ask/runtime-store.js';
+import {RuntimeStore,promptReleaseKey} from '../ask/runtime-store.js';
 import {skillsDirectory} from '../skills/registry.js';
 import {operationsPath} from '../data/paths.js';
-import {archiveWorkspace} from './workspace.js';
+import {archiveWorkspace,loadHostedWorkspace} from './workspace.js';
 import {createHostedApp} from './app.js';
+import {readEvents} from '../../shared/events.js';
+
+test('returning visitors get the current router once and keep their original records',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'zy-release-test-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  cpSync(skillsDirectory,join(dir,'skills'),{recursive:true});
+  const previous=new RuntimeStore(join(dir,'workspace.sqlite'));
+  const prompt=previous.selectPrompt(),oldRelease=previous.release();
+  const {id,...historicalPrompt}=prompt;
+  delete historicalPrompt.routingContractVersion;
+  delete historicalPrompt.modules.router;
+  previous.db.prepare('UPDATE prompt_versions SET body=? WHERE id=1').run(JSON.stringify(historicalPrompt));
+  previous.db.prepare('DELETE FROM records WHERE kind=? AND id=?').run('settings',promptReleaseKey);
+  previous.put('settings','prompt-release:'+prompt.planningContractVersion,oldRelease);
+  previous.put('agent_runs','earlier-run',{id:'earlier-run',question:'上月销售额'});
+  previous.close();
+
+  let saved={bytes:archiveWorkspace(dir),etag:'original'},writes=0;
+  const storage={
+    read:async()=>saved,
+    write:async(_path,bytes,etag)=>{
+      if(saved.etag!==etag)throw Object.assign(new Error('Concurrent activation'),{status:409});
+      saved={bytes,etag:String(++writes)};
+      return saved.etag;
+    }
+  };
+  const visits=await Promise.all([loadHostedWorkspace(storage,'visitor'),loadHostedWorkspace(storage,'visitor')]);
+  for(const {space} of visits){
+    try{
+      assert.ok(space.store.selectPrompt().modules.router);
+      assert.equal(space.store.prompts().length,2);
+      assert.deepEqual(space.store.prompt(id),{...historicalPrompt,id});
+      assert.equal(space.store.get('agent_runs','earlier-run').question,'上月销售额');
+    }finally{space.close();}
+  }
+  assert.equal(writes,1);
+});
 
 test('independent Vercel instances share durable visitor state, without leaking it between visitors',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'zy-host-test-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   cpSync(skillsDirectory,join(dir,'skills'),{recursive:true});new RuntimeStore(join(dir,'workspace.sqlite')).close();
   const files=new Map(),jobs=[],seed=archiveWorkspace(dir);
-  let version=0;
+  let version=0,holdWrite;
   const storage={read:async path=>files.get(path)||null,write:async(path,bytes,etag)=>{
+    if(holdWrite)await holdWrite;
     assert.equal(files.get(path)?.etag,etag);const next=String(++version);files.set(path,{bytes,etag:next});return next;
   },remove:async path=>files.delete(path)};
   const nodes=[];
@@ -29,6 +67,21 @@ test('independent Vercel instances share durable visitor state, without leaking 
   const a=await cookie(),b=await cookie();assert.notEqual(a,b);
   const req=(n,path,body,visitor=a)=>fetch(nodes[n]+path,{method:body?'POST':'GET',headers:{cookie:visitor,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
   const json=async(...args)=>{const r=await req(...args),value=await r.json();assert.ok(r.ok,JSON.stringify(value));return value;};
+  // The visitor can see a step while the durable write is held. Neither the
+  // answer nor the final timeline can be observed until that write succeeds.
+  let release;holdWrite=new Promise(r=>{release=r;});
+  const deadline=AbortSignal.timeout(6000);
+  try{
+    const stream=await fetch(nodes[0]+'/api/agent/run',{method:'POST',signal:deadline,headers:{cookie:b,'Content-Type':'application/json'},
+      body:JSON.stringify({source:'workbench',conversationId:'stream-proof',question:'查询订单 OUBWJ0000031176 的发货进度'})});
+    const it=readEvents(stream);
+    assert.equal((await it.next()).value.event,'run');
+    const progress=(await it.next()).value;assert.equal(progress.event,'orchestration');assert.equal(progress.data.status,'RUNNING');assert.equal(version,0);
+    release();holdWrite=null;
+    const rest=[];for await(const e of it)rest.push(e);
+    assert.ok(version>0);assert.deepEqual(rest.slice(-2).map(e=>e.event),['final','done']);
+    assert.equal(rest.at(-1).data.orchestration.status,'SUCCESS');
+  }finally{release();holdWrite=null;}
   const ask=async(n,question,context)=>{
     const r=await req(n,'/api/agent/run',{question,context,conversationId:'visitor-chat',source:'workbench'}),stream=await r.text();
     assert.ok(r.ok,stream);return JSON.parse(/event: final\ndata: ([^\n]+)/.exec(stream)[1]);

@@ -20,7 +20,7 @@ export default function AnswerCard({ answer, onAsk, onOpen, disabled }) {
   return <div className="ask-answer">
     <BusinessDetails answer={answer} onOpen={onOpen}/>
     {!!answer.choices?.length && <div className="ask-choices">{answer.choices.map(choice =>
-      <button key={choice.label} disabled={disabled} onClick={() => onAsk(choice.question,choice.context || answer.context)}>{choice.label}</button>
+      <button key={choice.label} disabled={disabled} onClick={() => onAsk(choice.question,Object.hasOwn(choice,'context')?choice.context:answer.context)}>{choice.label}</button>
     )}</div>}
     {!!hasEvidence(answer) && <AnswerEvidence answer={answer}/>}
     {!!suggestions.length && <div className="message-followups" role="group" aria-label="继续了解">{suggestions.map(s =>

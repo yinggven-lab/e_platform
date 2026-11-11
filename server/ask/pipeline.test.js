@@ -85,7 +85,7 @@ test('workspace restrictions apply to followups and never silently broaden or na
 });
 
 test('a policy change during model composition blocks publication',async()=>{
-  const q='上月华东销售额',p=rulePlan(q);let calls=0;
+  const q='上月华东销售额表现怎么样？',p=rulePlan(q);let calls=0;
   const real={provider:'openai-compatible',model:'fixture',baseURL:'https://fixture.example/v1',key:'fixture'};
   try {
     const result=await ask(q,{config:real,fetchImpl:async()=>{
@@ -102,7 +102,7 @@ test('HTTP rejects forged access and enforces the same scope for dashboard, deta
   const base='http://127.0.0.1:'+server.address().port;
   const post=(path,body)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   try{
-    const before=await(await fetch(base+'/api/admin/pipeline')).json();assert.equal(before.stages.length,9);
+    const before=await(await fetch(base+'/api/admin/pipeline')).json();assert.deepEqual(before.stages.slice(0,3).map(s=>s.id),['permission','router','planner']);assert.equal(before.stages.length,10);
     assert.equal((await post('/api/admin/policy',{expectedVersion:before.policy.version,policy:{regions:['华东'],groups:['inventory']}})).status,200);
     assert.equal((await post('/api/admin/policy',{expectedVersion:before.policy.version,policy:{regions:null,groups:['finance']}})).status,400);
     for(const path of ['/api/analytics/dashboard','/api/analytics/detail'])assert.equal((await post(path,{filters:{...DEFAULT_FILTERS,region:'华南'},metric:'shortage_skus'})).status,403);

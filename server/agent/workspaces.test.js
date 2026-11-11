@@ -21,7 +21,9 @@ async function start(store,options={}){
     const events=[];for await(const e of readEvents(res))events.push(e);
     const final=events.at(-2).data;assert.deepEqual(Object.keys(final).sort(),['finalReply','id','presentation']);
     const run=store.get('agent_runs',final.id),codes=run.noticeCodes||[];
-    assert.deepEqual(events.map(e=>e.event),['run',...codes.map(()=>'notice'),'final','done']);
+    assert.deepEqual(events.filter(e=>e.event!=='orchestration').map(e=>e.event),['run',...codes.map(()=>'notice'),'final','done']);
+    assert.equal(events.at(-1).data.orchestration.id,run.id);
+    assert.doesNotMatch(JSON.stringify(events.filter(e=>e.event==='orchestration')),/private-\d|systemPrompt|replyDigest|inputSchema/);
     assert.deepEqual(events.filter(e=>e.event==='notice').map(e=>e.data),codes.map(code=>({code})));
     return {final,run};
   }};
@@ -47,7 +49,7 @@ test('independent workspaces resume after a server restart, using only the sessi
   for(const body of [{workspace:'local',conversationId:'C'},{workspace:'coze',conversationId:'L'}])assert.equal((await app.post({...body,question:'查询订单'})).status,409);
   for(const extra of [{context:local.run.presentation.context},{source:'dashboard'},{resume:{eventId:'private-1'}}])assert.equal((await app.post({workspace:'coze',conversationId:'C',question:'查订单',...extra})).status,400);
   await app.close();store.close();store=new RuntimeStore(file);app=await start(store,{coze});
-  const l=await app.ask('local','L','HRXC0000031579');assert.equal(l.run.status,'SUCCESS');assert.equal(l.run.steps.filter(s=>s.name==='planner').length,1);
+  const l=await app.ask('local','L','HRXC0000031579');assert.equal(l.run.status,'SUCCESS');assert.equal(l.run.steps[0].type,'router');assert.equal(l.run.plan.understanding.action,'answer_clarification');
   assert.equal(l.run.steps.find(s=>s.name==='query_orders').input.orderIds[0],'HRXC0000031579');
   const c=await app.ask('coze','C','HRXC994885983');
   assert.equal(c.run.status,'SUCCESS');assert.deepEqual(c.run.steps.map(s=>s.name),['coze-resume','risk-check']);
@@ -73,6 +75,7 @@ test('cross-turn dependencies project the real order rows and warehouse; a forei
   const follow='这单里的商品在该仓库还有多少库存？';
   const fetchImpl=async(_url,init)=>{
     const i=JSON.parse(JSON.parse(init.body).messages[1].content);
+    if(i.metricCatalog)return response({route:'planner'});
     if(i.question!==follow)return response(mockDraft(i));
     const bindings=[['products','products','many'],['warehouse','warehouses','one']]
       .map(([field,output,mode])=>({field,runId:ref,taskId:'t1',output,mode,quote:'这单'}));

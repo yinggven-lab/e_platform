@@ -25,6 +25,7 @@ export async function scheduleTasks(plan,env){
         result.status='BLOCKED';result.content='上游任务 '+unavailable.join('、')+' 未提供完整可用结果，本任务未执行。';
         const cause=unavailable.map(dep=>completed.get(dep)).find(t=>t?.noticeCode);
         if(cause)result.noticeCode=cause.noticeCode;
+        if(cause?.timedOutTool)result.timedOutTool=cause.timedOutTool;
       }
       else{
         if(p.deferred){

@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {workspacePolicy,DEFAULT_POLICY} from '../ask/policy.js';
 import {answerBody} from '../../shared/answer-body.js';
 import {feedbackTagOptions,feedbackTags,feedbackReviewStates} from '../../shared/feedback-tags.js';
@@ -7,6 +8,7 @@ import {annotationVerdict,annotationVerdicts,confirmedDefect,feedbackProgress,ha
 import {humanDimensions} from '../../shared/eval-records.js';
 import {annotationTrace} from './annotation-trace.js';
 import {executionStages} from '../../shared/eval-diagnosis.js';
+import {hasAnnotationRecord} from '../../shared/annotation-decision.js';
 export {confirmedDefect};
 export const annotationDimensions=Object.keys(humanDimensions);
 
@@ -189,9 +191,11 @@ function ratingRecord(store,row){
     row={...targetSnapshot(store,null,row.requestId),...row,id:row.requestId,source:'vote',score:null,
       updatedAt:row.createdAt,problemType:row.reason||'',caseId:issue?.id??null};
   }
-  const mark=row.annotationId&&store.get('annotations',row.annotationId);
+  const linked=row.annotationId&&store.get('annotations',row.annotationId);
+  const mark=linked?.feedbackId===row.id&&reviewVisible(store,linked)?linked:null;
   return {...row,triageDecision:intakeDecision(row,mark),reviewState:reviewState(row,mark),
-    reviewToken:mark?.recheck?.at||mark?.updatedAt||row.triage?.at||row.updatedAt,annotationStatus:mark?.status??null,annotationVerdict:annotationVerdict(mark)};
+    reviewToken:mark?.recheck?.at||mark?.updatedAt||row.triage?.at||row.updatedAt,annotationStatus:mark?.status??null,
+    annotationVerdict:mark?.status==='pending'&&mark.verdict==='insufficient_evidence'?mark.verdict:annotationVerdict(mark)};
 }
 
 // Intake changes the existing feedback and only creates a task on the first admission.
@@ -214,7 +218,8 @@ export function triageFeedback(store,id,{action,reason,expectedState}){
     }else{
       if(feedback.vote!=='down')throw fault(409,'点踩已撤回，无需初审。');
       if(action==='decline' && feedback.triageDecision==='accepted')throw fault(409,'反馈已送标，请在标注任务中处理。');
-      const decision={decision:action==='accept'?'accepted':'declined',at:now()};
+      const note=stringValue(reason,500,'审核说明');
+      const decision={decision:action==='accept'?'accepted':'declined',at:now(),...(note?{reason:note}:{})};
       const row={...raw,id:feedback.id,triage:decision,triageHistory:[...(raw.triageHistory||[]),decision]};
       if(action==='accept'){
         const snapshot=Object.fromEntries(['runId','requestId','workspace','policyVersion','question','answer','promptVersion','model'].map(k=>[k,feedback[k]??null]));
@@ -254,21 +259,44 @@ export function listRatings(store,query={}){
   return store.list('feedback').filter(row=>isUserFeedback(row)&&reviewVisible(store,row)).map(row=>ratingRecord(store,row)).filter(match)
     .sort((a,b)=>(b.lastDislike?.at||b.createdAt).localeCompare(a.lastDislike?.at||a.createdAt)).map(row=>({...row,lifecycle:progress(row)}));
 }
-export function admittedAnnotation(store,mark){
-  if(!mark.feedbackId)return true;
+function annotationAccess(store,mark){
+  if(!mark.feedbackId)return 'active';
   const vote=store.get('feedback',mark.feedbackId);
-  return Boolean(vote && vote.annotationId===mark.id && reviewVisible(store,vote) && reviewState(vote,mark)!=='unsubmitted');
+  if(!vote||vote.annotationId!==mark.id||!sameReply(mark,vote)||!reviewVisible(store,vote))return null;
+  if(reviewState(vote,mark)!=='unsubmitted')return 'active';
+  return hasAnnotationRecord(mark)||mark.history?.length?'archived':null;
+}
+export function admittedAnnotation(store,mark){
+  return annotationAccess(store,mark)==='active';
 }
 export function listAnnotations(store,query={}){
   const match=filters(query);
-  return store.list('annotations').filter(mark=>reviewVisible(store,mark)&&match(mark)&&admittedAnnotation(store,mark))
-    .sort((a,b)=>(b.recheck?.at||b.createdAt).localeCompare(a.recheck?.at||a.createdAt))
-    .map(mark=>annotationRecord(store,mark));
+  return store.list('annotations').filter(mark=>reviewVisible(store,mark)&&match(mark)).flatMap(mark=>{
+    const access=annotationAccess(store,mark);
+    return !access||access==='archived'&&query.status?[]:[annotationRecord(store,mark,false,access)];
+  }).sort((a,b)=>(b.recheck?.at||b.createdAt).localeCompare(a.recheck?.at||a.createdAt));
 }
-function annotationRecord(store,row,withTrace=false){
+function annotationRecord(store,row,withTrace=false,access='active'){
   const feedback=row.feedbackId&&store.get('feedback',row.feedbackId);
   return {...row,feedback:feedback&&reviewVisible(store,feedback)?feedback:null,
-    ...(withTrace?{steps:annotationTrace(store,row)}:{})};
+    ...(access==='archived'?{archived:true}:{}),...(withTrace?{steps:annotationTrace(store,row)}:{})};
+}
+function decisionFields(mark){
+  return {status:mark.status,verdict:mark.verdict??null,dimensions:mark.dimensions??{},diagnosis:mark.diagnosis??null,
+    annotator:mark.annotator??'',note:mark.note??'',expectedAnswer:mark.expectedAnswer??'',problemType:mark.problemType??''};
+}
+function decisionSnapshot(mark){
+  return {...decisionFields(mark),updatedAt:mark.updatedAt,...(mark.recheck?{recheck:mark.recheck}:{})};
+}
+function feedbackDetail(store,id){
+  const raw=requireReviewAccess(store,store.get('feedback',id));
+  if(!isUserFeedback(raw)||raw.vote!=='down'&&!raw.lastDislike)throw fault(404,'没有这条点踩反馈。');
+  const feedback=ratingRecord(store,raw);
+  if(!feedback)throw fault(404,'没有这条反馈的原问答。');
+  const mark=feedback.annotationId?requireReviewAccess(store,store.get('annotations',feedback.annotationId)):null;
+  if(mark&&(mark.feedbackId!==feedback.id||!sameReply(mark,feedback)))throw fault(409,'反馈与标注不匹配。');
+  return {...feedback,lifecycle:feedbackProgress(store,issue=>reviewVisible(store,issue))(feedback),
+    annotation:mark?{...decisionSnapshot(mark),history:mark.history||[]}:null,steps:annotationTrace(store,feedback)};
 }
 function saveAnnotation(store,input,id){
   return transaction(store,()=>{
@@ -301,15 +329,15 @@ function saveAnnotation(store,input,id){
         diagnosis={stage:value.stage,stepId:stepId||null,action:stringValue(value.action,1000,'改进建议')};
       }
     }
-    const at=new Date(Math.max(Date.now(),old?Date.parse(old.updatedAt)+1:0)).toISOString();
+    const at=new Date(Math.max(Date.now(),old?Date.parse(old.updatedAt)+1:0,old?.recheck?Date.parse(old.recheck.at)+1:0)).toISOString();
     const item={...snapshot,id:old?.id??randomUUID(),status,verdict,dimensions,score:Object.keys(dimensions).length?Math.min(...Object.values(dimensions)):null,
       diagnosis,annotator:stringValue(input.annotator??old?.annotator,100,'标注人',status!=='pending'||insufficient),
       expectedAnswer:stringValue(input.expectedAnswer??old?.expectedAnswer,4000,'参考答法',status==='accepted'),
       note:stringValue(input.note??old?.note,2000,'标注依据',status!=='pending'||insufficient),problemType:stringValue(input.problemType??old?.problemType,100,'问题类型'),
       createdAt:old?.createdAt??at,updatedAt:at,feedbackId:old?.feedbackId??null,caseId:old?.caseId??null};
-    if(old?.recheck){
-      const {status,verdict,dimensions,diagnosis,annotator,note,expectedAnswer,problemType,updatedAt,recheck}=old;
-      item.history=[...(old.history||[]),{status,verdict,dimensions,diagnosis,annotator,note,expectedAnswer,problemType,updatedAt,recheck}];
+    if(old){
+      if(!old.recheck&&isDeepStrictEqual(decisionFields(old),decisionFields(item)))return old;
+      if(hasAnnotationRecord(old))item.history=[...(old.history||[]),decisionSnapshot(old)];
       delete item.recheck;
     }
     if(confirmedDefect(item)&&!item.caseId)item.caseId=reviewIssue(store,item,'数据标注');
@@ -360,6 +388,7 @@ export function registerReviewRoutes(app,{store,activeConfig,fetchImpl}){
   }));
   app.post('/api/feedback/:id/triage',route((req,res)=>res.json(triageFeedback(store,req.params.id,req.body||{}))));
   app.get('/api/ratings',route((req,res)=>res.json({items:listRatings(store,req.query)})));
+  app.get('/api/ratings/:id',route((req,res)=>res.json(feedbackDetail(store,req.params.id))));
   app.get('/api/annotations',route((req,res)=>res.json({items:listAnnotations(store,req.query)})));
   app.post('/api/annotations',route((req,res)=>res.status(201).json(annotationRecord(store,saveAnnotation(store,req.body||{}),true))));
   app.get('/api/annotations/export',route((req,res)=>{
@@ -368,8 +397,9 @@ export function registerReviewRoutes(app,{store,activeConfig,fetchImpl}){
   }));
   app.get('/api/annotations/:id',route((req,res)=>{
     const mark=requireReviewAccess(store,store.get('annotations',req.params.id));
-    if(!admittedAnnotation(store,mark))throw fault(409,'这条反馈尚未送标，请在反馈记录处理。');
-    res.json(annotationRecord(store,mark,true));
+    const access=annotationAccess(store,mark);
+    if(!access)throw fault(409,'这条反馈尚未送标，请在反馈记录处理。');
+    res.json(annotationRecord(store,mark,true,access));
   }));
   app.patch('/api/annotations/:id',route((req,res)=>res.json(annotationRecord(store,saveAnnotation(store,req.body||{},req.params.id),true))));
 }

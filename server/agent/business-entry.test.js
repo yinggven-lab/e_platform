@@ -42,6 +42,10 @@ test('expired business references cannot access data; old answers stay readable 
 test('publishing the matching planner preserves other modules and never activates an incompatible historical prompt',t=>{
   const store=setup(t),current=store.selectPrompt(),modules=defaultModules();
   store.db.prepare('INSERT INTO prompt_versions(body) VALUES (?)').run(JSON.stringify({note:'历史单模板版本'}));
+  const retiredRouter={...current,routingContractVersion:'router-v1'};
+  const oldRouterId='p'+store.db.prepare('INSERT INTO prompt_versions(body) VALUES (?)').run(JSON.stringify(retiredRouter)).lastInsertRowid;
+  assert.throws(()=>store.selectPrompt('',oldRouterId),/业务路由契约/);
+  assert.deepEqual(store.prompt(oldRouterId).modules,retiredRouter.modules);
   const old={...current,modules:{...modules,planner:{...modules.planner,systemPrompt:'旧的工具规划协议'}},planningContractVersion:'planning-v5'};
   const row=store.db.prepare('INSERT INTO prompt_versions(body) VALUES (?)').run(JSON.stringify(old)),id='p'+row.lastInsertRowid;
   store.put('settings','release',{active:id});assert.equal(store.selectPrompt().id,current.id);assert.throws(()=>store.selectPrompt('',id),/规划契约/);

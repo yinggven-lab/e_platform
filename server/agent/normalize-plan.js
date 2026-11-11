@@ -1,8 +1,9 @@
 import { AS_OF, DATA_START, products, warehouses, metrics, emptyPlan } from '../ask/catalog.js';
 import { validPlan, parsedTime } from '../ask/plan.js';
 import { clarifyQuery } from '../ask/clarification.js';
-import { coverageIssue } from '../ask/query.js';
+import { coverageIssue,dateCoverage } from '../ask/query.js';
 import { authorizePlan, DEFAULT_POLICY } from '../ask/policy.js';
+import {accessReply} from '../../shared/query-outcomes.js';
 import { resolveMethods } from '../../shared/calculation-methods.js';
 import { timeDefault } from '../../shared/business-defaults.js';
 import { validateToolInput } from '../tools/index.js';
@@ -23,11 +24,15 @@ const validDay = day => typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&
 
 // This layer validates declared conditions and builds executable inputs. It
 // does not select intents, reinterpret a question, or drop unresolved filters.
-function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT_POLICY,resolved}) {
+function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT_POLICY,resolved,fixedClarification}) {
   if(!validDraft(decision.draft))throw Object.assign(new Error('Planner 草案结构无效。'),{code:'INVALID_PLAN'});
   const draft=structuredClone(decision.draft), u=draft.understanding, task=u.tasks[0];
   const plan={...draft,disposition:'execute',route:'handoff',risk:u.risk,selectedSkills:[],selectedTools:['risk-check'],mandatoryCapabilities:unique(['risk-check',...(u.tasks.length?[]:settings.mandatoryCapabilities)]),steps:[],clarifications:[],defaults,policyVersion:policy.version,
     scope:{...timeDefault([], 'sales',defaults.values),region:null,product:null,product_line:null,sales_cost:defaults.values.salesCost}};
+  function denyAccess(){
+    plan.disposition='refuse';plan.clarifications=[];
+    plan.response={kind:'refused',content:accessReply,actions:['access'],choices:[]};
+  }
   function stop(kind,content,fields=[],choices=[]) {
     if(plan.disposition!=='execute')return;
     plan.disposition=kind;
@@ -67,6 +72,12 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
     return plan;
   }
   plan.route=({metric_query:'ask',order_query:'demo-order',product_query:'product-supply',diagnosis:'skills',business_overview:'skills',safety:'safety',unsupported:'handoff'})[task.goal];
+  if(fixedClarification?.length&&task.unresolved.some(slot=>slot.field==='fixed.'+fixedClarification[0].field)){
+    const [first,...remaining]=fixedClarification;
+    stop('clarify',first.question,['fixed.'+first.field],first.choices);
+    for(const slot of remaining)plan.clarifications.push({taskId:task.taskId,fields:['fixed.'+slot.field],reason:slot.question,question:slot.question,choices:slot.choices});
+    return plan;
+  }
   const prior=input.previous?.task;
   if(new Set(task.evidence.map(e=>e.field)).size!==task.evidence.length)invalidPlan('INVALID_PLAN','同一条件存在多份来源声明。');
   const continuing=['continue_task','answer_clarification'].includes(u.action);
@@ -203,11 +214,13 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
       let missingMethods=[];
       try{missingMethods=Object.keys(resolveMethods(p.metrics,{},defaults.values)).filter(k=>!p.methods[k]);p.methods=resolveMethods(p.metrics,p.methods,defaults.values);}catch(e){invalidPlan('INVALID_PLAN',e.message,[root+'.plan.methods']);}
       for(const k of missingMethods)defaulted(root+'.plan.methods.'+k);
-      const coverage=validDay(p.time.start)&&validDay(p.time.end)&&p.time.start<=p.time.end&&coverageIssue(p);
-      if(coverage)stop('no_data',coverage);
       const issue=clarifyQuery(p);
       if(issue)stop(issue.refused?'refuse':'clarify',issue.content,issue.clarification?.missing||[],issue.choices||[]);
-      if(!issue)try{authorizePlan(p,policy);}catch(e){stop(e.code==='region-required'?'clarify':'refuse',e.message,['region'],e.code==='region-required'?policy.regions.map(r=>({label:r,question:'改为'+r})):[]);}
+      if(!issue)try{authorizePlan(p,policy);}catch(e){if(e.code==='region-required')stop('clarify',e.message,['region'],policy.regions.map(r=>({label:r,question:'改为'+r})));else denyAccess();}
+      if(plan.disposition==='execute'){
+        const coverage=coverageIssue(p,task.request);
+        if(coverage)stop('no_data',coverage);
+      }
       if(c.input.question!==undefined)c.input.question=task.request;
       if(c.tool==='query_database'&&p.analysis||c.tool==='analyze_operations'&&!p.analysis)invalidPlan('INVALID_PLAN','所选工具与查询类型不一致。');
       if(i===0)plan.scope={start:p.time.start||AS_OF,end:p.time.end||AS_OF,region:p.filters.region,product:p.filters.product,product_line:p.filters.product_line,sales_cost:p.methods.sales_cost||defaults.values.salesCost};
@@ -221,8 +234,8 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
       else evidence(root+'.asOf',c.input.asOf);
       const time=parsedTime(input.constraintText||input.question);if(time&&time.start!==time.end)stop('clarify','订单状态按时点查询，请明确一个快照日期。',['asOf']);
       if(!validDay(c.input.asOf))stop('clarify','请提供有效的快照日期。',['asOf']);
-      else if(c.input.asOf<DATA_START||c.input.asOf>AS_OF)stop('no_data','这一天没有可查的记录，可以换一个日期。');
-      if(!policy.groups.includes('fulfillment'))stop('refuse','当前工作区未开放订单履约查询。');
+      else if(c.input.asOf<DATA_START||c.input.asOf>AS_OF)stop('no_data',dateCoverage({start:c.input.asOf,end:c.input.asOf},'订单数据'));
+      if(!policy.groups.includes('fulfillment'))denyAccess();
     }else if(c.input.scope) {
       const s=c.input.scope;
       const anchored=task.evidence.filter(e=>Object.keys(s).some(k=>e.field===root+'.scope.'+k));
@@ -242,8 +255,8 @@ function normalizeSingle(decision,{input,settings,skills,defaults,policy=DEFAULT
       if(!validDay(s.start)||!validDay(s.end)||s.start>s.end)stop('clarify','分析期间无效。');
       const p={...emptyPlan(),domain:'sales',metrics:['net_revenue','gross_profit','gross_margin'],time:{start:s.start,end:s.end},filters:{...emptyPlan().filters,region:s.region,product:s.product,product_line:s.product_line},methods:{sales_cost:s.sales_cost}};
       if(!validPlan(p))invalidPlan('INVALID_PLAN','分析计划包含未知实体或不支持的口径。');
-      const coverage=coverageIssue(p);if(coverage)stop('no_data',coverage);
-      try{authorizePlan(p,policy);}catch(e){stop(e.code==='region-required'?'clarify':'refuse',e.message,['region']);}
+      try{authorizePlan(p,policy);}catch(e){if(e.code==='region-required')stop('clarify',e.message,['region']);else denyAccess();}
+      if(plan.disposition==='execute'){const coverage=coverageIssue(p,task.request);if(coverage)stop('no_data',coverage);}
       if(c.tool==='scan_business_signals'&&(s.product||s.product_line))stop('clarify','综合扫描不能忽略商品或产品线条件，请改用支持该范围的分析。');
       plan.scope={...s};
     }

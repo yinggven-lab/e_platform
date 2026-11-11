@@ -4,6 +4,7 @@ import {api} from './api.js';
 import {executionStepName} from '../../shared/eval-diagnosis.js';
 import {skillEvidenceIssues} from '../../shared/skill-evidence-issues.js';
 import {statusLabel} from '../agent/Trace.jsx';
+import {Payload,StepInputOutput} from '../agent/StepPayload.jsx';
 
 export const elapsed = value => value==null ? '未记录' : value<1000 ? value+' 毫秒' : (value/1000).toFixed(1)+' 秒';
 const emptyRuns=[];
@@ -25,13 +26,6 @@ export function useRecordRuns(ids=emptyRuns){
   return {runs:current?.runs||emptyRuns,errors:current?.errors||[],loading:ids.length>0 && !current,retry:()=>setAttempt(i=>i+1)};
 }
 
-function Payload({title,value}){
-  return <div><h4>{title}</h4>
-    {value?.withheld ? <p>候选回复内容受保护，运行记录只保留摘要。</p>
-      :value==null ? <p>这一步没有保存{title}。</p>
-      :<pre tabIndex={0} aria-label={title+'内容'}>{typeof value==='string'?value:JSON.stringify(value,null,2)}</pre>}</div>;
-}
-
 // Large tool outputs are mounted only while a step is open.
 function Step({step,index}){
   const [open,setOpen]=useState(false);
@@ -41,7 +35,7 @@ function Step({step,index}){
       <span className="eval-step-state">{statusLabel(step.status)||'未记录状态'}</span><small>{elapsed(step.durationMs)}</small></summary>
     {open&&<div className="eval-step-body"><small>{step.name}{step.taskId?' · '+step.taskId:''}</small>
       {step.error&&<p className="admin-error">{step.error} {Object.hasOwn(skillEvidenceIssues,step.evidenceIssue)&&skillEvidenceIssues[step.evidenceIssue][0]}</p>}
-      <div className="eval-io"><Payload title="输入" value={step.input}/><Payload title="输出" value={step.output}/></div></div>}
+      <StepInputOutput step={step}/></div>}
   </details>;
 }
 
@@ -57,7 +51,7 @@ function Archive({events}){
   return <div>{steps.map((event,index)=>{
     const s=event.data||{};
     return <details key={index} className="eval-step"><summary>第 {event.turn||1} 轮 · {s.title||executionStepName(s)} · {states[s.status]||statusLabel(s.status)||'已记录'}</summary>
-      <div className="eval-io"><Payload title="输入" value={s.input}/><Payload title="输出" value={s.output}/></div>
+      <StepInputOutput step={s}/>
       {s.detail&&<Payload title="记录详情" value={s.detail}/>}</details>;
   })}</div>;
 }

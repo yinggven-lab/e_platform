@@ -71,7 +71,8 @@ test('draft comparison writes nothing; publication, normal run, deletion, reset 
   const output=await executeTool('retrieve_rules',{question,topic:question},{store});
   assert.deepEqual(output.passages,[]);
   const noKnowledge=await executeRun({question},{store,config:mock});
-  assert.equal(noKnowledge.plan.route,'rule-consultation');assert.ok(noKnowledge.finalReply.includes('现有资料没有明确说明'));
+  assert.equal(noKnowledge.plan.route,'rule-consultation');assert.match(noKnowledge.finalReply,/未检索到.*对应的规则/u);
+  assert.deepEqual(noKnowledge.presentation.answer.ruleEvidence.sources,[]);assert.deepEqual(noKnowledge.presentation.answer.actions,['handoff']);
   const reset=await ok('reset',{expectedVersion:empty.version});
   assert.deepEqual(reset.active.config,initial.active.config);assert.ok(reset.isDefault&&reset.canRollback);
   const backEmpty=await ok('rollback',{expectedVersion:reset.version});assert.deepEqual(backEmpty.active.config.documents,[]);

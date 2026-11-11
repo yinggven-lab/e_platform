@@ -79,6 +79,8 @@ function QualityView({data,reload}) {
       <div className="vq-metric"><span>{comparable ? '共同题目通过率' : '正式回归通过率'}</span><strong>{percent(pass)}</strong>
         <small>{comparable ? percent(comparison.pass.before.rate)+' → '+percent(pass)+' · '+deltaText(comparison.pass.delta)
           : current ? `${current.passed} / ${current.passed+current.failed} 已判定 · 无上一版涨跌` : '等待当前版本正式回归'}</small></div>
+      <div className="vq-metric"><span>路由准确率</span><strong>{percent(data.routeAccuracy.rate)}</strong>
+        <small>{current?`${data.routeAccuracy.hit} 轮正确 / ${data.routeAccuracy.hit+data.routeAccuracy.miss} 轮可核对 · ${data.routeAccuracy.pending} 轮待确定`:'等待当前版本正式回归'}</small></div>
       {[['regress','此前通过 → 本版未通过'],['fixed','此前未通过 → 本版通过']].map(([key,hint])=><button type="button" className={'vq-metric vq-metric-'+key} key={key} disabled={!comparable} onClick={()=>selectChange(key)}>
         <span>{labels[key]} <ChangeBadge change={key}/></span><strong>{comparable ? comparison.counts[key] : '—'}</strong><small>{hint}</small></button>)}
     </div>
@@ -88,7 +90,7 @@ function QualityView({data,reload}) {
       {[['metrics','核心指标'],['scenes','业务场景']].map(([key,label])=><button type="button" key={key} aria-pressed={view===key} onClick={()=>setView(key)}>{label}</button>)}</div></div>
       <div className="vq-table-wrap"><table><thead><tr><th>{view==='metrics' ? '指标' : '业务场景'}</th><th>上一版</th><th>当前版</th><th>变化</th><th>核对进度</th></tr></thead>
         <tbody>{metrics.map(metric=><tr key={metric.key}><th scope="row">{metric.key==='rules'?'检查通过率':metric.label}</th><td><MetricValue value={metric.before}/></td><td><MetricValue value={metric.after}/></td>
-          <td className={metric.delta>0 ? 'vq-improved' : metric.delta<0 ? 'vq-declined' : ''}>{deltaText(metric.delta)}</td><td>{metric.paired}/{metric.total}{metric.pending>0&&<small>{metric.pending} 题待确定</small>}</td></tr>)}</tbody></table></div>
+          <td className={metric.delta>0 ? 'vq-improved' : metric.delta<0 ? 'vq-declined' : ''}>{deltaText(metric.delta)}</td><td>{metric.paired}/{metric.total}{metric.pending>0&&<small>{metric.pending} {metric.unit||'题'}待确定</small>}</td></tr>)}</tbody></table></div>
       {!metrics.length&&<p className="vq-empty">暂无符合条件的正式回归指标。</p>}
     </section>
     <section className="vq-section" ref={casesRef} aria-label="相同用例的回归差异"><div className="vq-section-heading"><h3>相同用例的回归差异</h3></div>
@@ -100,6 +102,7 @@ function QualityView({data,reload}) {
     {current&&<details className="vq-explanation"><summary>统计说明</summary>
       <p>通过率只统计已判定的题目；待复核和中断未判不计入分母。当前 {current.total} 道题中，{current.passed} 通过、{current.failed} 未通过、{current.review} 待复核、{current.errors} 中断未判。</p>
       <p>版本变化只对比两版中用例内容和判定标准一致的题目。口径准确率与拒答正确率在全部样本核对后显示百分比。</p>
+      <p>路由准确率按轮计算：实际进入的流程符合人工预期才算正确。未标注、未运行或没有分流记录的轮次不计入分母；比较两版时只使用双方都能核对的轮次。</p>
       {comparison&&<p>未计入对比：新增 {comparison.excluded.added} 题、移除 {comparison.excluded.removed} 题、内容变化 {comparison.excluded.revised} 题、标准不同 {comparison.excluded.criteria} 题、结果不完整 {comparison.excluded.evidence} 题。
         {comparison.differences.length>0&&'条件变化：'+comparison.differences.join('、')+'。'}</p>}
       {previous&&<p>本版变更：{data.changes.length ? data.changes.join('、') : '已记录的配置没有变化'}。 <Link to={reportLink(previous.id)}>查看上一版报告</Link></p>}

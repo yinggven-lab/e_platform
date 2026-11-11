@@ -64,10 +64,11 @@ function productFinding(metric,delta,groups,analysis){
   };
   const statement=ranked.map(g=>'• '+g.name+'，'+explain(g)+'。').join('\n');
   const evidence=ranked.map(g=>{
-    const gp=t=>amount(t.gross_profit??0);
+    const gp=t=>t.gross_profit==null?'未取得可核对数值':amount(t.gross_profit);
     const basis='前期毛利额 '+gp(g.previous)+'，本期 '+gp(g.current)+'。';
     const formula=isRate?'各期先扣除该款净收入按前期整体毛利率 '+display(analysis.previous.gross_margin)+'% 可赚的金额，再分别除以查询范围内前期、本期净收入 '+amount(analysis.previous.net_revenue)+'、'+amount(analysis.current.net_revenue)+'。本期减前期为 '+display(impact(g))+' 个百分点。':'差额 '+amount(impact(g))+'。';
-    const records=isRate?'该商品两期的净收入分别为 '+amount(g.previous.net_revenue??0)+'、'+amount(g.current.net_revenue??0)+'。':'两期销量分别为 '+display(g.previous.qty)+'、'+display(g.current.qty)+' 箱。';
+    const observed=(s,k,fmt)=>!s.sourceCount||s[k]==null?'无可核对数值':fmt(s[k]);
+    const records=isRate?'该商品两期的净收入分别为 '+observed(g.previous,'net_revenue',amount)+'、'+observed(g.current,'net_revenue',amount)+'。':'两期销量分别为 '+observed(g.previous,'qty',v=>display(v)+' 箱')+'、'+observed(g.current,'qty',v=>display(v)+' 箱')+'。';
     return reference(['fact_sales','dim_product'],g.sku,g.name+'。'+basis+formula+records);
   });
   return {...finding('contribution',statement,evidence),metric,subject:'products'};

@@ -46,7 +46,8 @@ test('a mixed reply leads with an available result and still includes the pendin
    assert.deepEqual(a.composition.factIds,['k','p']);
  }
 });
-test('the same scoped fact uses a readable lead and retains the exact scope in evidence',()=>{
+test('the same scoped fact uses a readable lead and retains the exact scope in evidence',ctx=>{
+ ctx.mock.timers.enable({apis:['Date'],now:new Date('2026-10-28T12:00:00+08:00')});
  const t={taskId:'m',status:'SUCCESS',content:'本期毛利率为 8.39%，较前期下降 1 个百分点。',plan:{draft:{goal:'metric_query',calls:[{input:{plan:{metrics:['gross_margin'],filters:{product:'0104011001',region:'华东'},time:{start:'2026-09-29',end:'2026-10-28'},methods:{sales_cost:'actual'}}}}]}},presentation:{answer:{scope:'原始范围',comparisonPeriod:{start:'2026-08-30',end:'2026-09-28'}}}};
  const query=t.plan.draft.calls[0].input.plan,answer=t.presentation.answer;
  answer.scope=scopeText(query);
@@ -66,11 +67,15 @@ test('business periods honor the requested calendar window, historical dates and
  assert.equal(businessPeriod(current,{metricIds:['on_hand']}),'截至10月28日');
  assert.equal(businessPeriod({start:'2026-10-28',end:'2026-10-28'},{metricIds:['sales_amount']}),'10月28日');
 });
-test('a technical lapse and its dependants never become facts for the answer; a verified business limitation stays',()=>{
+test('a mixed answer reports missing and unexecuted branches without leaking technical details or inventing an absence',()=>{
  const failed={taskId:'o',status:'ERROR',content:'query_orders secret internal failure',plan:{dependsOn:[],draft:{goal:'order_query',calls:[]}}};
  const blocked={taskId:'s',status:'BLOCKED',noticeCode:'SQL_QUERY_FAILED',content:'上游任务 o BLOCKED',plan:{dependsOn:['o'],draft:{goal:'product_query',calls:[]}}};
  const noData={taskId:'other',status:'NO_DATA',content:'该商品没有匹配的库存记录。',plan:{dependsOn:[],draft:{goal:'product_query',calls:[]}}};
- const result=responseFacts([failed,blocked,noData]);assert.deepEqual(result.map(f=>f.taskId),['other']);assert.ok(result[0].required);assert.match(result[0].text,/没有匹配/);
+ const result=responseFacts([failed,blocked,noData]);assert.deepEqual(result.map(f=>f.taskId),['o','s','other']);
+ assert.ok(result.every(f=>f.required&&f.role==='notice'));
+ assert.match(result[0].text,/没能查到订单情况/);assert.match(result[1].text,/所需的信息没有取得.*未执行/);
+ assert.match(result[2].text,/没有匹配的库存记录/);
+ assert.doesNotMatch(result.map(f=>f.text).join(' '),/secret|query_orders|SQL_QUERY_FAILED|BLOCKED|上游任务/);
 });
 
 test('the answer retains a business limitation without promoting supporting method notes to prose',()=>{
@@ -96,7 +101,9 @@ test('Skill replies preserve actual SQL, parameters, metric definitions, source 
  const draft=queryDraft(plan,question);
  draft.understanding.tasks=[{taskId:'t1',request:question,operation:'diagnose_margin',arguments:{period:'本月',region:'华东'}}];
  const run=await executeRun({question,conversationId:'skill-evidence'},{store,config,fetchImpl:async(_url,init)=>{
-  calls++;const input=JSON.parse(JSON.parse(init.body).messages[1].content);
+  const input=JSON.parse(JSON.parse(init.body).messages[1].content);
+  if(input.metricCatalog)return response({route:'planner'});
+  calls++;
   if(input.schema)return response(draft);
   const fact=input.facts.find(f=>f.kind==='comparison');return response({summaryIds:[fact.id]});
  }});

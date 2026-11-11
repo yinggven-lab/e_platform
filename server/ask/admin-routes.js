@@ -2,9 +2,11 @@ import { createHash } from 'node:crypto';
 import { promptModules, placeholders, skillPromptContext } from '../../shared/prompt-templates.js';
 import {isRunnableSuite,reportSuite} from '../../shared/eval-suite.js';
 import { providerConfig, publicConfig, validateModelConfig, AskError } from './provider.js';
-import { plannerInput } from '../agent/planner.js';
+import { makePlan, plannerInput } from '../agent/planner.js';
+import { routerInput } from '../agent/fixed-workflows.js';
+import { runnablePrompt } from './runtime-store.js';
 import {activeRag} from './rag-settings.js';
-import { planRequest, validateConfiguredPlan } from '../agent/planning-service.js';
+import { validateConfiguredPlan } from '../agent/planning-service.js';
 import { plannerCatalog,plannerConfiguration } from '../agent/planner-config.js';
 import { listSkills } from '../skills/registry.js';
 import { listTools } from '../tools/index.js';
@@ -70,11 +72,12 @@ export function registerAdminRoutes(app, { store, config, database, fetchImpl, s
     const selected = validateModelConfig(req.body, candidateConfig());
     if (selected.provider === 'mock') throw new AskError('规则计算模式不进行模型连接测试。');
     const skills=listSkills({store}),tools=listTools(store),settings=plannerConfiguration(store,skills,tools),defaults=businessDefaults(store),policy=workspacePolicy(store),input={question:'上月华东销售额'};
-    const decision=await planRequest({input,settings,skills,tools,defaults,policy,ragConfig:activeRag(store).config,config:selected,prompt:store.selectPrompt(),signal:AbortSignal.timeout(60000),fetchImpl});
+    // This is a provider connection test: it must actually contact the proposed model.
+    const decision=await makePlan({input,...plannerCatalog(settings,skills,tools),defaults,policy,ragConfig:activeRag(store).config,config:selected,prompt:store.selectPrompt(),signal:AbortSignal.timeout(60000),fetchImpl});
     if(decision.planningError)throw new AskError(decision.planningError);
     const errors=validateConfiguredPlan(decision,settings,skills,tools,{input,defaults,policy});
     const plan=decision.plan.understanding.tasks[0]?.calls.find(c=>c.input.plan)?.input.plan;
-    if (errors.length || decision.plan.disposition!=='execute' || !plan || plan.issue || plan.confidence == null || plan.confidence < 0.6 || !plan.metrics.includes('sales_amount') || plan.filters.region !== '华东' || plan.time.start !== '2026-09-01' || plan.time.end !== '2026-09-30') throw new AskError('接口已响应，但示例意图没有通过校验，请核对模型的 JSON 输出能力与 Prompt。');
+    if (errors.length || decision.plan.disposition!=='execute' || !plan || plan.issue || decision.plan.understanding.confidence < 0.6 || !plan.metrics.includes('sales_amount') || plan.filters.region !== '华东' || plan.time.start !== '2026-09-01' || plan.time.end !== '2026-09-30') throw new AskError('接口已响应，但示例意图没有通过校验，请核对模型的 JSON 输出能力与 Prompt。');
     store.put('settings','model_test',{digest:connectionHash(selected)});
     return { ok: true, model: selected.model, plan, message: '模型连接及结构化识别通过；尚未运行完整评测。' };
   }));
@@ -89,10 +92,12 @@ export function registerAdminRoutes(app, { store, config, database, fetchImpl, s
   }));
   app.get('/api/admin/prompts', route(() => {
     const skills=listSkills({registry:skillRegistry,store}),tools=listTools(store);
-    const catalog=plannerCatalog(plannerConfiguration(store,skills,tools),skills,tools);
+    const configuration=plannerConfiguration(store,skills,tools);
+    const catalog=plannerCatalog(configuration,skills,tools);
     const planner=plannerInput({input:{question:''},...catalog,defaults:businessDefaults(store),policy:workspacePolicy(store),ragConfig:activeRag(store).config});
-    return {versions:store.prompts().filter(p=>p.modules),release:store.release(),modules:promptModules,placeholders,
-      preview:{planner,skills:catalog.skills.filter(s=>s.enabled&&s.availability.loadable).map(s=>({id:s.id,name:s.name,revision:s.revision,version:s.version,...skillPromptContext(s)}))},
+    return {versions:store.prompts().filter(p=>p.modules).map(p=>({...p,runnable:runnablePrompt(p)})),release:store.release(),modules:promptModules,placeholders,
+      preview:{router:routerInput({question:''},workspacePolicy(store)),planner,plannerVersion:configuration.version,
+        skills:catalog.skills.filter(s=>s.enabled&&s.availability.loadable).map(s=>({id:s.id,name:s.name,revision:s.revision,version:s.version,...skillPromptContext(s)}))},
       audit:store.list('audit').slice(0,40)};
   }));
   app.post('/api/admin/prompts', route(req => {

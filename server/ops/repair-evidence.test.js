@@ -17,7 +17,7 @@ const config={provider:'openai-compatible',key:'fixture',model:'fixture',baseURL
 // Exercise the real planner, skill and report code using only fixture model responses.
 async function fetchImpl(_url,init){
   const input=JSON.parse(JSON.parse(init.body).messages.at(-1).content);
-  const output=input.schema?mockDraft({question:input.question}):
+  const output=input.metricCatalog?{route:'planner'}:input.schema?mockDraft({question:input.question}):
     {summaryIds:[input.facts.find(f=>['headline','comparison','data'].includes(f.kind)).id]};
   return Response.json({choices:[{message:{content:JSON.stringify(output)}}]});
 }

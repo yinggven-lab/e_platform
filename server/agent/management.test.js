@@ -80,7 +80,11 @@ test('Planner settings persist and constrain the actual Agent; stale saves and r
 
 test('Planner preview uses the same real model payload and validator, without running Tools or Skills',async t=>{
   let calls=0,payload;
-  const f=await fixture(t,{config:model,fetchImpl:async(_url,init)=>{calls++;payload=JSON.parse(init.body);return response(mockDraft({question:JSON.parse(payload.messages.at(-1).content).question}));}});
+  const f=await fixture(t,{config:model,fetchImpl:async(_url,init)=>{
+    payload=JSON.parse(init.body);const input=JSON.parse(payload.messages[1].content);
+    if(input.metricCatalog)return response({route:'planner'});
+    calls++;return response(mockDraft({question:input.question}));
+  }});
   const data=await f.get('/api/planner');assert.ok(data.prompt.systemPrompt);assert.equal(data.model.model,model.model);assert.ok(!JSON.stringify(data).includes('"key"'));
   const res=await f.post('/api/planner/preview',previewBody(data));assert.equal(res.status,200);const p=await res.json();
   assert.equal(calls,1);assert.equal(p.validation.valid,true,JSON.stringify(p.validation));assert.equal(p.executed,false);assert.ok(p.plan.selectedSkills.includes('business-overview'));assert.ok(p.plan.selectedTools.includes('scan_business_signals'));
@@ -91,9 +95,25 @@ test('Planner preview uses the same real model payload and validator, without ru
   assert.ok(!Object.hasOwn(JSON.parse(payload.messages.at(-1).content),'draft'));
 });
 
+test('the workbench preview bypasses the planning model for a fixed request, while a model connection test must call it',async t=>{
+  let calls=0;
+  const f=await fixture(t,{config:model,fetchImpl:async(_url,init)=>{
+    calls++;const input=JSON.parse(JSON.parse(init.body).messages[1].content);
+    if(input.metricCatalog)return response({route:'metric',metrics:['sales_amount'],period:'上月',region:'华东'});
+    assert.ok(input.schema);return response(mockDraft({question:input.question}));
+  }});
+  const data=await f.get('/api/planner');
+  const preview=await (await f.post('/api/planner/preview',{...previewBody(data),question:'上月华东销售额是多少？'})).json();
+  assert.equal(preview.fixedWorkflow,'summarize_metrics');assert.equal(preview.executed,false);assert.equal(preview.validation.valid,true);
+  assert.equal(preview.routing.source,'router');assert.equal(calls,1);assert.equal(f.store.list('agent_runs').length,0);
+  const probe=await f.post('/api/admin/model/test',model);
+  assert.equal(probe.status,200);assert.equal((await probe.json()).ok,true);assert.equal(calls,2);
+});
+
 test('Planner preview exposes illegal capability/risk errors and safe JSON fallback',async t=>{
   let behavior='invalid';
   const f=await fixture(t,{config:model,fetchImpl:async(_url,init)=>{
+    if(JSON.parse(JSON.parse(init.body).messages[1].content).metricCatalog)return response({route:'planner'});
     if(behavior==='json')return response('not valid JSON');
     const d=mockDraft({question:JSON.parse(JSON.parse(init.body).messages[1].content).question});
     d.understanding.tasks[0].skills=['fabricated-skill'];
@@ -102,4 +122,34 @@ test('Planner preview exposes illegal capability/risk errors and safe JSON fallb
   const data=await f.get('/api/planner');
   const invalid=await (await f.post('/api/planner/preview',previewBody(data))).json();assert.equal(invalid.validation.valid,false);assert.ok(invalid.validation.errors.some(e=>e.code==='INVALID_PLAN'));assert.equal(invalid.plan,null);
   behavior='json';const failed=await (await f.post('/api/planner/preview',previewBody(data))).json();assert.equal(failed.plan,null);assert.equal(failed.validation.valid,false);assert.match(failed.planningError,/JSON/);assert.deepEqual(failed.validation.errors.map(e=>e.code),['JSON_PARSE_FAILED']);
+});
+
+test('Router drafts preview the actual model, stay isolated until saved, and become the workbench version on save',async t=>{
+  const calls=[],directive='工程试问统一交给 Planner。';
+  const f=await fixture(t,{config:model,fetchImpl:async(_,init)=>{
+    const {messages}=JSON.parse(init.body),input=JSON.parse(messages[1].content);
+    if(input.metricCatalog){
+      calls.push(messages[0].content);
+      return response(messages[0].content.endsWith(directive)?{route:'planner'}:{route:'rule'});
+    }
+    assert.ok(input.schema);return response(mockDraft({question:input.question}));
+  }});
+  const data=await f.get('/api/planner'),admin=await f.get('/api/admin/prompts'),current=f.store.selectPrompt();
+  assert.equal(data.routerPrompt.systemPrompt,current.modules.router.systemPrompt);
+  assert.ok(admin.modules.some(m=>m.id==='router'));assert.ok(admin.preview.router.metricCatalog.sales_amount);
+  const modules=structuredClone(current.modules);modules.router.systemPrompt+='\n'+directive;
+  const options={...previewBody(data),question:'毛利率如何计算？',routeOnly:true};
+  const preview=async body=>(await f.post('/api/planner/preview',body)).json();
+  assert.equal((await preview(options)).routing.route,'rule');
+  const draft=await preview({...options,modules});assert.equal(draft.routing.route,'planner');
+  assert.equal(draft.draft,true);assert.equal(draft.executed,false);assert.equal(f.store.list('agent_runs').length,0);
+  assert.equal(f.store.release().active,current.id);assert.deepEqual(calls,[current.modules.router.systemPrompt,modules.router.systemPrompt]);
+  const saved=await(await f.post('/api/admin/prompts',{modules,note:'测试路由版本',expectedActive:current.id})).json();
+  const run=await executeRun({question:'查询订单'},f.opts);
+  assert.equal(run.status,'NEEDS_INPUT',run.error);
+  assert.deepEqual(run.steps.slice(0,2).map(s=>s.name),['intent-router','planner']);
+  assert.equal(run.steps[0].output.promptVersion,saved.id);assert.equal(run.promptSnapshot.modules.router.systemPrompt,modules.router.systemPrompt);
+  assert.equal((await f.post('/api/planner/preview',options)).status,409);
+  const direct=await preview({...options,expectedPromptVersion:saved.id,question:'订单 HRXC0000031579 的发货进度'});
+  assert.equal(direct.routing.source,'direct');assert.equal(calls.length,3);
 });

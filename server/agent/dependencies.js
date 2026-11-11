@@ -50,7 +50,7 @@ export function resolveBindings(task,results,history=new Map()) {
     const upstream=b.runId?history.get(b.runId+':'+b.taskId):results.get(b.taskId);
     if(!upstream||upstream.status!=='SUCCESS')throw new Error('上游任务 '+b.taskId+' 未成功，不能使用其结果。');
     const output=upstream.outputs[b.callIndex];
-    if(!output||output.truncated||[...(output.orders||[]),...(output.products||[])].some(x=>x.status==='not_found'))throw new Error('上游结果不完整，不能据此展开后续范围。');
+    if(!output||output.truncated||[...(output.orders||[]),...(output.products||[])].some(x=>x.status==='not_found'||x.status==='incomplete'))throw new Error('上游结果不完整，不能据此展开后续范围。');
     const values=project(output,b.path);
     if(b.mode==='one'&&values.length!==1)throw new Error('上游返回 '+values.length+' 个不同条件，当前字段只接受一个；请明确要查询的范围。');
     const value=b.mode==='many'?values:values[0],keys=b.field.split('.'),key=keys.pop(),parent=fieldValue(draft,keys.join('.'));

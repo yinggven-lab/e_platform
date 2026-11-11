@@ -13,6 +13,12 @@ import { businessDefaults } from '../ask/default-settings.js';
 import { workspacePolicy } from '../ask/policy.js';
 
 export const response = value => Response.json({choices:[{message:{content:JSON.stringify(value)}}]});
+// Fixtures for downstream planning, execution and answer failures first return a
+// valid Router decision. Tests of routing itself use the unwrapped transport.
+export const routeToPlanner = downstream => (url,init) => {
+  const message=JSON.parse(init.body).messages[1].content;
+  return message.includes('"metricCatalog":') ? response({route:'planner'}) : downstream(url,init);
+};
 export function executionFixture(plan, question, {previous, action='new_task', unresolved=[]}={}) {
   const p=structuredClone(plan), t={taskId:previous?.taskId||'t1',goal:'metric_query',request:question,
     calls:[{tool:p.analysis?'analyze_operations':'query_database',input:p.analysis?{question,plan:p}:{plan:p}}],skills:[],dependsOn:[],bindings:[],evidence:[],unresolved};
@@ -37,6 +43,7 @@ export function queryDraft(plan,question,options={}){
 export const savedPlan=(store,context)=>store.get('agent_runs',context.runId).plan.understanding.tasks[0].calls.find(c=>c.input.plan)?.input.plan;
 export async function collectRun(question,{store,context,conversationId='engineering-session',...options}) {
   const agentEvents=[];
+  if(options.fetchImpl)options.fetchImpl=routeToPlanner(options.fetchImpl);
   const run=await executeRun({question,context,conversationId}, {store,...options},(event,data)=>agentEvents.push({event,data}));
   return {run,agentEvents,events:run.queryEvents||[],answer:run.presentation?.answer,plan:run.plan?.understanding.tasks[0]?.calls.find(c=>c.input.plan)?.input.plan};
 }

@@ -9,6 +9,9 @@ import {executeCozeRun} from './coze-run.js';
 import {startEvaluation} from '../ask/evaluation.js';
 import {providerConfig} from '../ask/provider.js';
 import {startDelivery,finishDelivery,interruptUnfinishedDelivery,receipt} from '../ops/outcomes.js';
+import {chatOrchestration} from './chat-orchestration.js';
+import {activeRag} from '../ask/rag-settings.js';
+import {librarySections} from '../ask/rag-library.js';
 
 const problem=(status,message)=>Object.assign(new Error(message),{status});
 const key=s=>typeof s==='string'&&s.length>0&&s.length<=100;
@@ -31,10 +34,22 @@ export function registerAgentRoutes(app,options={}){
   const handle=fn=>async(req,res)=>{try{await fn(req,res);}catch(e){if(!res.headersSent)res.status(e.status||500).json({error:e.status?e.message:'运行服务暂时无法完成请求。'});else res.end();}};
   const get=id=>{const r=key(id)&&store.get(RUNS,id);if(!r)throw problem(404,'未找到这条运行记录。');if(r.policyVersion!==workspacePolicy(store).version)throw problem(403,'工作区访问策略已变化，不能查看旧范围的执行明细。');return r;};
   const ended=r=>{if(r.status==='RUNNING')throw problem(409,'请等待这次运行结束。');return r;};
-  const stream=async(req,res,input,parent)=>{
-    const state=parent?null:beginTurn(store,input.conversationId,input.workspace,workspacePolicy(store).version);
+  const chatRun=req=>{
+    const r=get(req.params.id);
+    if(r.conversationId!==req.params.conversationId||!['workbench','dashboard'].includes(r.source))throw problem(404,'这段对话中没有这条记录。');
+    return r;
+  };
+  const orchestration=run=>{
+    let sections;
+    return chatOrchestration(run,p=>{
+      sections??=librarySections(activeRag(store).config,workspacePolicy(store));
+      return sections.find(s=>s.doc===p.doc&&s.hash===p.hash&&s.section===p.section)?.docTitle;
+    });
+  };
+  const stream=async(req,res,input,parent,chatRetry=false)=>{
+    const state=!parent||chatRetry?beginTurn(store,input.conversationId,input.workspace,workspacePolicy(store).version):null;
     let delivery,stopReason;
-    const measured=!parent&&['workbench','dashboard'].includes(input.source);
+    const measured=!!state&&['workbench','dashboard'].includes(input.source);
     const c=new AbortController();
     const interrupt=reason=>{
       stopReason||=reason;
@@ -46,22 +61,31 @@ export function registerAgentRoutes(app,options={}){
     const heartbeat=setInterval(()=>{if(!res.destroyed)res.write(': waiting\n\n');},12000);
     const write=(event,data)=>{if(!res.destroyed)res.write('event: '+event+'\ndata: '+JSON.stringify(data)+'\n\n');};
     const terminal=[];
+    let lastProgress,finishedProgress;
+    function onOrchestration(run){
+      if(run.status==='RUNNING'&&!run.steps.length)return;
+      const view=orchestration(run);
+      if(run.status!=='RUNNING'){finishedProgress=view;return;}
+      const frame=JSON.stringify(view);
+      if(lastProgress!==frame){lastProgress=frame;write('orchestration',view);}
+    }
     const onEvent=(event,data)=>{
-      if(parent&&event==='run'){parent.retriedBy=data.id;store.put(RUNS,parent.id,parent);}
+      if(parent&&event==='run')store.db.prepare("UPDATE records SET body=json_set(body,'$.retriedBy',?) WHERE kind=? AND id=?").run(data.id,RUNS,parent.id);
       if(measured&&event==='run'){
         delivery=startDelivery(store,data.id,state);
         data={...data,deliveryToken:delivery.token};
       }
-      if(!parent&&input.source!=='api'){
+      if(state&&input.source!=='api'){
         if(!['run','notice','final','done'].includes(event))return;
         if(event==='final')data={id:data.id,finalReply:data.finalReply,presentation:{answer:data.presentation?.answer,cards:data.presentation?.cards}};
-        if(event==='done')data={id:data.id};
+        if(event==='done')data={id:data.id,orchestration:finishedProgress};
       }
       if(event==='final'||event==='done')terminal.push([event,data]);else write(event,data);
     };
     let released=false;
     try{
-      const runOptions={...opts,signal:c.signal,observeSql:true,conversationState:state||{refs:parent?.request?.taskRefs||[]}};
+      const runState=parent?{...state,refs:parent.request?.taskRefs||[],selection:null}:state;
+      const runOptions={...opts,signal:c.signal,observeSql:true,onOrchestration:measured?onOrchestration:undefined,conversationState:runState};
       let run,update={};
       if(input.workspace==='coze'){
         ({run,update}=await executeCozeRun(input,runOptions,onEvent));
@@ -129,6 +153,27 @@ export function registerAgentRoutes(app,options={}){
     res.json({runs,page,limit,total});
   }));
   app.get('/api/runs/:id',handle((req,res)=>res.json(get(req.params.id))));
+  app.get('/api/conversations/:conversationId/runs/:id/orchestration',handle((req,res)=>{
+    res.set('Cache-Control','private, no-store').json(orchestration(chatRun(req)));
+  }));
+  const supportState=r=>r.supportRequest?{kind:r.supportRequest.kind,status:r.handoff?.at?'accepted':'pending'}:null;
+  app.get('/api/conversations/:conversationId/runs/:id/actions',handle((req,res)=>{
+    const r=chatRun(req);
+    res.set('Cache-Control','private, no-store').json({request:supportState(r),retried:!!r.retriedBy});
+  }));
+  app.post('/api/conversations/:conversationId/runs/:id/support',handle((req,res)=>{
+    const r=ended(chatRun(req)),kind=req.body?.kind;
+    if(!['handoff','access'].includes(kind)||!r.presentation?.answer?.actions?.includes(kind))throw problem(400,'这条回复没有对应的申请入口。');
+    const request=JSON.stringify({kind,at:new Date().toISOString()});
+    store.db.prepare("UPDATE records SET body=json_set(body,'$.supportRequest',json(?)) WHERE kind=? AND id=? AND json_extract(body,'$.supportRequest') IS NULL").run(request,RUNS,r.id);
+    res.json(supportState(get(r.id)));
+  }));
+  app.post('/api/conversations/:conversationId/runs/:id/retry',handle(async(req,res)=>{
+    const r=ended(chatRun(req));
+    if(r.workspace!=='local'||!r.presentation?.answer?.actions?.includes('retry'))throw problem(400,'这条回复没有可重试的查询。');
+    if(r.retriedBy)throw problem(409,'这次查询已经发起重试。');
+    await stream(req,res,{...r.request,question:r.question,conversationId:r.conversationId,workspace:r.workspace,source:r.source,retryOf:r.id},r,true);
+  }));
   app.post('/api/run/retry',handle(async(req,res)=>{
     const r=ended(get(req.body?.runId));if(r.retryOf||r.retriedBy)throw problem(409,'本次运行已经重试过一次。');
     if(r.workspace==='coze')throw problem(409,'请回到 Coze 查询工作区继续对话或重新提问。');
@@ -136,7 +181,9 @@ export function registerAgentRoutes(app,options={}){
     await stream(req,res,{...r.request,question:r.request?.question||r.question,conversationId:r.conversationId,source:r.source,retryOf:r.id},r);
   }));
   app.post('/api/runs/:id/handoff',handle((req,res)=>{
-    const r=ended(get(req.params.id));if(!r.handoff){r.handoff={at:new Date().toISOString(),previousStatus:r.status};r.status='HANDOFF';store.put(RUNS,r.id,r);}res.json(r);
+    const r=ended(get(req.params.id));
+    store.db.prepare("UPDATE records SET body=json_set(body,'$.handoff',json_object('at',?,'previousStatus',json_extract(body,'$.status')),'$.status','HANDOFF') WHERE kind=? AND id=? AND json_extract(body,'$.handoff') IS NULL").run(new Date().toISOString(),RUNS,r.id);
+    res.json(get(r.id));
   }));
   app.post('/api/runs/:id/annotate',handle((req,res)=>{
     const r=ended(get(req.params.id)),note=req.body?.note;if(typeof note!=='string'||!note.trim()||note.length>2000)throw problem(400,'标注需为 1 至 2000 字。');
@@ -145,6 +192,6 @@ export function registerAgentRoutes(app,options={}){
   app.post('/api/explain',handle((req,res)=>{
     const r=get(req.body?.runId),risk=req.body?.kind==='risk';
     const explanation=risk?[r.plan?.risk.reason,r.riskResult?.reason]:[r.plan?.reasoning,...r.validationErrors.map(e=>e.message),'实际执行工具：'+(r.steps.filter(s=>s.type==='tool').map(s=>s.name+' '+s.status).join('、')||'无'),r.error,r.riskResult?.reason];
-    res.json({runId:r.id,explanation:explanation.filter(Boolean).join('\n'),evidence:r.steps.filter(s=>risk?s.name==='risk-check':['planner','validator','skill','tool'].includes(s.type)).map(s=>s.stepId)});
+    res.json({runId:r.id,explanation:explanation.filter(Boolean).join('\n'),evidence:r.steps.filter(s=>risk?s.name==='risk-check':['router','planner','validator','skill','tool'].includes(s.type)).map(s=>s.stepId)});
   }));
 }

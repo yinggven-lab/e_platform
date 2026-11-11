@@ -12,14 +12,20 @@ import { runtimePath } from '../data/paths.js';
 export { runtimePath };
 // An active release belongs to its planning contract. An older running process
 // must never start receiving prompts from a newer, incompatible deployment.
-export const promptReleaseKey='prompt-release:'+PLANNING_CONTRACT_VERSION;
+export const ROUTING_CONTRACT_VERSION='router-v2';
+export const promptReleaseKey='prompt-release:'+PLANNING_CONTRACT_VERSION+':'+ROUTING_CONTRACT_VERSION;
+export function runnablePrompt(prompt){
+  return Boolean(prompt?.modules?.router && prompt.contractVersion===QUERY_CONTRACT_VERSION &&
+    prompt.planningContractVersion===PLANNING_CONTRACT_VERSION && prompt.routingContractVersion===ROUTING_CONTRACT_VERSION);
+}
 const now = () => new Date().toISOString();
 const decode = row => row ? JSON.parse(row.body) : null;
 export function validatePrompt(value) {
   if(value.planningContractVersion&&value.planningContractVersion!==PLANNING_CONTRACT_VERSION)throw new Error('此 Prompt 属于已移除的规划契约。');
+  if(value.routingContractVersion&&value.routingContractVersion!==ROUTING_CONTRACT_VERSION)throw new Error('此 Prompt 的路由契约已变更。');
   validateModules(value.modules);
   if(typeof value.note!=='string'||!value.note.trim()||value.note.length>300)throw new Error('请填写不超过 300 字的变更说明。');
-  return {modules:structuredClone(value.modules),note:value.note.trim(),author:typeof value.author==='string'?value.author.slice(0,80):'本机操作者',createdAt:now(),contractVersion:QUERY_CONTRACT_VERSION,planningContractVersion:PLANNING_CONTRACT_VERSION};
+  return {modules:structuredClone(value.modules),note:value.note.trim(),author:typeof value.author==='string'?value.author.slice(0,80):'本机操作者',createdAt:now(),contractVersion:QUERY_CONTRACT_VERSION,planningContractVersion:PLANNING_CONTRACT_VERSION,routingContractVersion:ROUTING_CONTRACT_VERSION};
 }
 export class RuntimeStore {
   constructor(path = runtimePath) {
@@ -59,7 +65,11 @@ export class RuntimeStore {
   release() { return this.get('settings',promptReleaseKey); }
   selectPrompt(_sessionId = '', pinned) {
     const p=this.prompt(pinned||this.release()?.active);
-    if(!p||p.contractVersion!==QUERY_CONTRACT_VERSION||p.planningContractVersion!==PLANNING_CONTRACT_VERSION)throw new Error('Prompt 配置不符合当前查询契约或规划契约，请启用匹配的版本。');
+    if(!runnablePrompt(p)){
+      if(p?.contractVersion===QUERY_CONTRACT_VERSION && p.planningContractVersion===PLANNING_CONTRACT_VERSION)
+        throw new Error('此 Prompt 未使用当前业务路由契约，请选择支持订单、商品供给和指标分流的版本。');
+      throw new Error('Prompt 配置不符合当前查询契约或规划契约，请启用匹配的版本。');
+    }
     validateModules(p.modules);
     return p;
   }

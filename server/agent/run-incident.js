@@ -3,7 +3,7 @@ import {isPlanningError} from './planning-errors.js';
 
 // Classify evidence recorded by the running product. An exception message, a
 // blocked release or a high-risk question alone does not prove a bad answer.
-const productFaults=new Set(['INVALID_PLAN','INVALID_INPUT','INVALID_OUTPUT','MISSING_EXECUTION','INVALID_REPLY']);
+const productFaults=new Set(['INVALID_ROUTE','INVALID_PLAN','INVALID_INPUT','INVALID_OUTPUT','MISSING_EXECUTION','INVALID_REPLY']);
 const terminal=step=>step.status==='ERROR'||step.status==='BLOCKED';
 
 export function runIncident(run){
