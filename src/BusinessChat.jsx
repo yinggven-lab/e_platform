@@ -6,6 +6,7 @@ import {
   Copy,
   Package,
   Plus,
+  RefreshCw,
   Sparkles,
   Truck,
   UserRound,
@@ -28,6 +29,22 @@ function ReplyText({ content }) {
     }
     return <p key={index}>{paragraph}</p>;
   })}</div>;
+}
+
+function ExampleSwitcher({examples,previousQuestion,busy,onAsk}) {
+  const [offset,setOffset]=useState(0);
+  const start=examples.findIndex(example=>example.question===previousQuestion)+1;
+  const example=examples[(start+offset)%examples.length];
+  return <div className="example-switcher" role="group" aria-label="示例问题">
+    <div className="example-pick" aria-live="polite" aria-atomic="true">
+      <button type="button" disabled={busy} onClick={()=>onAsk(example.question,null)}>
+        <small>{example.label}</small><span>{example.question}</span><span aria-hidden="true">↗</span>
+      </button>
+    </div>
+    {examples.length>1&&<button type="button" className="example-next" onClick={()=>setOffset(n=>(n+1)%examples.length)}>
+      <RefreshCw size={13} aria-hidden="true"/>换个问题
+    </button>}
+  </div>;
 }
 
 // Older saved conversations keep their analysis under message.analysis.
@@ -139,6 +156,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
   const examples = coze
     ? [{label:'订单进度',question:'查询订单 HRXC994885983 的发货进度'}, {label:'商品供给',question:'查询商品 0104139900 的供给情况'}]
     : config?.examples || [];
+  const previousExample=turns.findLast(turn=>examples.some(example=>example.question===turn.question));
   const listRef = useRef(),
     inputRef = useRef();
   useEffect(() => {
@@ -269,6 +287,8 @@ export default function BusinessChat({ chat, active, onOpen }) {
             </button>
           ))}
         </div>}
+        {!coze&&turns.length>0&&examples.length>0&&<ExampleSwitcher key={previousExample?.id||session.id}
+          examples={examples} previousQuestion={previousExample?.question} busy={session.busy} onAsk={ask}/>}
         {coze&&<div className="analysis-scope">数据来源：Coze 云端工作流</div>}
         <form
           className="composer"

@@ -56,11 +56,23 @@
 .ask-examples button strong { font-weight: 500; }
 .ask-examples button:hover { background: var(--purple-soft); border-color: #c9b2e3; }
 .ask-examples button span { color: var(--purple); }
+.example-switcher { display:flex; align-items:center; gap:8px; margin:0 0 9px; }
+.example-pick { flex:1; min-width:0; }
+.example-pick button { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:9px; width:100%; padding:7px 10px; text-align:left; font-size:12px; line-height:1.5; color:#353345; background:#fcfbfe; border:1px solid var(--line); border-radius:8px; }
+.example-pick small { color:var(--muted); font-size:11px; }
+.example-pick button span { overflow-wrap:anywhere; }
+.example-pick button span:last-child { color:var(--purple); }
+.example-pick button:hover:not(:disabled) { background:var(--purple-soft); border-color:#c9b2e3; }
+.example-pick button:disabled { color:var(--muted); cursor:wait; }
+.example-next { display:inline-flex; align-items:center; gap:5px; align-self:stretch; flex:none; padding:4px 6px; font-size:12px; white-space:nowrap; color:var(--purple); background:transparent; border:0; border-radius:6px; }
+.example-next:hover { background:var(--purple-soft); }
 @media (max-width: 600px) {
   .ask-examples button { grid-template-columns: minmax(0,1fr) auto; row-gap: 4px; }
   .ask-examples button small { grid-column: 1; }
   .ask-examples button strong { grid-column: 1; }
   .ask-examples button span { grid-column: 2; grid-row: 1 / 3; }
+  .example-pick button { grid-template-columns:minmax(0,1fr) auto; gap:2px 5px; }
+  .example-pick small { grid-column:1 / -1; }
 }
 .ask-answer { font-size: 13px; }
 .ask-scope { display: flex; gap: 7px; color: var(--muted); font-size: 12px; margin: 12px 0 16px; line-height: 1.7; align-items: baseline; }
