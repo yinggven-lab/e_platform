@@ -1,6 +1,7 @@
 import { readEvents } from '../../shared/events.js';
 import {runNoticeText} from '../../shared/run-notices.js';
 import {workspaceFetch} from '../hosted.js';
+import {invalidateResources} from '../admin/api.js';
 const streamError=code=>Object.assign(new Error(runNoticeText[code]),{code});
 export async function streamRun(path,body,onEvent,signal,fetchImpl=workspaceFetch){
   let final,response;
@@ -12,7 +13,7 @@ export async function streamRun(path,body,onEvent,signal,fetchImpl=workspaceFetc
       if(event==='final')final=data;
       else if(event==='done'){
         if(!final)break;
-        onEvent?.('final',final);onEvent?.('done',data);return data;
+        invalidateResources();onEvent?.('final',final);onEvent?.('done',data);return data;
       }else onEvent?.(event,data);
     }
   }catch(e){

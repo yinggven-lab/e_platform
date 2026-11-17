@@ -2,6 +2,7 @@
 // replays telemetry or treats an old answer as a newly delivered one.
 import {SESSION_IDLE_MS} from '../../shared/session-window.js';
 import {workspaceFetch} from '../hosted.js';
+import {invalidateResources} from '../admin/api.js';
 const pending=new Map();
 export const awaitsDisplay=id=>pending.has(id);
 export const forgetDelivery=id=>pending.delete(id);
@@ -16,6 +17,7 @@ async function send(runId,sample,event){
       method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({token:sample.token,event}),
     });
+    if(response.ok)invalidateResources();
     return response.ok;
   }catch{return false;}
 }

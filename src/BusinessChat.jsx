@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUp,
   BarChart3,
@@ -13,11 +13,13 @@ import {
   Workflow,
 } from "lucide-react";
 import OrderCard from "./OrderCard";
-import AnswerCard from "./ask/AnswerCard.jsx";
+const loadAnswer=()=>import('./ask/AnswerCard.jsx');
+const AnswerCard=lazy(loadAnswer);
 import { answerBody, copyableAnswer } from "./ask/answer-display.js";
 import Feedback from './ask/Feedback.jsx';
 import ReplyActions from './agent/ReplyActions.jsx';
-import { useResource } from './admin/api.js';
+import {demoQuestions} from '../shared/demo-questions.js';
+import {AS_OF} from '../shared/dates.js';
 import {acknowledgeDisplay,awaitsDisplay} from './agent/delivery.js';
 import OrchestrationPanel,{PanelToggle,questionTurns,useCompactOrchestration} from './agent/OrchestrationPanel.jsx';
 
@@ -105,7 +107,7 @@ function Message({ message, onOpen, onAsk, busy, active, onInspect, inspected, s
           {message.cards?.map((card) => (
             <OrderCard key={card.orderNo} card={card} />
           ))}
-          {answer && <AnswerCard answer={answer} onAsk={onAsk} onOpen={onOpen} disabled={busy}/>}
+          {answer && <Suspense fallback={<p role="status">正在显示查询明细…</p>}><AnswerCard answer={answer} onAsk={onAsk} onOpen={onOpen} disabled={busy}/></Suspense>}
           {assistant&&message.runId&&answer?.actions?.length>0&&<ReplyActions sessionId={sessionId} runId={message.runId} actions={answer.actions} busy={busy} onRetry={onRetry}/>}
         </div>
         {assistant && !message.kind && !message.streaming && (content || message.cards?.length > 0) && (
@@ -141,6 +143,9 @@ function Message({ message, onOpen, onAsk, busy, active, onInspect, inspected, s
 }
 export default function BusinessChat({ chat, active, onOpen }) {
   const { active: session, send, choose } = chat;
+  const busy=session.busy||!chat.ready;
+  // Download charts alongside the query, instead of blocking the first screen.
+  useEffect(()=>{if(session.busy)void loadAnswer();},[session.busy]);
   // The durable answer is already saved if the visitor reloads mid-replay.
   const replayRun=session.busy&&chat.activeStream?.playing?chat.activeStream.view.id:null;
   const compactView=useCompactOrchestration(),[panelPreference,setPanelPreference]=useState(null),[selection,setSelection]=useState(null);
@@ -152,10 +157,9 @@ export default function BusinessChat({ chat, active, onOpen }) {
   function closePanel(){setPanelPreference(false);requestAnimationFrame(()=>openButton.current?.focus());}
   function inspect(id){setSelection({latest:latest?.id,id});setPanelPreference(true);}
   const coze=session.workspace==='coze';
-  const { data: config, error: configError } = useResource(coze ? null : '/api/ask/config');
   const examples = coze
     ? [{label:'订单进度',question:'查询订单 HRXC994885983 的发货进度'}, {label:'商品供给',question:'查询商品 0104139900 的供给情况'}]
-    : config?.examples || [];
+    : Object.values(demoQuestions);
   const previousExample=turns.findLast(turn=>examples.some(example=>example.question===turn.question));
   const listRef = useRef(),
     inputRef = useRef();
@@ -206,17 +210,18 @@ export default function BusinessChat({ chat, active, onOpen }) {
             <h2>{coze?'用 Coze 查询订单和商品':'把业务问题，变成有依据的答案'}</h2>
             <p>{coze?'查看订单进度、商品库存和预计来货。这里使用 Coze 工作流自己的数据。':'说清你想看的数据，结论、明细和统计口径一起交给你。'}</p>
             <div className={'welcome-options'+(coze?' coze-options':'')}>
-              <button onClick={() => choose("demo-order")}>
+              <button disabled={busy} onClick={() => choose("demo-order")}>
                 <Truck size={20} />
                 <strong>订单查询</strong>
                 <span>{coze?'按订单号查看履约进度':'与看板、问数共用一套数据'}</span>
               </button>
-              <button onClick={() => choose("product-supply")}>
+              <button disabled={busy} onClick={() => choose("product-supply")}>
                 <Package size={20} />
                 <strong>商品与供给</strong>
                 <span>{coze?'按商品编码查看供给情况':'库存、占用和确认来货共用事实'}</span>
               </button>
               {!coze && <button
+                disabled={busy}
                 onClick={() => ask("有什么值得我关注的经营问题", null)}
               >
                 <BarChart3 size={20} />
@@ -226,12 +231,12 @@ export default function BusinessChat({ chat, active, onOpen }) {
             </div>
             {examples.length > 0 && <div className="ask-examples">
               <span>从一个问题开始</span>
-              {examples.map(({label,question}) => <button key={question} onClick={() => ask(question, null)}>
+              {examples.map(({label,question}) => <button key={question} disabled={busy} onClick={() => ask(question, null)}>
                 <small>{label}</small><strong>{question}</strong><span aria-hidden="true">↗</span>
               </button>)}
             </div>}
             <span className="welcome-note">
-              {coze?'与本机工作区分别保存对话':configError?'演示问题加载失败，请刷新重试。':config?.asOf?'虚构经营数据 · 数据截至 '+config.asOf:'正在读取演示问题…'}
+              {coze?'与本机工作区分别保存对话':'虚构经营数据 · 数据截至 '+AS_OF}
             </span>
           </div>
         )}
@@ -246,7 +251,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
             onAsk={ask}
             onInspect={message.role==='user'?()=>inspect(message.id):undefined}
             inspected={showPanel&&selected?.id===message.id}
-            busy={session.busy}
+            busy={busy}
           />
         ))}
         {session.busy && (
@@ -276,7 +281,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
             <button
               key={id}
               className="question-button"
-              disabled={session.busy}
+              disabled={busy}
               onClick={() => {
                 choose(id);
                 inputRef.current?.focus();
@@ -288,7 +293,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
           ))}
         </div>}
         {!coze&&turns.length>0&&examples.length>0&&<ExampleSwitcher key={previousExample?.id||session.id}
-          examples={examples} previousQuestion={previousExample?.question} busy={session.busy} onAsk={ask}/>}
+          examples={examples} previousQuestion={previousExample?.question} busy={busy} onAsk={ask}/>}
         {coze&&<div className="analysis-scope">数据来源：Coze 云端工作流</div>}
         <form
           className="composer"
@@ -332,7 +337,7 @@ export default function BusinessChat({ chat, active, onOpen }) {
               <button
                 type="submit"
                 className="send-button"
-                disabled={!session.draft.trim() || session.busy}
+                disabled={!session.draft.trim() || busy}
                 aria-label="发送消息"
               >
                 <ArrowUp size={20} />

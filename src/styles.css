@@ -24,6 +24,8 @@ body,
 body {
   margin: 0;
 }
+.workspace-connection { padding: 8px 24px; color: var(--muted); background: var(--purple-soft); font-size: 13px; }
+.workspace-connection button { margin-left: 12px; color: var(--purple); border: 0; background: transparent; text-decoration: underline; }
 button,
 input,
 textarea,

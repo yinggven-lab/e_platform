@@ -9,6 +9,7 @@ import {pipeline} from 'node:stream/promises';
 import {createGzip} from 'node:zlib';
 import {nodeFileTrace} from '@vercel/nft';
 import {build} from 'vite';
+import {prerenderWorkbench} from './prerender-workbench.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const output=join(root,'.vercel','output');
@@ -23,6 +24,7 @@ try {
   await rm(output,{recursive:true,force:true});
   await mkdir(join(fn,'hosted-assets'),{recursive:true});
   await build({root,build:{outDir:join(output,'static')}});
+  await prerenderWorkbench(root,join(output,'static'));
 
   // Generate only from versioned source. A local warehouse or runtime
   // containing saved provider credentials never enters the deployment.
@@ -78,7 +80,9 @@ try {
   await writeFile(join(fn,'.vc-config.json'),JSON.stringify({runtime:'nodejs24.x',handler:entry,launcherType:'Nodejs',
     maxDuration:300,supportsResponseStreaming:true}));
   await writeFile(join(output,'config.json'),JSON.stringify({version:3,routes:[
-    {src:'/api/(.*)',dest:'/business?__route=$1'},{handle:'filesystem'},{src:'/(.*)',dest:'/index.html'}]}));
+    {src:'/api/(.*)',dest:'/business?__route=$1'},{handle:'filesystem'},
+    {src:'/(admin|ops|runs|skills|tools|planner)(/.*)?',dest:'/admin.html'},
+    {src:'/(.*)',dest:'/index.html'}]}));
   let bytes=0;
   for(const file of await readdir(fn,{recursive:true,withFileTypes:true}))
     if(file.isFile())bytes+=(await stat(join(file.parentPath,file.name))).size;

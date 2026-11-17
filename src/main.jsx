@@ -1,28 +1,26 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import React, { useEffect, useState } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import { BrowserRouter } from 'react-router';
 import './styles.css';
 import './ask/ask.css';
-import { hostedWorkspace } from './hosted.js';
+import { hostedWorkspace, connectWorkspace } from './hosted.js';
 
-const root=createRoot(document.getElementById('root'));
-async function openWorkbench(){
-  let workspaceId;
-  if(hostedWorkspace){
-    try{
-      const response=await fetch('/api/workspace',{method:'POST'});
-      workspaceId=response.headers.get('X-Zhiying-Workspace');
-      if(!response.ok||!/^[a-f\d]{24}$/.test(workspaceId||''))throw new Error();
-    }catch{
-      root.render(<main role="alert"><p>暂时无法打开工作区。你的已有记录仍保留。</p><button onClick={openWorkbench}>重试</button></main>);
-      return;
-    }
-  }
-  root.render(
-  <React.StrictMode>
-    <BrowserRouter><App workspaceId={workspaceId}/></BrowserRouter>
-  </React.StrictMode>,
-  );
+const container=document.getElementById('root');
+const initialDraft=document.getElementById('message-input')?.value||'';
+function Workbench(){
+  const [workspaceId,setWorkspaceId]=useState(null),[error,setError]=useState('');
+  const open=()=>{
+    setError('');
+    connectWorkspace().then(setWorkspaceId).catch(e=>setError(e.message));
+  };
+  useEffect(()=>{if(hostedWorkspace)connectWorkspace().then(setWorkspaceId).catch(e=>setError(e.message));},[]);
+  return <App workspaceId={workspaceId} initialDraft={initialDraft} connectionError={error} onReconnect={open}/>;
 }
-void openWorkbench();
+const application=(
+  <React.StrictMode>
+    <BrowserRouter><Workbench/></BrowserRouter>
+  </React.StrictMode>
+);
+if(container.dataset.prerender===location.pathname)hydrateRoot(container,application);
+else createRoot(container).render(application);

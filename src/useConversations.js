@@ -13,17 +13,13 @@ import {
   CONVERSATION_KEY,
 } from "./conversations.js";
 
-import {workspaceFetch} from './hosted.js';
-export default function useConversations(workspaceId) {
-  const storageKey=workspaceId?CONVERSATION_KEY+'.'+workspaceId:CONVERSATION_KEY;
-  const [state, setState] = useState(() => {
-    try {
-      const saved = initialConversations(window.localStorage,storageKey);
-      return workspaceId ? switchWorkspace(saved,'local') : saved;
-    } catch {
-      return initialConversations(null);
-    }
-  });
+import {hostedWorkspace,workspaceFetch} from './hosted.js';
+import {invalidateResources} from './admin/api.js';
+export default function useConversations(workspaceId,initialDraft='') {
+  const storageKey=hostedWorkspace?(workspaceId?CONVERSATION_KEY+'.'+workspaceId:null):CONVERSATION_KEY;
+  const [state,setState]=useState(()=>initialConversations(null));
+  const [loadedKey,setLoadedKey]=useState(null);
+  const ready=Boolean(storageKey&&loadedKey===storageKey);
   const [saveError, setSaveError] = useState("");
   const [actionError, setActionError] = useState("");
   const [notices,setNotices]=useState([]);
@@ -36,16 +32,37 @@ export default function useConversations(workspaceId) {
     return ()=>clearTimeout(timer);
   },[notice]);
   const requests = useRef(new Map());
+  const initialized=useRef(null);
   const latest = useRef(state);
   latest.current = state;
+  useEffect(()=>{
+    if(initialDraft)setState(s=>updateConversation(s,s.activeId,current=>({...current,draft:current.draft||initialDraft})));
+  },[initialDraft]);
+  useEffect(()=>{
+    if(!storageKey||initialized.current===storageKey)return;
+    const hadIdentity=initialized.current!==null;
+    initialized.current=storageKey;
+    let saved;
+    try{saved=initialConversations(window.localStorage,storageKey);}
+    catch{saved=initialConversations(null);}
+    if(hostedWorkspace)saved=switchWorkspace(saved,'local');
+    // A visitor may type while the identity request is in flight. Keep that
+    // draft without reading or writing any other visitor's conversation key.
+    setState(pending=>{
+      const active=pending.sessions.find(s=>s.id===pending.activeId);
+      return !hadIdentity&&active?.draft?addConversation(saved,active):saved;
+    });
+    setLoadedKey(storageKey);
+  },[storageKey]);
   useEffect(() => {
+    if(!ready)return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
       setSaveError("");
     } catch {
       setSaveError("浏览器存储不可用或已满，本次新消息尚未保存。");
     }
-  }, [state,storageKey]);
+  }, [state,storageKey,ready]);
   useEffect(
     () => () => {
       requests.current.forEach((c) => c.abort());
@@ -66,11 +83,13 @@ export default function useConversations(workspaceId) {
     return send(question,{context},session);
   }
   async function remove(id) {
+    if(!ready)return;
     if(requests.current.has(id))endDelivery(id,'cancelled');
     requests.current.get(id)?.abort();
     try{
       const response=await workspaceFetch('/api/conversations/'+encodeURIComponent(id),{method:'DELETE'});
       if(!response.ok)throw new Error();
+      invalidateResources();
       setState((s) => removeConversation(s, id));setActionError('');
       setStreams(s=>{const next={...s};delete next[id];return next;});
     }catch{setActionError('未能删除这段对话，请重试。');}
@@ -88,6 +107,7 @@ export default function useConversations(workspaceId) {
   async function send(text, options = {}, session = latest.current.sessions.find(
       (s) => s.id === latest.current.activeId,
     )) {
+    if(!ready)return;
     const content = text.trim();
     if (!content || content.length > 7900 || requests.current.has(session.id))
       return;
@@ -166,6 +186,7 @@ export default function useConversations(workspaceId) {
     }
   }
   return {
+    ready,
     state,
     active,
     activeStream:streams[active.id],

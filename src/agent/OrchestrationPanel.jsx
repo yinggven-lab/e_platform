@@ -4,9 +4,9 @@ import {useResource} from '../admin/api.js';
 import {runNoticeText} from '../../shared/run-notices.js';
 import './orchestration.css';
 
-const compact=window.matchMedia('(max-width: 980px)');
+const compact=typeof window==='undefined'?null:window.matchMedia('(max-width: 980px)');
 const subscribe=cb=>{compact.addEventListener('change',cb);return ()=>compact.removeEventListener('change',cb);};
-export const useCompactOrchestration=()=>useSyncExternalStore(subscribe,()=>compact.matches);
+export const useCompactOrchestration=()=>useSyncExternalStore(subscribe,()=>compact.matches,()=>false);
 
 export function questionTurns(messages){
   const turns=[];

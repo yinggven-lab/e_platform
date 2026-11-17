@@ -197,5 +197,3 @@ export default function Dashboard({ state, onState, onAsk }) {
     {record && <ObjectDetails record={record} metric={metric} view={view} range={range} onClose={() => setRecord(null)} onAsk={onAsk} />}
   </div></CatalogContext.Provider>;
 }
-
-export const initialDashboardState = { filters: DEFAULT_FILTERS, topic: 'overview', metric: 'fulfillment', range: null, focus: null, methods: {} };

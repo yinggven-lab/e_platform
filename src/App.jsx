@@ -15,22 +15,24 @@ import {
 import BusinessChat from "./BusinessChat";
 import ConversationHistory from "./ConversationHistory";
 import useConversations from "./useConversations";
-import Dashboard, { initialDashboardState, MetricGuide } from "./analytics/Dashboard";
+import {initialDashboardState} from './analytics/state.js';
 import { metricTopic, validFilters } from "../shared/dashboard-config.js";
-import { useResource } from './admin/api.js';
+import {readResource} from './admin/api.js';
 import "./business-chat.css";
 
 const Admin = lazy(() => import('./admin/Admin.jsx'));
+const Dashboard=lazy(()=>import('./analytics/Dashboard.jsx'));
+const MetricGuide=lazy(()=>import('./analytics/Dashboard.jsx').then(module=>({default:module.MetricGuide})));
 
-export default function App({workspaceId}) {
-  const catalog=useResource('/api/data/catalog');
+export default function App({workspaceId,initialDraft='',connectionError,onReconnect}) {
   const location = useLocation(), routerNavigate = useNavigate();
   const isAdmin = /^\/runs(?:\/|$)/.test(location.pathname) || location.pathname.startsWith('/admin') || ['/ops','/skills','/tools','/planner'].includes(location.pathname);
   const [page, setPage] = useState("chat");
   const [dashboard, setDashboard] = useState(initialDashboardState);
   const [guide, setGuide] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const chat = useConversations(workspaceId);
+  const [openError,setOpenError]=useState('');
+  const chat = useConversations(workspaceId,initialDraft);
   const coze = chat.active.workspace==='coze';
   const workspaceName=workspaceLabel(chat.active.workspace);
   const switchLabel=hostedWorkspace?'此工作区未连接 Coze':'切换到'+(coze?'本机工作区':'Coze 查询');
@@ -39,9 +41,13 @@ export default function App({workspaceId}) {
     setPage(target);
     setNavOpen(false);
   }
-  function open(selection) {
+  async function open(selection) {
     if (selection.kind === 'dashboard' && validFilters(selection.filters) && metricTopic(selection.metric)) {
-      const selectedRegion = catalog.data?.warehouses.find(w => w.id === selection.warehouseId)?.region;
+      let selectedRegion;
+      try{
+        if(selection.warehouseId)selectedRegion=(await readResource('/api/data/catalog')).warehouses.find(w=>w.id===selection.warehouseId)?.region;
+        setOpenError('');
+      }catch(error){setOpenError(error.message);return;}
       setDashboard({ filters: selectedRegion ? { ...selection.filters, region: selectedRegion } : selection.filters, topic: metricTopic(selection.metric), metric: selection.metric, focus: selection.sku || null, methods: selection.methods || {}, range: selection.snapshotDate ? { start: selection.snapshotDate, end: selection.snapshotDate } : null });
     }
     navigate("overview");
@@ -148,20 +154,24 @@ export default function App({workspaceId}) {
             </button>}
           </div>
         </header>
+        {hostedWorkspace&&!workspaceId&&<div className="workspace-connection" role={connectionError?'alert':'status'}>
+          {connectionError||'正在连接工作区，可以先输入问题。'}
+          {connectionError&&<button type="button" onClick={onReconnect}>重试连接</button>}
+        </div>}
         <main className={`main-content ${isChat ? "chat-main" : ""}`}>
-          {!isChat && !isAdmin && <Dashboard state={dashboard} onState={setDashboard} onAsk={ask} />}
+          {!isChat && !isAdmin && <Suspense fallback={<p role="status">正在打开运营监控…</p>}><Dashboard state={dashboard} onState={setDashboard} onAsk={ask} /></Suspense>}
           <div className="unified-chat" hidden={!isChat}>
-            <BusinessChat chat={chat} active={isChat} onOpen={open} />
+            {!isAdmin&&<BusinessChat chat={chat} active={isChat} onOpen={open} />}
           </div>
         </main>
       </div>
-      {chat.saveError && (
+      {(chat.saveError||openError) && (
         <div className="storage-warning" role="alert">
-          {chat.saveError}
+          {chat.saveError||openError}
         </div>
       )}
       {chat.notice && <div key={chat.notice.id} className="query-toast" role="alert">{chat.notice.text}</div>}
-      {guide && <MetricGuide onClose={() => setGuide(false)} />}
+      {guide && <Suspense fallback={null}><MetricGuide onClose={() => setGuide(false)} /></Suspense>}
     </div>{isAdmin && <Suspense fallback={<p role="status">正在打开运营中心…</p>}><Admin /></Suspense>}</>
   );
 }

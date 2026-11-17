@@ -6,10 +6,11 @@ import {pipeline} from 'node:stream/promises';
 import {createGunzip} from 'node:zlib';
 import {DatabaseSync} from 'node:sqlite';
 import {waitUntil} from '@vercel/functions';
-import {blobStorage} from './blob-storage.js';
+import {openWorkspaceSession} from './session.js';
 
 // The warehouse module reads dimensions at import time. Unpack the immutable
 // seed first and share that read-only file across this instance's requests.
+async function initialize(){
 const assets=new URL('../../hosted-assets/',import.meta.url);
 const seed=await readFile(new URL('workspace.zip',assets));
 const release=(process.env.VERCEL_DEPLOYMENT_ID||'local').replace(/[^\w-]/g,'');
@@ -30,14 +31,25 @@ if(!existsSync(database)){
     }
   } finally {lock.close();}
 }
-const {createHostedApp}=await import('./app.js');
-const app=createHostedApp({database,seed,storage:blobStorage,keepAlive:waitUntil});
-export default function handler(req,res) {
+const [{createHostedApp},{blobStorage}]=await Promise.all([import('./app.js'),import('./blob-storage.js')]);
+return createHostedApp({database,seed,storage:blobStorage,keepAlive:waitUntil});
+}
+let application;
+export default async function handler(req,res) {
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/business' && url.searchParams.has('__route')){
     const route=url.searchParams.get('__route');
     url.searchParams.delete('__route');
     req.url='/api/'+route+url.search;
   }
-  return app(req,res);
+  if(req.method==='POST'&&new URL(req.url,'http://localhost').pathname==='/api/workspace')return openWorkspaceSession(req,res);
+  try{
+    // Concurrent first requests share one initialization. A failed startup
+    // can be retried without leaving the instance permanently unusable.
+    const app=await (application??=initialize().catch(error=>{application=null;throw error;}));
+    return app(req,res);
+  }catch(error){
+    console.error('Workspace initialization failed:',error.name,error.code||'');
+    res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({error:'工作区暂时无法连接，请重试。'}));
+  }
 }

@@ -1,5 +1,5 @@
 import express from 'express';
-import {createHash,randomBytes} from 'node:crypto';
+import {workspaceIdentity} from './session.js';
 import {createApp} from '../app.js';
 import {loadHostedWorkspace} from './workspace.js';
 import {activeEvaluation,runHostedEvaluation,sendEvaluationCommand} from './evaluation-worker.js';
@@ -18,16 +18,9 @@ export function createHostedApp({database,seed,storage,keepAlive}){
   const app=express(),writers=new Map();
   app.disable('x-powered-by');
   app.use((req,res,next)=>{
-    const local=['127.0.0.1','localhost'].includes(req.hostname),origin=req.get('origin');
-    res.set('Cache-Control','private, no-store');
-    if(origin&&origin!==(local?'http://':'https://')+req.get('host'))return res.status(403).json({error:'请求来源无效。'});
-    const cookie=local?'zy-workspace':'__Host-zy-workspace';
-    let token=(req.get('cookie')||'').split(/;\s*/).find(s=>s.startsWith(cookie+'='))?.slice(cookie.length+1);
-    if(!/^[\w-]{43}$/.test(token||'')){
-      token=randomBytes(32).toString('base64url');
-      res.cookie(cookie,token,{httpOnly:true,secure:!local,sameSite:'strict',path:'/',maxAge:90*86400_000});
-    }
-    res.locals.prefix='workspaces/'+createHash('sha256').update(token).digest('hex');
+    const prefix=workspaceIdentity(req,res);
+    if(!prefix)return;
+    res.locals.prefix=prefix;
     next();
   });
   app.post('/api/workspace',(_req,res)=>res.set('X-Zhiying-Workspace',res.locals.prefix.slice(-24)).sendStatus(204));
